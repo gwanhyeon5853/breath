@@ -234,3 +234,10 @@ api/coach.js        (선택) AI 코치 서버 함수
 - **데모 모드로 돌아갑니다.** GitHub Pages는 서버 코드를 실행하지 못하므로 `api/coach.js`(AI 코치 연결 모드)는 쓰이지 않고, 코치는 기기 안 규칙 기반으로 동작합니다. 연결 모드는 Vercel 같은 서버리스 호스팅이 필요합니다(3번 항목).
 - 저장소가 공개이므로 `js/config.js`의 이메일·크레딧을 포함한 모든 파일이 공개됩니다. 비밀 키는 절대 저장소에 넣지 마세요(`.env`는 `.gitignore`로 제외됩니다). 압축 파일(`*.zip`)도 저장소에서 제외되어 있어 필요할 때 다시 만듭니다.
 - 아직 남은 일: 개인정보 처리방침·만 14세 미만 보호자 동의 등 법률 검토(7·13번 항목), HTTPS 강제 켜기(인증서 발급이 끝나면 저장소 Settings → Pages에서 "Enforce HTTPS").
+
+## 16. 구글 검색에 나오게 하기 (SEO)
+
+- 이미 넣어 둔 것: 페이지별 제목·설명, `canonical`(대표 주소), 공유용 Open Graph 태그, 사이트 이름 구조화 데이터(`index.html`), `sitemap.xml`(앱 `/breath/`와 소개서 `/breath/about/` 두 주소). 주소를 바꾸면 `index.html`·`about/index.html`·`about.html`의 `canonical`/`og:url`과 `sitemap.xml`의 `https://gwanhyeon.kr/breath/`도 같이 고쳐야 합니다.
+- 앱 안의 화면(`#/dashboard` 등)은 한 페이지 안에서 바뀌는 해시 주소라 구글에는 "앱 첫 화면"과 "소개서" 두 개만 따로 등록됩니다.
+- **구글이 알게 하려면 사람이 해야 하는 일**: Google Search Console에 `https://gwanhyeon.kr/breath/`를 "URL 접두어"로 등록 → 소유 확인(HTML 태그 방식이면 `index.html`의 `<head>`에 태그 한 줄 추가) → "Sitemaps"에 `sitemap.xml` 제출 → "URL 검사"에서 두 주소 각각 "색인 생성 요청". 이후 며칠~몇 주 뒤부터 검색에 나올 수 있고, 순위는 약속할 수 없습니다.
+- `robots.txt`는 도메인 맨 위(`gwanhyeon.kr/robots.txt`)에 있어야 해서 이 저장소에서는 만들 수 없습니다. 지금은 없어서 검색 로봇이 모두 들어올 수 있는 상태입니다.

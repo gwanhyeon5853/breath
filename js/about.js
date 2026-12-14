@@ -138,7 +138,7 @@
     root.lang = lang;
     els.forEach((el) => { const v = lang === 'en' ? EN[el.dataset.i] : el.__ko; if (v != null) el.innerHTML = v; });
     document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-    document.title = lang === 'en' ? 'BREATH — About' : 'BREATH — 소개';
+    document.title = lang === 'en' ? 'BREATH — About the vape-quitting companion' : 'BREATH — 전자담배 끊기 도우미 소개';
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.content = lang === 'en' ? 'BREATH is a calm companion for people who want to quit vaping: turn your vape into a character you beat day by day, ride out urges and understand your patterns.' : 'BREATH는 전자담배를 끊고 싶은 사람을 위한 조용한 동반자예요. 내 전담을 캐릭터로 만들어 하루씩 이겨 가고, 충동을 넘기고, 내 패턴을 이해해요.';
     fillFooter();
