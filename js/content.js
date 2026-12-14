@@ -1,0 +1,458 @@
+/* BREATH — static content: moods, triggers, daily actions, SOS activities, articles */
+(function () {
+  const B = window.BREATH;
+
+  const MOODS = [
+    { v: 4, id: 'great', label: 'Great', icon: 'laugh', color: 'var(--m-great)' },
+    { v: 3, id: 'good', label: 'Good', icon: 'smile', color: 'var(--m-good)' },
+    { v: 2, id: 'okay', label: 'Okay', icon: 'meh', color: 'var(--m-okay)' },
+    { v: 1, id: 'difficult', label: 'Difficult', icon: 'frown', color: 'var(--m-hard)' },
+  ];
+  const CRAVING = [
+    { v: 0, label: 'None' }, { v: 1, label: 'A little' }, { v: 2, label: 'Some' }, { v: 3, label: 'Strong' },
+  ];
+  const TRIGGERS = [
+    { id: 'stress', label: 'Stress', short: 'stressful moments' },
+    { id: 'bored', label: 'Boredom', short: 'boredom' },
+    { id: 'friends', label: 'Being with friends', short: 'time with friends' },
+    { id: 'breaks', label: 'Breaks', short: 'breaks' },
+    { id: 'anxiety', label: 'Anxiety', short: 'anxious moments' },
+    { id: 'work', label: 'Work or school', short: 'work or school pressure' },
+    { id: 'meals', label: 'After meals', short: 'after meals' },
+    { id: 'night', label: 'Late at night', short: 'late nights' },
+    { id: 'habit', label: 'Habit / routine', short: 'routine moments' },
+    { id: 'other', label: 'Something else', short: 'other moments' },
+  ];
+  const HELPED = [
+    { id: 'breathing', label: 'Breathing', icon: 'wind' },
+    { id: 'walk', label: 'A short walk', icon: 'walk' },
+    { id: 'break', label: 'Taking a break', icon: 'clock' },
+    { id: 'friend', label: 'Talking to someone', icon: 'users' },
+    { id: 'water', label: 'Water or a snack', icon: 'droplet' },
+    { id: 'music', label: 'Music', icon: 'music' },
+    { id: 'coach', label: 'BREATH coach', icon: 'chat' },
+    { id: 'nothing', label: 'Nothing yet', icon: 'meh' },
+  ];
+  const SOS_FEELINGS = [
+    { id: 'stress', label: 'Stress', icon: 'zap' },
+    { id: 'bored', label: 'Boredom', icon: 'clock' },
+    { id: 'anxiety', label: 'Anxiety', icon: 'activity' },
+    { id: 'friends', label: 'Social pressure', icon: 'users' },
+    { id: 'habit', label: 'Habit', icon: 'refresh' },
+    { id: 'other', label: 'Other', icon: 'sparkles' },
+  ];
+  const labelOf = (list, id) => (list.find((x) => x.id === id) || { label: id }).label;
+
+  /* ---------- today's small action ---------- */
+  const ACTIONS = [
+    { id: 'walk', icon: 'walk', title: 'Take a short walk', body: 'Ten minutes, no destination. Leave the phone in your pocket if you can.', min: 10, tags: ['stress', 'bored', 'breaks', 'work'] },
+    { id: 'breathe', icon: 'wind', title: 'Try a short breathing exercise', body: 'One minute of slow breathing — in for 4, out for 6.', min: 2, tags: ['stress', 'anxiety', 'work', 'any'], go: '#/sos?activity=breathing', goLabel: 'Start now' },
+    { id: 'away', icon: 'leaf', title: 'Spend some time away from stressful situations', body: 'Step into another room or outside for five minutes before you react.', min: 5, tags: ['stress', 'anxiety', 'work'] },
+    { id: 'reason', icon: 'pen', title: 'Write down what motivated you today', body: 'One honest sentence. You can read it back on a harder day.', min: 2, tags: ['any'], go: 'reason', goLabel: 'Write it' },
+    { id: 'water', icon: 'droplet', title: 'Keep water within reach', body: 'Sip when the urge to reach for something shows up. It gives your hands and mouth a job.', min: 1, tags: ['bored', 'breaks', 'habit', 'meals', 'night'] },
+    { id: 'text', icon: 'message', title: 'Message someone who supports you', body: 'Even “thinking of you” keeps you connected. No need to explain anything.', min: 3, tags: ['friends', 'stress', 'any'] },
+    { id: 'swap', icon: 'refresh', title: 'Swap one routine moment', body: 'Pick one moment you usually vape (after a meal, on the way home). Decide on one different thing to do.', min: 5, tags: ['habit', 'breaks', 'meals'] },
+    { id: 'stretch', icon: 'stretch', title: 'Stretch for two minutes', body: 'Shoulders, neck, back. Let your body release a little tension.', min: 2, tags: ['stress', 'bored', 'breaks', 'work'] },
+    { id: 'line', icon: 'users', title: 'Plan your line for the next time someone offers', body: 'Pick one sentence you’re comfortable with — “I’m good, thanks” works.', min: 2, tags: ['friends'] },
+    { id: 'sleep', icon: 'moon', title: 'Wind down 20 minutes earlier tonight', body: 'Short sleep can make cravings feel louder. A little earlier is enough.', min: 20, tags: ['stress', 'anxiety', 'night', 'any'] },
+    { id: 'hands', icon: 'pencil', title: 'Keep your hands busy', body: 'Doodle, fidget, or squeeze something during the moments that are usually hardest.', min: 5, tags: ['bored', 'breaks', 'habit', 'night'] },
+    { id: 'notice', icon: 'sparkles', title: 'Notice one thing that feels better', body: 'Taste, sleep, energy, money — name one change, however small.', min: 1, tags: ['any'] },
+    { id: 'playlist', icon: 'music', title: 'Make a “hard moments” playlist', body: 'Five songs that shift your mood. Press play the next time an urge shows up.', min: 10, tags: ['stress', 'bored'] },
+    { id: 'checkin', icon: 'calendar-check', title: 'Do your daily check-in', body: 'Thirty seconds to notice how today is going.', min: 1, tags: ['any'], go: '#/checkin', goLabel: 'Open check-in' },
+    { id: 'read', icon: 'book', title: 'Read one short article', body: 'Understanding cravings makes them easier to ride out.', min: 3, tags: ['any'], go: '#/learn', goLabel: 'Browse Learn' },
+  ];
+
+  /* ---------- SOS: "find another activity" ---------- */
+  const ACTIVITIES = [
+    { id: 'water', icon: 'droplet', title: 'Cold water reset', min: 2, fits: ['stress', 'habit', 'bored'], steps: ['Fill a glass with cold water.', 'Take slow sips. Notice the temperature and how it feels in your mouth.', 'If you can, splash a little on your face or wrists.'] },
+    { id: 'ground', icon: 'eye', title: '5-4-3-2-1 grounding', min: 3, fits: ['anxiety', 'stress', 'friends'], steps: ['Look around and name 5 things you can see.', 'Notice 4 things you can feel — your feet on the floor, the chair, your clothes.', 'Listen for 3 things you can hear.', 'Find 2 things you can smell, or like the smell of.', 'Name 1 thing you can taste, or one good thing about right now.'] },
+    { id: 'walk', icon: 'walk', title: 'Walk it off', min: 5, fits: ['stress', 'bored', 'habit', 'friends'], steps: ['Stand up and head outside, or just to the end of the hall.', 'Walk at a pace that’s a little brisk. Count 20 steps, then 20 more.', 'Look up and around. Come back when the wave has eased a little.'] },
+    { id: 'stretch', icon: 'stretch', title: 'Two-minute stretch', min: 2, fits: ['stress', 'bored', 'anxiety'], steps: ['Roll your shoulders back 5 times.', 'Slowly tilt your head to each side and hold for 3 breaths.', 'Reach both arms overhead and stretch tall. Exhale as you release.'] },
+    { id: 'write', icon: 'pen', title: 'Name it on paper', min: 3, fits: ['stress', 'anxiety', 'other'], steps: ['Write: “Right now I feel…” and finish the sentence.', 'Write: “What I actually need is…”', 'Write one small thing you can do in the next 10 minutes.'] },
+    { id: 'reach', icon: 'message', title: 'Reach out', min: 3, fits: ['friends', 'anxiety', 'stress', 'other'], steps: ['Pick one person who feels safe to talk to.', 'Send a simple message: “Hey — having a tough moment. Can you chat for a few minutes?”', 'You don’t have to explain everything. Just not being alone with it helps.'] },
+    { id: 'hands', icon: 'pencil', title: 'Give your hands a job', min: 3, fits: ['bored', 'habit', 'friends'], steps: ['Grab anything — a pen, a coin, a stress ball.', 'Doodle, fidget or squeeze for two full minutes.', 'Notice whether the urge feels different when your hands are busy.'] },
+    { id: 'music', icon: 'music', title: 'One song, fully', min: 4, fits: ['bored', 'stress', 'habit', 'other'], steps: ['Choose a song you love.', 'Put it on and give it your full attention — no scrolling.', 'When it ends, check in: has the urge changed at all?'] },
+  ];
+  const REALITY = { id: 'facts', icon: 'info', title: 'Reality check', min: 2, fits: ['stress', 'habit', 'bored', 'friends', 'anxiety', 'other'], steps: [
+      'Say it plainly: “This is an urge, not a need.” Urges rise, peak and pass — usually within minutes.',
+      'Remember what a vape does: nicotine pushes your heart rate and blood pressure up each time, and the aerosol carries chemicals and tiny particles into your lungs. It isn’t just water vapor.',
+      'Think about the time and money. Ten vapes a day at about three minutes each is more than a week of your year.',
+      'Now pick one reason that matters to you — and one other thing to do for the next ten minutes.'] };
+  ACTIVITIES.push(REALITY);
+  const URGE_PROMPTS = [
+    'Notice where you feel the urge in your body. Just observe it.',
+    'You don’t have to act on this. Urges rise, peak, and pass.',
+    'Take a slow breath. Let your shoulders drop.',
+    'You’re practicing something hard — and you’re doing it right now.',
+    'Picture the wave getting a little smaller each minute.',
+    'Remember one reason that matters to you.',
+  ];
+
+  const ENCOURAGEMENTS = [
+    'Every small step matters.',
+    'Progress isn’t a straight line — and that’s okay.',
+    'You are allowed to take this one moment at a time.',
+    'Being here today is already a step.',
+    'Hard days don’t erase good ones.',
+    'You’re learning what works for you.',
+    'Calm is a skill, and you’re practicing it.',
+    'One small decision is enough for now.',
+  ];
+
+  /* ---------- Learn & Discover ---------- */
+  const CATEGORIES = [
+    { id: 'nicotine', title: 'Understanding Nicotine', icon: 'zap', blurb: 'How nicotine works and why dependence builds.' },
+    { id: 'health', title: 'How Vaping Affects Your Health', icon: 'heart', blurb: 'What research shows — and what’s still unknown.' },
+    { id: 'cravings', title: 'Understanding Cravings', icon: 'wind', blurb: 'Why urges appear and how to ride them out.' },
+    { id: 'withdrawal', title: 'Withdrawal and Recovery', icon: 'sprout', blurb: 'What to expect, and where to find extra help.' },
+    { id: 'habits', title: 'Building Healthy Habits', icon: 'leaf', blurb: 'Small routines that make change easier.' },
+    { id: 'staying', title: 'Staying Vape-Free', icon: 'flag', blurb: 'Planning ahead and bouncing back.' },
+    { id: 'teens', title: 'For Teens', icon: 'users', blurb: 'Quitting when it feels awkward to ask for help.' },
+    { id: 'body', title: 'What It Does to Your Body', icon: 'heart', blurb: 'Plain facts about your lungs, heart, brain, time and money.' },
+  ];
+  const S = {
+    cdc: { label: 'CDC — Tobacco and e-cigarette information', url: 'https://www.cdc.gov/tobacco/' },
+    nida: { label: 'NIDA (U.S. National Institute on Drug Abuse) — nicotine & vaping', url: 'https://nida.nih.gov/' },
+    sf: { label: 'Smokefree.gov — U.S. National Cancer Institute', url: 'https://smokefree.gov/' },
+    nhs: { label: 'NHS — Quit smoking / stop vaping support', url: 'https://www.nhs.uk/better-health/quit-smoking/' },
+    who: { label: 'WHO — Tobacco', url: 'https://www.who.int/health-topics/tobacco' },
+    fda: { label: 'U.S. FDA — Tobacco products', url: 'https://www.fda.gov/tobacco-products' },
+    kr: { label: '금연길라잡이 (Korea) — nosmokeguide.go.kr', url: 'https://www.nosmokeguide.go.kr/' },
+    teen: { label: 'Smokefree Teen — U.S. National Cancer Institute', url: 'https://teen.smokefree.gov/' },
+    kdca: { label: '국가건강정보포털(질병관리청) — 액상형 전자담배', url: 'https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=6619' },
+    sg16: { label: 'U.S. Surgeon General (2016) — E-cigarette use among youth and young adults', url: 'https://archive.cdc.gov/www_cdc_gov/tobacco/sgr/e-cigarettes/index.htm' },
+    whoq: { label: 'WHO — Tobacco: e-cigarettes (Q&A)', url: 'https://www.who.int/news-room/questions-and-answers/item/tobacco-e-cigarettes' },
+    aha: { label: 'American Heart Association — Current evidence identifies health risks of e-cigarette use', url: 'https://newsroom.heart.org/news/current-evidence-identifies-health-risks-of-e-cigarette-use-long-term-research-needed' },
+    jackson: { label: 'Jackson, Jarvis & West, Addiction (2024) — The price of a cigarette: 20 minutes of life?', url: 'https://doi.org/10.1111/add.16757' },
+    shaw: { label: 'Shaw, Mitchell & Dorling, BMJ (2000) — Time for a smoke? One cigarette reduces your life by 11 minutes', url: 'https://pubmed.ncbi.nlm.nih.gov/10617536/' },
+    sfw: { label: 'Smokefree.gov — Nicotine withdrawal and vaping', url: 'https://smokefree.gov/quit-vaping-resources/nicotine-withdrawal-vaping' },
+    stw: { label: 'Smokefree Teen — Vaping addiction and nicotine withdrawal', url: 'https://teen.smokefree.gov/quit-vaping/vaping-addiction-nicotine-withdrawal' },
+    cochrane: { label: 'Cochrane Library — systematic reviews', url: 'https://www.cochranelibrary.com/' },
+    bmj: { label: 'Taylor et al., BMJ (2014) — Change in mental health after smoking cessation (systematic review)' },
+  };
+  const ARTICLES = [
+    { id: 'nic-brain', cat: 'nicotine', title: 'What nicotine does in your brain', min: 2,
+      summary: 'Nicotine reaches the brain quickly and teaches it to expect more.',
+      body: [
+        { p: 'Nicotine is the substance that creates dependence in vapes, cigarettes and other tobacco products. When you inhale it, it reaches the brain within seconds and attaches to receptors that trigger the release of dopamine — a chemical involved in motivation and reward.' },
+        { p: 'With regular use, the brain adapts. It changes how many receptors it has and how it responds, so you may start to need nicotine to feel “normal” — and feel uncomfortable when levels drop.' },
+        { p: 'That’s why cravings aren’t a sign of weakness. They are a predictable result of how nicotine interacts with the brain, and the brain tends to readjust over time once nicotine stops.' },
+      ],
+      take: ['Nicotine dependence is physical and learned — not a character flaw.', 'Cravings reflect a brain that adapted to nicotine.', 'With time away from nicotine, the brain tends to readjust.'],
+      src: [S.cdc, S.nida] },
+    { id: 'nic-hard', cat: 'nicotine', title: 'Why vapes can be hard to put down', min: 3,
+      summary: 'Strength, convenience and constant small puffs add up.',
+      body: [
+        { p: 'Nicotine strength and delivery vary a lot between products. Some devices, including those that use nicotine salts, can deliver high levels of nicotine smoothly — which makes frequent use feel easy.' },
+        { p: 'Because puffs are small, quick and easy to repeat, many people lose track of how much nicotine they take in over a day. Checking the nicotine strength on the label can help you understand your own use.' },
+        { p: 'Vaping also fits into almost any moment — at a desk, in a car, between classes — so the habit attaches to lots of parts of the day, not just one.' },
+        { p: 'For young people, there’s an extra concern: nicotine can affect brain development, which continues until about the mid-20s.' },
+      ],
+      take: ['Product strength varies — read the label.', 'Many small puffs can add up to a lot of nicotine.', 'Habits attach to many moments of the day.'],
+      src: [S.cdc, S.fda] },
+    { id: 'nic-will', cat: 'nicotine', title: 'Dependence isn’t about willpower', min: 2,
+      summary: 'Three things work together: body, habit and emotion.',
+      body: [
+        { p: 'Nicotine dependence usually has three layers. Understanding each makes it easier to plan.' },
+        { ul: ['Physical: your body has adapted to nicotine, so withdrawal feels uncomfortable.', 'Habit: certain places, people and moments (cues) trigger the urge automatically.', 'Emotional: vaping may have become a way to cope with stress, boredom or anxiety.'] },
+        { p: 'Quitting tends to go better when you have something for each layer: a plan for withdrawal, new routines for the cues, and other ways to cope with feelings.' },
+      ],
+      take: ['There are three layers: body, habit, emotion.', 'A good plan covers all three.', 'Needing support is normal.'],
+      src: [S.nida, S.sf] },
+
+    { id: 'hlth-know', cat: 'health', title: 'What we know — and don’t yet know — about vaping', min: 3,
+      summary: 'Vaping is newer than smoking, so some long-term answers are still coming.',
+      body: [
+        { p: 'Vaping has been common for a shorter time than smoking, so its long-term effects are still being studied. That uncertainty is part of the picture.' },
+        { p: 'The aerosol from a vape isn’t just water vapor. Depending on the product it can contain nicotine, flavorings, other chemicals and very small particles that can reach the lungs.' },
+        { p: 'Nicotine can raise heart rate and blood pressure. In teenagers and young adults it can also harm parts of the brain involved in attention, learning, mood and impulse control.' },
+        { p: 'If someone who smoked cigarettes switches completely to vaping, they may be exposed to fewer toxic chemicals than from smoking. That doesn’t make vaping risk-free, and it isn’t a benefit for people who weren’t smoking.' },
+      ],
+      take: ['Long-term effects are still being researched.', 'Vape aerosol is not just water vapor.', 'Nicotine is especially a concern for young people.'],
+      src: [S.cdc, S.who] },
+    { id: 'hlth-lungs', cat: 'health', title: 'Vaping, breathing and your lungs', min: 2,
+      summary: 'What people report, and what to do if something feels wrong.',
+      body: [
+        { p: 'Some people who vape report coughing, wheezing or shortness of breath. Research into how vaping affects the lungs is ongoing, and findings differ between products and between people.' },
+        { p: 'In 2019 the U.S. saw an outbreak of serious lung injury (called EVALI), linked mainly to vaping products containing THC from informal sources, with vitamin E acetate identified as a chemical of concern. It’s one reason health agencies advise against unregulated or modified products.' },
+        { p: 'If you have chest pain, trouble breathing, or a cough that won’t go away, please see a doctor. BREATH can’t diagnose or treat symptoms.' },
+      ],
+      take: ['Respiratory effects are still being studied.', 'Avoid unregulated or modified vape products.', 'See a doctor for any worrying symptoms.'],
+      src: [S.cdc] },
+    { id: 'hlth-mood', cat: 'health', title: 'Nicotine, mood and stress', min: 3,
+      summary: 'Why vaping can feel calming — and why that calm may not be what it seems.',
+      body: [
+        { p: 'Many people vape to calm down. But part of that calm is often relief from mild withdrawal that nicotine itself caused. Over time this cycle can make stress feel harder to handle without nicotine.' },
+        { p: 'A systematic review of studies on people who quit smoking found that, on average, anxiety, depression and stress were lower after quitting than before. Research specific to vaping is newer, but the same idea applies: smoother nicotine levels can mean steadier mood.' },
+        { p: 'If stress, anxiety or low mood feel heavy, that’s worth talking about with a doctor, counselor or a trusted adult — whether or not you’re trying to quit.' },
+      ],
+      take: ['Part of vaping’s calm is relief from withdrawal.', 'Mood often steadies after stopping nicotine (evidence mostly from smoking).', 'Heavy stress deserves real support.'],
+      src: [S.bmj, S.nhs] },
+
+    { id: 'crv-wave', cat: 'cravings', title: 'Cravings come in waves', min: 2,
+      summary: 'An urge rises, peaks and falls. You can ride it out.',
+      body: [
+        { p: 'A craving usually builds, reaches a peak and then fades — like a wave. For many people the strongest part passes within a few minutes, which is often long enough to try something else.' },
+        { p: 'You don’t have to fight the urge or make it disappear. Noticing it (“there’s a craving”) and letting it move through is a skill — sometimes called urge surfing.' },
+        { p: 'Each time you wait one out, you learn that you can. That’s what the SOS tool in BREATH is for: practice, not perfection.' },
+      ],
+      take: ['Urges tend to peak and pass.', 'You can notice an urge without acting on it.', 'Every wave you ride is practice.'],
+      src: [S.sf, S.nhs] },
+    { id: 'crv-trig', cat: 'cravings', title: 'Know your triggers', min: 3,
+      summary: 'Patterns are easier to plan for than surprises.',
+      body: [
+        { p: 'Triggers are the people, places, feelings and moments that set off an urge. They tend to fall into a few groups:' },
+        { ul: ['Emotional — stress, boredom, anxiety, frustration.', 'Social — friends who vape, parties, feeling left out.', 'Routine — after meals, on a break, during a commute.', 'Sensory — seeing a device, a smell, a certain place.'] },
+        { p: 'Your check-ins and SOS sessions help BREATH spot your own patterns. Pick your top one or two triggers and write an if–then plan: “If I feel stressed after class, then I’ll walk the long way home and breathe slowly.”' },
+      ],
+      take: ['Triggers are emotional, social, routine or sensory.', 'Focus on your top one or two.', 'If–then plans make the next step automatic.'],
+      src: [S.sf, S.nida] },
+    { id: 'crv-4d', cat: 'cravings', title: 'Delay, breathe, drink, do', min: 2,
+      summary: 'A simple four-part toolkit for the moment an urge hits.',
+      body: [
+        { p: 'Public health quit guides often teach a few simple moves you can use in the moment:' },
+        { ul: ['Delay — tell yourself you’ll wait ten minutes before deciding.', 'Deep breathe — slow breaths, longer on the way out.', 'Drink water — sip slowly and notice it.', 'Do something else — walk, stretch, text someone, change rooms.'] },
+        { p: 'None of these is magic. The point is to create a pause between the urge and the action — and a pause is often enough to choose differently.' },
+      ],
+      take: ['Delay, breathe, drink water, do something else.', 'The goal is a pause, not perfection.', 'Practice before you need it.'],
+      src: [S.sf] },
+
+    { id: 'wd-feel', cat: 'withdrawal', title: 'What withdrawal can feel like', min: 3,
+      summary: 'Uncomfortable, common, and temporary for most people.',
+      body: [
+        { p: 'When nicotine levels drop, your body and brain adjust. Commonly reported symptoms include:' },
+        { ul: ['Strong cravings', 'Irritability or restlessness', 'Trouble concentrating', 'Feeling anxious or low', 'Trouble sleeping', 'Increased appetite'] },
+        { p: 'Withdrawal is uncomfortable but is generally not considered medically dangerous. Timing varies a lot between people: symptoms are often strongest in the first days to couple of weeks and tend to ease after that.' },
+        { p: 'If symptoms feel unmanageable, or if you notice your mood getting very low, reach out to a health professional or a quitline.' },
+      ],
+      take: ['Withdrawal symptoms are common and usually ease with time.', 'Everyone’s timeline is different.', 'Ask for help if it feels like too much.'],
+      src: [S.cdc, S.sf, S.nhs] },
+    { id: 'wd-slip', cat: 'withdrawal', title: 'A slip isn’t failure', min: 2,
+      summary: 'Most people need more than one try. What you do next matters most.',
+      body: [
+        { p: 'Many people make several attempts before quitting nicotine for good. A slip is information about what was hard — not a verdict on you.' },
+        { ul: ['Pause. Skip the shame spiral; it makes the next urge harder.', 'Reflect. What was happening? Who was there? How did you feel?', 'Plan. Choose one small change for next time.'] },
+        { p: 'In BREATH, starting again never deletes your history or badges. Your check-ins, your insights and your effort all stay with you.' },
+      ],
+      take: ['Needing more than one attempt is common.', 'Pause, reflect, plan.', 'Your history in BREATH stays when you restart.'],
+      src: [S.sf, S.nhs] },
+    { id: 'wd-help', cat: 'withdrawal', title: 'Getting extra help', min: 3,
+      summary: 'Counseling and professional guidance can improve your chances.',
+      body: [
+        { p: 'Support from a trained counselor or a quitline increases the chances of quitting. For adults who are dependent on nicotine, combining counseling with approved medication improves the odds further (this evidence comes mainly from smoking cessation).' },
+        { p: 'Medicines and nicotine replacement aren’t one-size-fits-all, and some aren’t approved for young people. Please talk with a doctor or pharmacist before using any. BREATH can’t recommend or prescribe medication.' },
+        { p: 'In Korea, you can call the free quit-line 금연상담전화 at 1544-9030, visit nosmokeguide.go.kr, or ask your local public health center (보건소) about its quit clinic.' },
+      ],
+      take: ['Counseling helps — you don’t have to do this alone.', 'Ask a professional about medication; BREATH can’t prescribe.', 'Korea: 1544-9030 · nosmokeguide.go.kr'],
+      src: [S.cochrane, S.kr, S.who] },
+
+    { id: 'hab-loop', cat: 'habits', title: 'Replace the routine, don’t just remove it', min: 3,
+      summary: 'Keep the cue, change the routine, keep the reward you actually wanted.',
+      body: [
+        { p: 'Habits follow a loop: a cue (after lunch, feeling stressed), a routine (vaping) and a reward (relief, a break, a sense of connection).' },
+        { p: 'Removing a routine without replacing it leaves a gap. It often works better to keep the cue and the reward, and swap only the routine:' },
+        { ul: ['Cue: break at work → Routine: 5-minute walk → Reward: a real pause.', 'Cue: stressful moment → Routine: slow breathing → Reward: feeling a bit calmer.', 'Cue: with friends → Routine: holding a drink or snack → Reward: belonging.'] },
+      ],
+      take: ['Every habit has a cue, routine and reward.', 'Swap the routine, keep the reward.', 'Start with one moment, not all of them.'],
+      src: [S.sf] },
+    { id: 'hab-move', cat: 'habits', title: 'Move a little, feel a little different', min: 2,
+      summary: 'Short activity can ease cravings for a while.',
+      body: [
+        { p: 'Studies of short bouts of moderate activity — like a brisk 5–10 minute walk — have found they can reduce cravings for a short time.' },
+        { p: 'Whether exercise alone helps people stay quit in the long run is less clear, so think of movement as one useful tool rather than a cure.' },
+        { p: 'Anything that gets you moving counts: stairs, stretching, dancing in your room.' },
+      ],
+      take: ['A short walk can ease cravings in the moment.', 'Long-term evidence is less certain.', 'Any movement counts.'],
+      src: [S.cochrane, S.nhs] },
+    { id: 'hab-breath', cat: 'habits', title: 'Slow breathing, simply', min: 2,
+      summary: 'A one-minute way to give yourself a pause.',
+      body: [
+        { p: 'Slow, steady breathing with a longer exhale helps many people feel calmer. Try it now: breathe in through your nose for 4, out gently for 6. Repeat for a minute.' },
+        { p: 'It won’t make a craving vanish — but it gives you a pause, and a pause is where choices happen.' },
+        { p: 'The SOS tool in BREATH guides you through this with an animated circle you can follow.' },
+      ],
+      take: ['In for 4, out for 6.', 'A pause is the goal.', 'Practice when calm so it’s easier when it’s not.'],
+      src: [S.nhs] },
+    { id: 'hab-sleep', cat: 'habits', title: 'Sleep and stress: the quiet helpers', min: 2,
+      summary: 'Rest and stress levels shape how loud cravings feel.',
+      body: [
+        { p: 'For many people, short sleep and high stress make cravings feel stronger and make good intentions harder to follow.' },
+        { p: 'You don’t need a perfect routine. A steadier bedtime, less screen time in the last half hour, and a few minutes of quiet during the day can all make hard moments more manageable.' },
+      ],
+      take: ['Tired and stressed brains find urges louder.', 'Small, steady changes beat big overhauls.', 'Track what helps in your check-ins.'],
+      src: [S.nhs] },
+
+    { id: 'stay-plan', cat: 'staying', title: 'Plan for high-risk moments', min: 3,
+      summary: 'Parties, stress spikes and old routines — decide your plan in advance.',
+      body: [
+        { p: 'The moments most likely to bring an urge are predictable: social events, stressful days, places you used to vape. Planning ahead takes the pressure off in the moment.' },
+        { ul: ['Decide your line: “I’m good, thanks.”', 'Have something in your hands — a drink or a snack.', 'Pick an exit: a walk, a phone call, a bathroom break.', 'Tell one friend your plan so they can back you up.'] },
+      ],
+      take: ['Know your high-risk moments.', 'Have a line, an exit and something to hold.', 'Rehearse once — it helps.'],
+      src: [S.sf, S.nida] },
+    { id: 'stay-tell', cat: 'staying', title: 'Tell someone — the right someone', min: 2,
+      summary: 'Support from people around you can make a real difference.',
+      body: [
+        { p: 'Support from friends, family or a counselor is linked with better chances of quitting. Choose someone calm, kind and non-judgmental.' },
+        { p: 'Tell them how you’d like to be supported: “I don’t need advice — just check in on me on Friday night.”' },
+        { p: 'If telling someone you know feels hard, a quitline counselor is a good option. They hear from people in your situation every day.' },
+      ],
+      take: ['Choose someone safe.', 'Say what kind of support helps.', 'Quitline counselors are an option too.'],
+      src: [S.sf, S.kr] },
+    { id: 'stay-why', cat: 'staying', title: 'Your “why” on hard days', min: 2,
+      summary: 'Reasons you wrote when you were calm can steady you later.',
+      body: [
+        { p: 'Reminding yourself why you want to change — in your own words — can help on days when motivation dips. Money, time, energy, people you care about, goals you’re working toward: all valid.' },
+        { p: 'In BREATH you can keep a short list of reasons. They show up in the SOS tool when you need them.' },
+      ],
+      take: ['Write your reasons while you feel clear.', 'Keep them short and personal.', 'Read them when it’s hard.'],
+      src: [S.sf] },
+    { id: 'stay-novel', cat: 'staying', title: 'When the newness wears off', min: 2,
+      summary: 'Motivation naturally dips. Planning for it helps.',
+      body: [
+        { p: 'The first days often get the most attention. A few weeks in, the newness fades and motivation can dip — that’s normal.' },
+        { p: 'Keep check-ins short, mark small milestones, and expect that a brief craving can still show up months later. When it does, it’s usually a passing wave, not a sign that you’re back at the start.' },
+      ],
+      take: ['Motivation dips are normal.', 'Celebrate small milestones.', 'Occasional later cravings are usually brief.'],
+      src: [S.nhs, S.sf] },
+    { id: 'teen-awkward', cat: 'teens', title: 'Too embarrassed to ask for help? You’re not alone', min: 3,
+      summary: 'Feeling awkward about quitting is common — and it doesn’t mean you can’t do it.',
+      body: [
+        { p: 'Surveys of young people who vape often find that many have tried to quit or want to. A lot of them keep it to themselves. The reasons are usually the same: fear of getting in trouble, worry about being judged, or the feeling that you ought to be able to handle it alone.' },
+        { p: 'Those feelings make sense, and they’re not a sign that something is wrong with you. Nicotine dependence is both physical and habit-based, and the brain is still developing through the teens and early 20s. Needing support to quit is the usual way it goes — not a personal failing.' },
+        { ul: ['Embarrassment is a feeling, not a fact about you.', 'You can begin privately — tracking urges, practising slow breathing — before deciding who to tell.', 'Telling one trusted person often makes the whole thing feel lighter, and gives you someone to check in with.'] },
+        { p: 'You don’t have to do everything at once. A reasonable order is: start privately, get through a few urges, then choose one person and one calm moment to talk.' },
+      ],
+      take: ['Wanting to quit is a strength, not something to hide forever.', 'Start privately if you need to — but plan to bring in one trusted person.', 'Free services for young people exist, including 1388 and 1544-9030.'],
+      src: [S.teen, S.cdc, S.kr] },
+    { id: 'teen-tell', cat: 'teens', title: 'How to tell someone you trust', min: 3,
+      summary: 'A short plan for the first conversation: who, when and what to say.',
+      body: [
+        { p: 'The idea of telling someone is usually scarier than the conversation itself. A little preparation helps.' },
+        { ul: ['Choose the person. Think of someone calm and kind who is likely to listen first — a school nurse or counselor, a parent or guardian, an older sibling, a doctor.', 'Choose the moment. A quiet time works better than when someone is stressed, rushing or in the middle of something.', 'Choose your first sentence. For example: “I’ve been vaping and I want to stop. Can you help me figure out how?”', 'Ask for something specific: help finding a quit program, a visit to a doctor, or someone who checks in with you each week.'] },
+        { p: 'If you’re talking to a school nurse or counselor, it’s fair to ask at the start what stays private and what they might need to share. Knowing that in advance means no surprises.' },
+        { p: 'If the first reaction is anger or worry, it doesn’t mean the conversation failed. Many people need a little time to take in what they’ve heard. You can say, “I’ll give you some time, and we can talk again later.”' },
+        { p: 'If it goes badly, or you don’t feel safe telling someone at home, try another person from your list or call 청소년전화 1388. You deserve support either way.' },
+      ],
+      take: ['One calm person and one calm moment is enough.', 'Open with what you want: help quitting.', 'If the first try goes badly, try someone else — the goal is support, not perfection.'],
+      src: [S.teen, S.kr] },
+    { id: 'teen-friends', cat: 'teens', title: 'Quitting when your friends still vape', min: 3,
+      summary: 'You don’t have to announce anything. A few simple lines and a plan go a long way.',
+      body: [
+        { p: 'Social moments are one of the most common triggers — and one of the hardest, because saying no can feel like standing out. A few ideas that help:' },
+        { ul: ['Keep a short line ready: “I’m good, thanks.” You don’t owe anyone an explanation.', 'Give your hands something to do: a drink, a snack, your phone, a pen.', 'Decide your exit before you go: “I’ll head home at 9,” or “I’ll step outside for a minute if it gets intense.”', 'Spend more time where vaping isn’t part of the plan — sports, a walk, a game, a meal.', 'Tell one friend. Just one person who knows can quietly change the atmosphere.'] },
+        { p: 'Some friends may tease, and some may quietly be relieved — many people who vape also want to stop. You might be the person who makes it easier for someone else to say so.' },
+        { p: 'If the pressure feels like too much, it’s okay to step away from certain situations for a while. That’s not running away; it’s protecting your plan.' },
+      ],
+      take: ['“I’m good, thanks” is a full answer.', 'Plan your hands and your exit before the moment arrives.', 'One supportive friend makes a big difference.'],
+      src: [S.teen, S.cdc] },
+    { id: 'teen-brain', cat: 'teens', title: 'Nicotine and the teenage brain', min: 3,
+      summary: 'The brain keeps developing into the mid-20s, which is one reason nicotine can hook young people quickly.',
+      body: [
+        { p: 'The brain keeps developing until about the mid-20s. During these years it is especially good at learning — including learning to expect nicotine.' },
+        { p: 'Public health agencies note that nicotine can affect the parts of the brain involved in attention, learning, mood and impulse control, and that young people may become dependent more easily. That’s why urges can feel intense even after a fairly short time of using.' },
+        { p: 'This is not a reason to panic. The brain is also very adaptable: with time away from nicotine it tends to readjust, and cravings usually become less frequent and less strong.' },
+        { p: 'It also helps explain why quitting is hard at your age — and why asking for help is a sensible move, not a weakness.' },
+      ],
+      take: ['A developing brain can become dependent more easily.', 'Intense urges are biology, not weak character.', 'With time, the brain tends to readjust.'],
+      src: [S.cdc, S.nida] },
+
+    { id: 'body-cloud', cat: 'body', title: 'What’s actually in the cloud', min: 3,
+      summary: 'It isn’t just water vapor — it’s a mix of chemicals and tiny particles you breathe in deep.',
+      body: [
+        { p: 'A vape heats a liquid into an aerosol. Depending on the product, what you breathe in can include nicotine, flavoring chemicals, volatile organic compounds, heavy metals, and ultrafine particles small enough to travel deep into the lungs.' },
+        { p: 'Some flavorings, such as diacetyl, have been linked to a serious lung disease in workers who breathed them in. Whether vaping causes the same harm is still being studied — but a flavoring that is safe to eat has not automatically been shown to be safe to inhale.' },
+        { p: 'Short-term studies have reported worse breathing problems, such as asthma, in some people who vape. In 2019 a serious lung-injury outbreak (EVALI) put thousands of people in hospital in the U.S. And “I feel fine” can’t tell you what years of use will do — that research is still catching up.' },
+        { p: 'That uncertainty is a reason for caution, not a reassurance. The cleanest lungs are the ones that never take it in — and the body starts adjusting the day you stop.' },
+      ],
+      take: ['Vape aerosol is nicotine plus chemicals, metals and ultrafine particles — not just water vapor.', 'A flavoring that is safe to eat is not automatically safe to breathe.', 'Long-term effects are still unknown. That’s a reason for caution.'],
+      src: [S.cdc, S.kdca, S.whoq] },
+    { id: 'body-heart', cat: 'body', title: 'Your heart on nicotine', min: 2,
+      summary: 'Every dose of nicotine makes your heart work harder for a while.',
+      body: [
+        { p: 'Nicotine is a stimulant. Soon after you take it, your heart rate and blood pressure go up. If you vape many times a day, your body spends a lot of the day in that “revved up” state — and it may also strain your blood vessels over time.' },
+        { p: 'The American Heart Association’s 2023 scientific statement concluded that current evidence identifies health risks from e-cigarettes and that long-term research is needed. Studies of heart attacks and strokes in people who vape are still limited. Korean health authorities also note short-term studies reporting harm such as hardening of the arteries.' },
+        { p: 'The nicotine in a vape is the same nicotine. “No smoke” doesn’t mean “no push on your heart.”' },
+        { p: 'What you can do right now: when an urge spikes, your heart rate spikes too. Slow breathing with a long exhale is a quick way to settle your body while the urge passes.' },
+      ],
+      take: ['Nicotine raises heart rate and blood pressure after each dose.', 'Long-term heart effects of vaping are still being studied — that isn’t the same as “safe.”', 'A long exhale helps your body settle while an urge passes.'],
+      src: [S.cdc, S.aha, S.kdca] },
+    { id: 'body-myths', cat: 'body', title: 'Five myths that keep people vaping', min: 3,
+      summary: '“It’s just water vapor.” “No nicotine means no risk.” A few common beliefs, checked against health agencies.',
+      body: [
+        { p: 'These beliefs are common — and each one makes it easier to keep going. Here is what public health sources actually say:' },
+        { ul: ['“It’s just water vapor.” — The aerosol contains chemicals and particles besides water, including ones that can reach deep into the lungs (CDC).', '“It’s safer than cigarettes, so it’s fine.” — If someone who smokes switches completely, their exposure to toxic chemicals may drop. That’s not a benefit for people who weren’t smoking, and “less harmful” isn’t “safe” (CDC, KDCA).', '“Mine has no nicotine.” — Labels aren’t always accurate, and products sold as nicotine-free have been found to contain it. Check, and be wary of unregulated products.', '“I can stop whenever I want.” — Dependence can build quickly, especially in young people, and needing several tries to quit is normal (Surgeon General, WHO).', '“Vaping will help me quit cigarettes.” — Evidence on this is debated. The WHO says e-cigarettes haven’t been proven effective for quitting at the population level, and using both is at least as dangerous as either alone. If you never smoked, vaping isn’t lowering any risk for you.'] },
+        { p: 'Wanting to check a claim is a good instinct. When in doubt, look at what a health agency says — not an advertisement.' },
+      ],
+      take: ['Check claims against health agencies, not ads.', '“Safer than smoking” does not mean “safe.”', 'If you never smoked, vaping isn’t reducing any risk for you.'],
+      src: [S.cdc, S.whoq, S.kdca, S.sg16] },
+    { id: 'body-time', cat: 'body', title: 'What it costs: your time and your money', min: 3,
+      summary: 'An honest look at the hours and the won that quietly go to vaping.',
+      body: [
+        { p: 'Health risks are one cost. Two others you can count yourself, today: time and money.' },
+        { p: 'Time. Say you vape 10 times a day for about 3 minutes each. That’s 30 minutes a day — about 182 hours a year, more than 7 full days. Add the time spent thinking about it, finding it, or fighting an urge, and it’s more. (This is an example — use your own numbers.)' },
+        { p: 'Money. At 15,000 won a week, that’s 780,000 won a year. At 30,000 won a week it’s about 1.56 million won. BREATH’s “weekly spend” setting does this math for you as your vape-free days add up.' },
+        { p: 'What about “minutes of life”? For ordinary cigarettes, UK researchers estimated in 2024 that each one costs about 20 minutes of life on average (an older 2000 estimate said 11). Nobody has calculated a figure for vaping — so we won’t invent one. For smoking, though, the pattern was clear: the earlier someone stops, the more of that lost time they get back.' },
+      ],
+      take: ['10 vapes × 3 minutes a day is over 7 days a year (an example — use your own numbers).', 'Weekly spend × 52 shows your yearly cost.', 'No “minutes per puff” figure exists for vaping; for cigarettes it’s about 20 minutes each.'],
+      src: [S.jackson, S.shaw] },
+    { id: 'body-others', cat: 'body', title: 'The people around you', min: 2,
+      summary: 'What you breathe out, and what a pregnancy can be exposed to.',
+      body: [
+        { p: 'The aerosol you breathe out doesn’t vanish. The WHO notes that exposure to e-cigarette emissions poses risks to bystanders, and the CDC says exhaled aerosol can expose other people to nicotine and other harmful substances.' },
+        { p: 'Nicotine exposure during pregnancy can harm a developing baby (WHO). If you are or could become pregnant, or you live with someone who is, that’s an important reason to ask a doctor for help quitting.' },
+        { p: 'For many people, “someone I care about” is a stronger reason than their own health. If that’s you, write it into your reasons in BREATH — it will show up in SOS when you need it.' },
+      ],
+      take: ['Exhaled aerosol can expose people nearby.', 'Nicotine during pregnancy can harm fetal development.', 'Add the people you care about to your reasons.'],
+      src: [S.whoq, S.cdc] },
+    { id: 'body-better', cat: 'body', title: 'What gets better when you stop', min: 3,
+      summary: 'The first weeks are the hardest. After that, things tend to settle.',
+      body: [
+        { p: 'Honestly: the first days up to a couple of weeks are usually the hardest. Common withdrawal symptoms are cravings, irritability, trouble sleeping and trouble concentrating — and for most people they ease after that, and cravings come less often.' },
+        { p: 'What tends to get better over time: cravings become less frequent and less strong; your mood and sleep often steady (the evidence here comes mostly from people who quit smoking — a 2014 review found lower anxiety, depression and stress after quitting than before); you stop giving your heart a nicotine push many times a day; and the money and time come back to you.' },
+        { p: 'You don’t have to guess how you’re doing. BREATH’s check-ins show your mood and craving trend, so you can watch it improve — and if a week goes badly, you can start again without losing your history.' },
+      ],
+      take: ['The first days to weeks are hardest; then cravings ease.', 'Mood and sleep often steady after quitting (evidence mostly from smoking).', 'Your check-ins can show the improvement.'],
+      src: [S.sfw, S.stw, S.bmj] },
+  ];
+
+
+  /* ---------- "Did you know?" — one fact a day on the dashboard (each is backed by a source in an article) ---------- */
+  const FACTS = [
+    { text: 'Vape aerosol isn’t just water vapor. It can carry nicotine, metals and ultrafine particles deep into your lungs.', article: 'body-cloud', src: 'CDC' },
+    { text: 'Nicotine raises your heart rate and blood pressure every time you take it.', article: 'body-heart', src: 'CDC · AHA' },
+    { text: 'Your brain keeps developing until about age 25 — and nicotine can affect attention, learning, mood and impulse control.', article: 'teen-brain', src: 'U.S. Surgeon General' },
+    { text: 'Ten vapes a day at about three minutes each is more than 7 full days of your year. (An example — try your own numbers.)', article: 'body-time', src: 'Example' },
+    { text: 'Cravings are strongest in the first days up to a couple of weeks. After that they come less often.', article: 'body-better', src: 'Smokefree.gov' },
+    { text: 'Part of the calm you feel after vaping is relief from withdrawal that nicotine itself caused.', article: 'hlth-mood', src: 'NHS · BMJ review' },
+    { text: 'Most urges peak and pass within minutes. You only have to outlast the wave.', article: 'crv-wave', src: 'Smokefree.gov · NHS' },
+    { text: 'For ordinary cigarettes, researchers estimate each one costs about 20 minutes of life. Nobody has measured it for vapes — and “unknown” is not “safe.”', article: 'body-time', src: 'UCL (2024)' },
+    { text: 'Young people who vape are almost three times more likely to use cigarettes later in life, the WHO says.', article: 'body-myths', src: 'WHO' },
+    { text: 'Every urge you wait out teaches your brain that you can. That’s what practice looks like.', article: 'crv-wave', src: 'BREATH' },
+    { text: 'At 15,000 won a week, vaping costs 780,000 won a year.', article: 'body-time', src: 'Example' },
+    { text: 'Exhaled vape aerosol can expose the people next to you to nicotine and other chemicals.', article: 'body-others', src: 'CDC · WHO' },
+  ];
+
+  /* ---------- Watch · read · check: links to the ORIGINAL pages only ----------
+   * We never copy, embed or mirror these: each card links out in a new tab (rel=noopener noreferrer),
+   * with our own one-line description. Prefer official health agencies; pages can move — see
+   * BREATH_CONFIG.linksCheckedOn. Do not add: scraped news feeds, YouTube embeds, thumbnails or
+   * article text (copyright + third-party tracking + the API terms of those services). */
+  const LINKS = [
+    { type: 'video', title: 'Vaping nicotine can harm teen brain development', org: 'Health Canada', lang: 'en', desc: 'A short video on what nicotine can do to a developing brain.', url: 'https://www.canada.ca/en/health-canada/services/video/youth-vaping-nicotine-harm-teen-brain-development.html' },
+    { type: 'campaign', title: '노담(No-Dam) 금연 캠페인', org: '보건복지부', lang: 'ko', desc: '전자담배 금연을 알리는 보건복지부의 캠페인 사이트예요.', url: 'https://www.nodam.kr/' },
+    { type: 'news', title: '전자담배는 괜찮다?…“덜 해롭다는 착각일 뿐, 완전 금연이 답”', org: '세계일보 · 2026-05-28', lang: 'ko', desc: '세계 금연의 날을 맞아 전자담배의 위험성을 짚은 기사예요.', url: 'https://www.segye.com/newsView/20260528506112' },
+    { type: 'news', title: '보건복지부, CGV 영화관과 함께하는 노담 50초 영상 캠페인 추진', org: '대한민국 정책브리핑', lang: 'ko', desc: '정부가 영화관에서 상영하는 금연 영상 캠페인에 대한 보도자료예요.', url: 'https://m.korea.kr/briefing/pressReleaseView.do?newsId=156506634' },
+    { type: 'report', title: 'Tobacco: e-cigarettes (Q&A)', org: 'World Health Organization', lang: 'en', desc: 'WHO’s plain-language answers on health effects, young people and quitting.', url: 'https://www.who.int/news-room/questions-and-answers/item/tobacco-e-cigarettes' },
+    { type: 'report', title: 'Urgent action needed to protect children and prevent the uptake of e-cigarettes', org: 'World Health Organization · 2023-12-14', lang: 'en', desc: 'The WHO’s 2023 call to action on young people and e-cigarettes.', url: 'https://www.who.int/news/item/14-12-2023-urgent-action-needed-to-protect-children-and-prevent-the-uptake-of-e-cigarettes' },
+    { type: 'report', title: 'Health effects of vaping', org: 'U.S. CDC', lang: 'en', desc: 'What is known about the lungs, heart and brain, from the U.S. public health agency.', url: 'https://www.cdc.gov/tobacco/e-cigarettes/health-effects.html' },
+    { type: 'report', title: 'E-cigarette use among youth and young adults', org: 'U.S. Surgeon General (2016)', lang: 'en', desc: 'The first full federal report on e-cigarettes and young people.', url: 'https://archive.cdc.gov/www_cdc_gov/tobacco/sgr/e-cigarettes/index.htm' },
+    { type: 'report', title: '액상형 전자담배', org: '국가건강정보포털 · 질병관리청', lang: 'ko', desc: '질병관리청이 정리한 액상형 전자담배의 건강 영향과 청소년 권고예요.', url: 'https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=6619' },
+    { type: 'report', title: 'Current evidence identifies health risks of e-cigarette use', org: 'American Heart Association', lang: 'en', desc: 'A 2023 scientific statement on e-cigarettes and heart and lung health.', url: 'https://newsroom.heart.org/news/current-evidence-identifies-health-risks-of-e-cigarette-use-long-term-research-needed' },
+    { type: 'tool', title: 'What you should know about e-cigarettes and vaping', org: 'American Lung Association', lang: 'en', desc: 'A clear overview of the lung-health picture and quitting options.', url: 'https://www.lung.org/quit-smoking/e-cigarettes-vaping/what-you-should-know' },
+    { type: 'tool', title: 'Vaping addiction and nicotine withdrawal', org: 'Smokefree Teen', lang: 'en', desc: 'What withdrawal feels like and how to get through it, written for teens.', url: 'https://teen.smokefree.gov/quit-vaping/vaping-addiction-nicotine-withdrawal' },
+    { type: 'tool', title: '금연길라잡이', org: '한국건강증진개발원', lang: 'ko', desc: '금연 프로그램과 내 주변의 금연 서비스를 찾아볼 수 있는 공식 사이트예요.', url: 'https://www.nosmokeguide.go.kr/' },
+  ];
+
+  B.content = { MOODS, CRAVING, TRIGGERS, HELPED, SOS_FEELINGS, ACTIONS, ACTIVITIES, URGE_PROMPTS, ENCOURAGEMENTS, CATEGORIES, ARTICLES, FACTS, LINKS, labelOf };
+})();

@@ -1,0 +1,129 @@
+/* BREATH — Sign up / Log in (demo auth: accounts live in this browser only) */
+(function () {
+  const B = window.BREATH;
+  const u = B.u;
+  const { html, icon } = u;
+
+  const aside = (title, text) => html`
+    <aside class="auth-aside on-dark" aria-hidden="true">
+      <div class="hero-bg"></div>
+      <a href="#/" class="auth-logo">${u.logo()}</a>
+      <div class="auth-aside-copy">
+        <h2>${title}</h2>
+        <p>${text}</p>
+      </div>
+      <div class="auth-aside-foot">${icon('lock')} Your records stay on your device in this demo.</div>
+    </aside>`;
+
+  function eyeToggle(root) {
+    const btn = u.$('#pw-toggle', root), inp = u.$('#pw', root);
+    btn.addEventListener('click', () => {
+      const show = inp.type === 'password'; inp.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); btn.firstElementChild.style.opacity = show ? 1 : .6;
+    });
+  }
+  const pwField = (auto) => html`
+    <div class="field"><label for="pw">Password</label>
+      <div class="pw-wrap"><input class="input" id="pw" type="password" autocomplete="${auto}" required minlength="8" placeholder="At least 8 characters"><button type="button" id="pw-toggle" class="pw-toggle" aria-label="Show password">${icon('eye')}</button></div>
+    </div>`;
+
+  function guestBtn(root) {
+    u.$('#guest', root).addEventListener('click', () => { B.store.guest(); B.go('#/onboarding'); });
+  }
+
+  function signup(root) {
+    root.innerHTML = html`
+    <div class="auth">
+      ${aside('Start with one small decision.', 'A few gentle questions, a plan built around you, and support whenever you want it.')}
+      <main class="auth-main">
+        <a href="#/" class="auth-back">${icon('arrow-left')} Back</a>
+        ${B.i18n.switcher()}
+        <div class="auth-box">
+          <a href="#/" class="auth-mlogo">${u.logo()}</a>
+          <h1>Create your account</h1>
+          <p class="muted">Free to use. We only ask for what we need.</p>
+          <form id="f" class="auth-form" novalidate>
+            <div class="field"><label for="name">Name or nickname</label><input class="input" id="name" autocomplete="nickname" required placeholder="What should we call you?"><span class="hint">A nickname is perfectly fine — no real name needed.</span></div>
+            <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+            ${pwField('new-password')}
+            <div class="field"><span class="label" id="age-l">Age group <span class="muted" style="font-weight:400">(optional)</span></span>
+              <div class="seg seg-full" role="radiogroup" aria-labelledby="age-l" id="age">
+                <button type="button" role="radio" data-v="under18" aria-pressed="false">Under 18</button>
+                <button type="button" role="radio" data-v="18plus" aria-pressed="false">18 or older</button>
+                <button type="button" role="radio" data-v="" aria-pressed="true">Prefer not to say</button>
+              </div>
+              <span class="hint">Helps us add extra care for younger people. We never ask for your birth date.</span>
+              <span class="hint hint-teen" id="teen-hint" hidden>${B.th('Nickname only, please. Nothing here is shared with school, friends or family. The {link} has tips for starting quietly.', { link: html`<a class="link" href="#/teens">${B.t('teen guide')}</a>` })}</span>
+            </div>
+            <label class="check"><input type="checkbox" id="consent"><span>${B.th('I’ve read and agree to the {link}. My AI chats and mood records are never used for advertising.', { link: html`<a class="link" href="#/privacy" target="_blank">${B.t('Privacy Policy')}</a>` })}</span></label>
+            <p class="error-text" id="err" role="alert" hidden></p>
+            <button class="btn btn-primary btn-lg btn-block" id="go" type="submit">Create account ${icon('arrow-right')}</button>
+          </form>
+          <div class="auth-or"><span>or</span></div>
+          <button class="btn btn-outline btn-block" id="guest">${icon('sparkles')} Explore the demo without an account</button>
+          <p class="auth-alt muted small">Already have an account? <a class="link" href="#/login">Log in</a></p>
+        </div>
+      </main>
+    </div>`.s;
+    eyeToggle(root); guestBtn(root);
+    let age = '';
+    u.$('#age', root).addEventListener('click', (e) => {
+      const b = e.target.closest('[data-v]'); if (!b) return; age = b.dataset.v;
+      u.$$('#age button', root).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      u.$('#teen-hint', root).hidden = age !== 'under18';
+    });
+    const err = u.$('#err', root);
+    u.$('#f', root).addEventListener('submit', async (e) => {
+      e.preventDefault(); err.hidden = true;
+      const btn = u.$('#go', root);
+      const fields = { name: u.$('#name', root).value, email: u.$('#email', root).value, password: u.$('#pw', root).value };
+      try { B.store.validateSignup(fields); } catch (ex) { err.textContent = ex.message; err.hidden = false; return; }
+      if (!u.$('#consent', root).checked) { err.textContent = 'Please agree to the Privacy Policy to continue.'; err.hidden = false; return; }
+      btn.disabled = true;
+      try {
+        await B.store.signup({ name: u.$('#name', root).value, email: u.$('#email', root).value, password: u.$('#pw', root).value, ageGroup: age || null });
+        B.go('#/onboarding');
+      } catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; }
+    });
+  }
+
+  function login(root, _p, query) {
+    root.innerHTML = html`
+    <div class="auth">
+      ${aside('Welcome back.', 'Every small step matters. Pick up exactly where you left off.')}
+      <main class="auth-main">
+        <a href="#/" class="auth-back">${icon('arrow-left')} Back</a>
+        ${B.i18n.switcher()}
+        <div class="auth-box">
+          <a href="#/" class="auth-mlogo">${u.logo()}</a>
+          <h1>Log in</h1>
+          <p class="muted">Good to see you again.</p>
+          <form id="f" class="auth-form" novalidate>
+            <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+            ${pwField('current-password')}
+            <p class="error-text" id="err" role="alert" hidden></p>
+            <button class="btn btn-primary btn-lg btn-block" id="go" type="submit">Log in ${icon('arrow-right')}</button>
+          </form>
+          <div class="auth-or"><span>or</span></div>
+          <button class="btn btn-outline btn-block" id="guest">${icon('sparkles')} Explore the demo without an account</button>
+          <p class="auth-alt muted small">New to BREATH? <a class="link" href="#/signup">Create an account</a></p>
+          <p class="xs muted center" style="margin-top:14px">Demo accounts are stored in this browser only, so there’s no password reset.</p>
+        </div>
+      </main>
+    </div>`.s;
+    eyeToggle(root); guestBtn(root);
+    const err = u.$('#err', root);
+    u.$('#f', root).addEventListener('submit', async (e) => {
+      e.preventDefault(); err.hidden = true;
+      const btn = u.$('#go', root); btn.disabled = true;
+      try {
+        await B.store.login(u.$('#email', root).value, u.$('#pw', root).value);
+        const next = query.next && /^#\//.test(query.next) ? query.next : '#/dashboard';
+        B.go(B.store.p().onboarded ? next : '#/onboarding');
+      } catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; }
+    });
+  }
+
+  B.route('/signup', { layout: 'plain', title: 'Sign up', guestOnly: true, page: signup });
+  B.route('/login', { layout: 'plain', title: 'Log in', guestOnly: true, page: login });
+})();

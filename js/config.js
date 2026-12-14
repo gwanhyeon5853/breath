@@ -1,0 +1,17 @@
+/* BREATH — runtime configuration.
+ *
+ * aiEndpoint
+ *   ''            → DEMO MODE. The coach runs on-device (rule-based). Free, no API key,
+ *                   works offline.
+ *   '/api/coach'  → CONNECTED MODE. Requests go to the serverless function in
+ *                   api/coach.js, which holds the API key on the server and calls Claude.
+ *                   Set ANTHROPIC_API_KEY in your hosting provider's environment settings
+ *                   (never in this file — anything here is public).
+ */
+window.BREATH_CONFIG = {
+  aiEndpoint: '',
+  // Shown in the landing footer, Settings and the privacy page. Change here only.
+  contactEmail: 'gwanhyeon5853@gmail.com',
+  credits: { developer: '안관현', idea: '안관현', design: '안관현' },
+  linksCheckedOn: '2026-12-14', // when the external links in content.js were last opened and checked
+};

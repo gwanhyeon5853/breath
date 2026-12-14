@@ -1,0 +1,16 @@
+{
+  "name": "breath",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BREATH — a calm, privacy-first companion for quitting vaping. Static web app + optional AI coach endpoint.",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

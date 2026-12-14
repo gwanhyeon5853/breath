@@ -1,0 +1,261 @@
+/* BREATH — about page: the "Meet your vape" playground.
+ *
+ * A small, offline demo of the My Vape game from the app. It draws the SAME character as the app
+ * (js/vape-art.js) and follows the SAME rules, shrunk to a 10-day goal so it can be played in a minute:
+ *   HP = 10 per goal day · each day that passes −7 · each checklist item ticked −1 (3 a day) · goal day → K.O.
+ * Nothing here is saved or sent anywhere. Everything is rule-based (no AI).
+ */
+(function () {
+  'use strict';
+  const B = window.BREATH; const A = B && B.vapeArt;
+  const stage = document.getElementById('g-stage');
+  if (!A || !stage) return;
+  const $ = (id) => document.getElementById(id);
+  const el = { char: $('g-char'), tag: $('g-tag'), say: $('g-say'), ko: $('g-ko'), mood: $('g-mood'), sticker: $('g-sticker'), hud: $('g-hud'), win: $('g-win'),
+    build: $('g-build'), play: $('g-play'), shapes: $('g-shapes'), sw: $('g-sw'), rand: $('g-rand'), list: $('g-list'), next: $('g-next'), reset: $('g-reset'), hint: $('g-hint') };
+  const reduce = () => B.u.reduceMotion();
+
+  const GOAL = 10, DAY_HP = 7, HP_DAY = 10, MAX = GOAL * HP_DAY, PER_DAY = 3;
+
+  /* ---------- words (Korean is the page default; English is swapped in with the language button) ---------- */
+  const T = {
+    ko: {
+      sticker: '체험판 · 목표 {n}일', mood: '기분: {m}', defeated: '쓰러짐',
+      stages: ['자신만만', '조금 긴장', '걱정', '겁먹음', '어지러움', '부서지기 직전'],
+      shapes: { stick: '스틱', mini: '미니', orb: '구슬', box: '박스', pod: '팟', capsule: '캡슐' },
+      shapesLong: { stick: '길쭉한 스틱형', mini: '작고 통통한 미니형', orb: '동그란 구슬형', box: '박스 + 탱크형', pod: '납작한 팟형', capsule: '통통한 캡슐형' },
+      colours: { Black: '검정', Pearl: '펄 화이트', Cherry: '체리 레드', Coral: '코랄', Tangerine: '귤색', Sunny: '선샤인 옐로', Leaf: '리프 그린', Mint: '민트', Aqua: '아쿠아', Blue: '파랑', Violet: '바이올렛', Pink: '핑크' },
+      name: '이름', namePh: 'Puff', shape: '모양', colour: '색', rand: '아무거나 골라 보기',
+      dday: 'D-{n}', dd: 'D-DAY', day: '{g}일 중 {d}일째', left: '{n}일 남았어요', hp: 'HP',
+      s1: '오늘의 한 방', s2: '지금까지', s3: '연속', times: '{n}번', days: '{n}일',
+      next: '하루 보내기', nextLast: '마지막 날 보내기!', again: '다시 해 보기', reset: '처음부터',
+      hintIdle: '실제 앱에서는 하루가 진짜 하루예요. 여기서는 버튼을 눌러 건너뛰어요.',
+      hintReady: '오늘 체크리스트 완료! 이제 하루를 보내 볼까요?',
+      hintBusy: '…',
+      start: '안녕! 난 네가 떠나보낼 전담이야. 체크리스트를 하나씩 해 봐!',
+      lines: ['난 아직 쌩쌩해. 해볼 테면 해 봐!', '어… 방금 금 간 거 아니야?', '흔들려… 네가 하는 게 먹히고 있어.', '아야! 나 부서지고 있어. 멈추지 마!', '어지러워… 거의 다 왔어, 힘내!', '이제 끝이야. 한 번만 더!'],
+      hit: ['윽!', '아야!', '컥, 방금 건 아팠어.'],
+      dayEnd: '하루 끝! 내 HP가 {n} 줄었어.', allDone: '오늘 체크리스트 완료! 이제 하루를 보내 봐.',
+      win: 'K.O.! 산산조각 났어. 이건 다 네가 해낸 거야.',
+      winT: '{name} 격파 성공!', winD: '실제 앱에서는 이 순간이 내 목표일에 와요. 배지 ‘전담 격파’도 받아요.',
+      go: '내 vape 진짜로 만나기',
+      sets: [
+        ['가방 맨 밑에 숨기기', '피우고 싶을 땐? 초콜릿 한 조각', '4초 들이쉬고 6초 내쉬기'],
+        ['충동이 올 때 쓸 간식 챙기기', '피우고 싶을 땐? 젤리 하나', '물 한 잔 천천히 마시기'],
+        ['5분 걷기', '응원해 주는 사람에게 메시지 보내기', '오늘의 체크인 하기'],
+      ],
+    },
+    en: {
+      sticker: 'Demo · {n}-day goal', mood: 'Mood: {m}', defeated: 'defeated',
+      stages: ['confident', 'a little nervous', 'worried', 'scared', 'dizzy', 'about to break'],
+      shapes: { stick: 'Stick', mini: 'Mini', orb: 'Orb', box: 'Box', pod: 'Pod', capsule: 'Chunky' },
+      shapesLong: { stick: 'Long & slim', mini: 'Small & chubby', orb: 'Round', box: 'Box & tank', pod: 'Flat pod', capsule: 'Chunky' },
+      colours: { Black: 'Black', Pearl: 'Pearl', Cherry: 'Cherry', Coral: 'Coral', Tangerine: 'Tangerine', Sunny: 'Sunny', Leaf: 'Leaf', Mint: 'Mint', Aqua: 'Aqua', Blue: 'Blue', Violet: 'Violet', Pink: 'Pink' },
+      name: 'Name', namePh: 'Puff', shape: 'Shape', colour: 'Colour', rand: 'Surprise me',
+      dday: 'D-{n}', dd: 'D-DAY', day: 'Day {d} of {g}', left: '{n} days to go', hp: 'HP',
+      s1: 'Hits today', s2: 'Total hits', s3: 'Streak', times: '{n}', days: '{n}d',
+      next: 'End the day', nextLast: 'Last day — go!', again: 'Play again', reset: 'Start over',
+      hintIdle: 'In the real app a day is a real day. Here you just press the button to skip ahead.',
+      hintReady: 'Checklist done for today! Ready to end the day?',
+      hintBusy: '…',
+      start: 'Hi! I’m the vape you’re leaving behind. Tick the checklist, one by one!',
+      lines: ['I’m still fresh. Go on, try me!', 'Hey… was that a crack?', 'I’m wobbling… what you’re doing works.', 'Ow! I’m falling apart. Don’t stop!', 'Dizzy… you’re so close, keep going!', 'This is it. One more push!'],
+      hit: ['Ugh!', 'Ow!', 'Oof, that one hurt.'],
+      dayEnd: 'Day over! I lost {n} HP.', allDone: 'Checklist done for today! Now let the day pass.',
+      win: 'K.O.! I’m in pieces. You did this.',
+      winT: 'You beat {name}!', winD: 'In the real app this moment comes on your own goal day — and you earn the “Vape Shattered” badge.',
+      go: 'Meet your vape for real',
+      sets: [
+        ['Hide it at the bottom of your bag', 'Want to vape? A piece of chocolate', 'Breathe in for 4, out for 6'],
+        ['Pack a snack for urge moments', 'Want to vape? One jelly', 'Slowly drink a glass of water'],
+        ['Walk for five minutes', 'Message someone who cheers you on', 'Do today’s check-in'],
+      ],
+    },
+  };
+  const lang = () => (document.documentElement.lang === 'en' ? 'en' : 'ko');
+  const tx = () => T[lang()];
+  const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m));
+
+  /* ---------- state ---------- */
+  const S = { design: 'pod', color: '#3F7BE8', accent: '#FFFFFF', pattern: 'stripes', flavor: 'berry', name: '',
+    day: 0, hits: 0, today: [false, false, false], streak: 0, done: false, busy: false, said: 'start' };
+  let stopShatter = null;
+
+  const dmg = () => Math.min(MAX - 1, S.day * DAY_HP + S.hits);
+  const ratio = () => (S.done ? 1 : dmg() / MAX);
+  const stageNow = () => A.stageOf(ratio());
+  const nameOf = () => (S.name.trim() || 'Puff');
+
+  const opts = (extra) => Object.assign({ design: S.design, color: S.color, accent: S.accent, pattern: S.pattern, flavor: S.flavor, dmg: ratio(), seed: 7, anim: true,
+    label: nameOf() + ' — ' + (S.done ? tx().defeated : tx().stages[stageNow()]) }, extra || {});
+
+  /* ---------- the character ---------- */
+  function draw(extra) {
+    if (stopShatter) return;
+    el.char.innerHTML = S.done ? A.pile(opts({ dmg: 1, anim: false })) : A.svg(opts(extra));
+  }
+  function pop(text, fly) {
+    const p = document.createElement('span');
+    p.className = 'vh-pop' + (fly ? ' vh-pop-fly' : ''); p.textContent = text; p.setAttribute('aria-hidden', 'true');
+    if (fly) { const r = fly.getBoundingClientRect(); p.style.left = (r.left + r.width / 2) + 'px'; p.style.top = (r.top - 4) + 'px'; document.body.appendChild(p); }
+    else el.char.appendChild(p);
+    setTimeout(() => p.remove(), 1300);
+  }
+
+  /* ---------- text that depends on state ---------- */
+  function say(kind, extra) {
+    S.said = kind;
+    const w = tx(); let html = '';
+    if (kind === 'start') html = w.start;
+    else if (kind === 'hit') html = '<b>' + w.hit[S.hits % w.hit.length] + '</b> ' + w.lines[stageNow()];
+    else if (kind === 'day') html = '<b>' + fmt(w.dayEnd, { n: extra }) + '</b> ' + w.lines[stageNow()];
+    else if (kind === 'ready') html = w.allDone;
+    else if (kind === 'win') html = w.win;
+    else html = w.lines[stageNow()];
+    el.say.innerHTML = html;
+  }
+  function renderHud() {
+    const w = tx(); const left = GOAL - S.day; const hp = MAX - (S.done ? MAX : dmg());
+    $('h-dday').textContent = S.done || left <= 0 ? w.dd : fmt(w.dday, { n: left });
+    $('h-d1').textContent = S.done ? fmt(w.day, { d: GOAL, g: GOAL }) : fmt(w.day, { d: Math.min(GOAL, S.day + 1), g: GOAL });
+    $('h-d2').textContent = S.done ? '' : fmt(w.left, { n: left });
+    $('h-hp').textContent = hp + ' / ' + MAX;
+    $('h-bar').style.width = Math.round((hp / MAX) * 100) + '%';
+    $('h-bar').parentElement.setAttribute('aria-valuenow', String(hp));
+    $('h-v1').textContent = S.today.filter(Boolean).length + '/' + PER_DAY; $('h-l1').textContent = w.s1;
+    $('h-v2').textContent = fmt(w.times, { n: S.hits }); $('h-l2').textContent = w.s2;
+    $('h-v3').textContent = fmt(w.days, { n: S.streak }); $('h-l3').textContent = w.s3;
+  }
+  function renderChrome() {
+    const w = tx();
+    el.sticker.textContent = fmt(w.sticker, { n: GOAL });
+    el.mood.textContent = fmt(w.mood, { m: S.done ? w.defeated : w.stages[stageNow()] });
+    el.tag.innerHTML = '<b></b><span></span>'; el.tag.firstChild.textContent = nameOf(); el.tag.lastChild.textContent = w.shapesLong[S.design];
+    el.rand.textContent = w.rand;
+    el.reset.textContent = w.reset;
+    const last = S.day >= GOAL - 1;
+    el.next.textContent = S.done ? w.again : (last ? w.nextLast : w.next);
+    el.next.classList.toggle('ready', !S.done && S.today.every(Boolean));
+    el.hint.textContent = S.busy ? w.hintBusy : (S.today.every(Boolean) && !S.done ? w.hintReady : w.hintIdle);
+    el.next.disabled = S.busy;
+    el.build.hidden = S.done; el.play.hidden = S.done;
+    el.win.hidden = !S.done;
+    if (S.done) {
+      el.win.innerHTML = '<h3></h3><p></p><div class="a-actions"><button type="button" class="gbtn" data-act="again"></button><a class="gbtn gbtn-ghost" href="index.html#/try"></a></div>';
+      el.win.querySelector('h3').textContent = fmt(w.winT, { name: nameOf() });
+      el.win.querySelector('p').textContent = w.winD;
+      el.win.querySelector('[data-act]').textContent = w.again;
+      el.win.querySelector('a').textContent = w.go;
+    }
+    // shape + colour pickers
+    const nm = $('g-name'); if (nm) { nm.placeholder = w.namePh; nm.setAttribute('aria-label', w.name); }
+    el.shapes.setAttribute('aria-label', w.shape); el.sw.setAttribute('aria-label', w.colour);
+    el.shapes.querySelectorAll('[data-design]').forEach((b) => { b.lastChild.textContent = w.shapes[b.dataset.design]; b.setAttribute('aria-checked', String(b.dataset.design === S.design)); });
+    el.sw.querySelectorAll('[data-color]').forEach((b) => { b.setAttribute('aria-checked', String(b.dataset.color.toLowerCase() === S.color.toLowerCase())); const cn = w.colours[b.dataset.cn] || b.dataset.cn; b.title = cn; b.setAttribute('aria-label', cn); });
+    // the three checklist items for today
+    const items = w.sets[S.day % 3];
+    el.list.innerHTML = '';
+    items.forEach((text, i) => {
+      const li = document.createElement('li'); const b = document.createElement('button');
+      b.type = 'button'; b.className = 'quest'; b.dataset.q = i; b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(S.today[i]));
+      if (S.today[i]) b.disabled = true;
+      b.innerHTML = '<span class="cb"></span><span class="qt"></span><span class="qh">−1 HP</span>';
+      b.querySelector('.qt').textContent = text; li.appendChild(b); el.list.appendChild(li);
+    });
+    el.say.setAttribute('lang', lang());
+  }
+  function thumbs() {
+    el.shapes.querySelectorAll('[data-design]').forEach((b) => {
+      b.firstChild.innerHTML = A.svg({ design: b.dataset.design, color: S.color, accent: S.accent, pattern: S.pattern, flavor: S.flavor, dmg: 0, shadow: false, label: '' });
+    });
+  }
+  function renderAll(kind) {
+    renderChrome(); renderHud(); draw(); thumbs();
+    if (kind !== false) say(S.done ? 'win' : (S.today.every(Boolean) ? 'ready' : (S.said === 'start' ? 'start' : 'idle')));
+  }
+
+  /* ---------- build the controls once ---------- */
+  function init() {
+    el.hud.innerHTML = '<div class="h-top"><div class="h-dday" id="h-dday"></div><div class="h-dtext"><b id="h-d1"></b><span id="h-d2"></span></div></div>'
+      + '<div class="h-hp"><div class="h-hp-top"><span>HP</span><b id="h-hp"></b></div><div class="bar" role="progressbar" aria-label="HP" aria-valuemin="0" aria-valuemax="' + MAX + '"><i id="h-bar"></i></div></div>'
+      + '<ul class="h-stats"><li><b id="h-v1"></b><span id="h-l1"></span></li><li><b id="h-v2"></b><span id="h-l2"></span></li><li><b id="h-v3"></b><span id="h-l3"></span></li></ul>';
+    // name
+    const nm = document.createElement('input'); nm.id = 'g-name'; nm.className = 'g-name'; nm.maxLength = 12; nm.autocomplete = 'off';
+    el.build.insertBefore(nm, el.shapes);
+    nm.addEventListener('input', () => { S.name = nm.value; el.tag.firstChild.textContent = nameOf(); });
+    // shapes
+    A.DESIGNS.forEach((d) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'g-shape'; b.dataset.design = d.id; b.setAttribute('role', 'radio');
+      b.innerHTML = '<span class="thumb"></span><span class="lbl"></span>'; el.shapes.appendChild(b);
+    });
+    // colours: a hand-picked dozen from the app's 32
+    ['Black', 'Pearl', 'Cherry', 'Coral', 'Tangerine', 'Sunny', 'Leaf', 'Mint', 'Aqua', 'Blue', 'Violet', 'Pink'].forEach((n) => {
+      const c = A.PALETTE.find((x) => x.name === n); if (!c) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'g-sw'; b.dataset.color = c.hex; b.dataset.cn = n; b.setAttribute('role', 'radio'); b.style.setProperty('--c', c.hex);
+      el.sw.appendChild(b);
+    });
+    // clicks
+    el.shapes.addEventListener('click', (e) => { const b = e.target.closest('[data-design]'); if (!b) return; S.design = b.dataset.design; afterLook(); });
+    el.sw.addEventListener('click', (e) => { const b = e.target.closest('[data-color]'); if (!b) return; S.color = b.dataset.color; afterLook(); });
+    el.rand.addEventListener('click', () => {
+      const r = (a) => a[Math.floor(Math.random() * a.length)];
+      const sw = Array.from(el.sw.querySelectorAll('[data-color]'));
+      S.design = r(A.DESIGNS).id; S.color = r(sw).dataset.color; S.accent = r(A.ACCENTS).hex; S.pattern = r(A.PATTERNS).id; S.flavor = r(A.FLAVORS.slice(0, -1)).id;
+      afterLook();
+    });
+    el.list.addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (b) tick(+b.dataset.q, b); });
+    el.next.addEventListener('click', () => (S.done ? reset() : endDay()));
+    el.reset.addEventListener('click', reset);
+    el.win.addEventListener('click', (e) => { if (e.target.closest('[data-act="again"]')) reset(); });
+    document.addEventListener('about:lang', () => { renderAll(); });
+  }
+  function afterLook() { renderChrome(); draw(); thumbs(); }
+
+  /* ---------- playing ---------- */
+  function tick(i, btn) {
+    if (S.busy || S.done || S.today[i]) return;
+    const before = ratio();
+    S.today[i] = true; S.hits++;
+    if (!reduce()) pop('−1 HP', btn);
+    renderChrome(); renderHud();
+    draw({ hit: true, fresh0: A.crackCount(before), fresh1: A.crackCount(ratio()) });
+    pop('−1 HP');
+    say(S.today.every(Boolean) ? 'ready' : 'hit');
+  }
+  function endDay() {
+    if (S.busy || S.done) return;
+    const before = ratio();
+    if (S.today.every(Boolean)) S.streak++; else S.streak = 0;
+    S.day++; S.today = [false, false, false];
+    if (S.day >= GOAL) { knockOut(); return; }
+    renderChrome(); renderHud();
+    draw({ hit: true, fresh0: A.crackCount(before), fresh1: A.crackCount(ratio()) });
+    pop('−' + DAY_HP + ' HP');
+    say('day', DAY_HP);
+  }
+  function knockOut() {
+    S.busy = true; S.done = false;           // the pieces fly first; "done" is set when they have landed
+    const lastOpts = opts({ dmg: 1, anim: false });
+    renderChrome(); renderHud();
+    $('h-dday').textContent = tx().dd; $('h-hp').textContent = '0 / ' + MAX; $('h-bar').style.width = '0%';
+    el.say.textContent = '…';
+    let landed = false;      // with "reduce motion" the pieces land at once, before shatter() even returns
+    const cancel = A.shatter(el.char, lastOpts, () => {
+      landed = true; stopShatter = null; S.busy = false; S.done = true;
+      renderChrome(); renderHud(); say('win');
+      stage.classList.add('is-ko'); el.ko.classList.add('on');
+      A.confetti(stage);
+    });
+    if (!landed) stopShatter = cancel;
+  }
+  function reset() {
+    if (stopShatter) { stopShatter(); stopShatter = null; }
+    stage.querySelectorAll('.vc-confetti, .vc-flash').forEach((n) => n.remove());
+    stage.classList.remove('is-ko'); el.ko.classList.remove('on');
+    Object.assign(S, { day: 0, hits: 0, today: [false, false, false], streak: 0, done: false, busy: false, said: 'start' });
+    renderAll();
+  }
+
+  init();
+  renderAll();
+})();
