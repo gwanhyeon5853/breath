@@ -200,7 +200,7 @@
         <div class="container lfoot-in">
           <div><div class="lfoot-logo">${u.logo()}</div><p class="muted small">Take a breath. Take back control.</p></div>
           <nav class="lfoot-links" aria-label="Footer">
-            <a href="#how" data-scroll="#how">How it works</a><a href="#why" data-scroll="#why">Why BREATH</a><a href="about.html">About BREATH</a><a href="#/teens">For teens</a><a href="#/privacy">Privacy</a><a href="#/login">Log in</a>
+            <a href="#how" data-scroll="#how">How it works</a><a href="#why" data-scroll="#why">Why BREATH</a><a href="${location.protocol === 'file:' ? 'about/index.html' : 'about/'}">About BREATH</a><a href="#/teens">For teens</a><a href="#/privacy">Privacy</a><a href="#/login">Log in</a>
           </nav>
         </div>
         <div class="container lfoot-contact">

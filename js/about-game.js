@@ -141,7 +141,7 @@
     el.build.hidden = S.done; el.play.hidden = S.done;
     el.win.hidden = !S.done;
     if (S.done) {
-      el.win.innerHTML = '<h3></h3><p></p><div class="a-actions"><button type="button" class="gbtn" data-act="again"></button><a class="gbtn gbtn-ghost" href="index.html#/try"></a></div>';
+      el.win.innerHTML = '<h3></h3><p></p><div class="a-actions"><button type="button" class="gbtn" data-act="again"></button><a class="gbtn gbtn-ghost" href="../index.html#/try"></a></div>';
       el.win.querySelector('h3').textContent = fmt(w.winT, { name: nameOf() });
       el.win.querySelector('p').textContent = w.winD;
       el.win.querySelector('[data-act]').textContent = w.again;
