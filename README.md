@@ -61,7 +61,7 @@ Settings → Demo tools → **Load sample** 을 누르면 3주치 예시 기록�
 ```
 index.html          앱 진입점 (스크립트 로드 순서 포함)
 about/index.html    소개서 페이지 (주소 /about/ · 3D + 체험용 "나의 vape 만나기" 게임) — css/about.css · css/about-game.css · css/vape.css · js/about.js · js/about-game.js · js/about-gl.js · js/vape-art.js
-css/                base(토큰·공용 컴포넌트) · app(앱 화면) · landing(랜딩·인증·온보딩) · vape(나의 vape 캐릭터)
+css/                base(토큰·공용 컴포넌트) · app(앱 화면) · landing(랜딩·인증·온보딩) · vape(나의 vape 캐릭터) · mobile(휴대폰 전용 다듬기)
 js/config.js        데모/연결 모드 스위치 · 제작자 표기 · 문의 이메일 · 링크 확인일
 js/store.js         계정·저장소(localStorage)·내보내기·삭제
 js/stats.js         연속일·인사이트·배지 계산 (기록된 데이터로만)
@@ -241,3 +241,10 @@ api/coach.js        (선택) AI 코치 서버 함수
 - 앱 안의 화면(`#/dashboard` 등)은 한 페이지 안에서 바뀌는 해시 주소라 구글에는 "앱 첫 화면"과 "소개서" 두 개만 따로 등록됩니다.
 - **구글이 알게 하려면 사람이 해야 하는 일**: Google Search Console에 `https://gwanhyeon.kr/breath/`를 "URL 접두어"로 등록 → 소유 확인(HTML 태그 방식이면 `index.html`의 `<head>`에 태그 한 줄 추가) → "Sitemaps"에 `sitemap.xml` 제출 → "URL 검사"에서 두 주소 각각 "색인 생성 요청". 이후 며칠~몇 주 뒤부터 검색에 나올 수 있고, 순위는 약속할 수 없습니다.
 - `robots.txt`는 도메인 맨 위(`gwanhyeon.kr/robots.txt`)에 있어야 해서 이 저장소에서는 만들 수 없습니다. 지금은 없어서 검색 로봇이 모두 들어올 수 있는 상태입니다.
+
+## 17. 휴대폰 화면 다듬기 (`css/mobile.css`)
+
+- 휴대폰(폭 760·600·380px 이하)에서만 적용되는 규칙을 한 파일에 모았습니다. 컴퓨터 화면은 바뀌지 않습니다. 소개서의 휴대폰 규칙은 `css/about.css` 맨 아래에 있습니다.
+- 바꾼 것: 소개서 맨 위 메뉴에서 버튼이 화면 밖으로 나가던 것(로고 글자 숨김), 소개서 한국어 줄바꿈이 단어 중간에서 끊기던 것(`keep-all`), 첫 화면 기능 카드를 아이콘+글 가로 한 줄 카드로 줄여 세로 길이 단축, 기울어진 미리보기 카드 바로잡기, 도움받기 탭을 2×2 칸으로(글자 잘림 방지), 상담 기관 줄에서 버튼을 아래로 내려 주소가 중간에서 끊기지 않게, 코치 대화창이 아래 탭 바에 가려지지 않게(주소창이 있는 실제 폰은 `100dvh` 사용), 입력칸 글자 16px(아이폰 자동 확대 방지).
+- 확인: 폭 320·360·390·430px, 한국어·영어, 모든 화면에서 가로 넘침·잘림 없음, 콘솔 오류 없음. ⚠️ 헤드리스 Chrome의 휴대폰 모드로만 확인했습니다. 실제 아이폰 Safari·안드로이드 Chrome(주소창이 줄었다 늘었다 하는 동작, 글꼴 차이)은 직접 열어 보세요.
+

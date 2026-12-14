@@ -174,3 +174,16 @@ details p { padding: 0 4px 24px; color: var(--muted); font-size: 16px; line-heig
   .js .panel > *, .js .sheet .box > h2, .js .cards article { opacity: 1; transform: none; transition: none; }
   .cue span { animation: none; }
 }
+
+/* ---------- phones: tidy-up (desktop untouched) ---------- */
+@media (max-width: 860px) {
+  /* Korean: never split a word across two lines */
+  body { word-break: keep-all; overflow-wrap: break-word; }
+  .nav-in { padding: 0 14px; gap: 8px; }
+  .nav-r { gap: 8px; }
+}
+@media (max-width: 440px) {
+  /* logo mark + language switch + the button must all fit: the word "BREATH" is also on the button */
+  .nav .brand .word { display: none; }
+  .nav .btn-dark { padding: 9px 12px; }
+}
