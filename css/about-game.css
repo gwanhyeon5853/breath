@@ -185,3 +185,26 @@
 
 /* the hidden attribute must win over the display rules above */
 .arena [hidden] { display: none !important; }
+
+/* ---------- "혼자 버티지 않아도 돼요": features grouped into boxes (a table-like list) ---------- */
+.fgroups { margin-top: 28px; display: grid; gap: 14px; }
+.fg { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 6px 6px 8px; box-shadow: 0 16px 36px -28px rgba(23, 36, 33, .4); }
+.fg h3 { margin: 0; padding: 14px 16px 8px; font-size: 12.5px; font-weight: 750; letter-spacing: .06em; color: var(--accent-ink); }
+.fg ul { list-style: none; margin: 0; padding: 0; }
+.fr { display: grid; grid-template-columns: 38px 112px 1fr; align-items: center; gap: 4px 14px; padding: 11px 12px; }
+.fr + .fr { border-top: 1px solid var(--line); }
+.fr b { font-size: 15px; letter-spacing: -.02em; }
+.fr-d { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+.fr-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: #E4F1E8; color: var(--accent-ink); }
+.fr-ic .fi { width: 20px; height: 20px; }
+.fg-hot { padding: 18px 20px 20px; border: 0; background: linear-gradient(135deg, #142321, #1F3B33); color: #fff; box-shadow: 0 22px 44px -26px rgba(20, 35, 33, .7); }
+.fg-hot-h { display: flex; align-items: center; gap: 12px; }
+.fg-hot-h b { display: flex; align-items: center; gap: 8px; font-size: 18px; letter-spacing: -.02em; }
+.fg-hot .fr-ic { background: rgba(119, 185, 149, .22); color: #BFE6CD; }
+.fg-hot p { margin: 12px 0 0; font-size: 14px; line-height: 1.6; color: rgba(255, 255, 255, .8); }
+@media (max-width: 560px) {
+  .fr { grid-template-columns: 38px 1fr; padding: 12px 10px; }
+  .fr-ic { grid-row: 1 / span 2; align-self: start; }
+  .fr b, .fr-d { grid-column: 2; }
+  .fr-d { font-size: 13.5px; }
+}

@@ -197,3 +197,6 @@ details p { padding: 0 4px 24px; color: var(--muted); font-size: 16px; line-heig
   .dock .dock-cta { padding-left: 10px; }
 }
 @media (max-width: 350px) { .dock .dock-cta span { display: none; } .dock .dock-cta { padding-left: 5px; } }
+
+/* Korean copy: keep words whole on every screen size */
+.panel, .sheet { word-break: keep-all; overflow-wrap: break-word; }

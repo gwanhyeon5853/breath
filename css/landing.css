@@ -347,3 +347,24 @@
 .lfoot-mail { font-weight: 600; font-size: 15px; }
 .lfoot-mail a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 720px) { .lfoot-contact { grid-template-columns: 1fr; gap: 20px; } }
+
+/* ---------- trust card: the "private / free" line and the three promises in ONE box, resting on the hero's edge ---------- */
+.trust { position: relative; z-index: 2; margin-top: -64px; padding-bottom: 8px; }
+.trust-card { background: var(--surface); border: 1px solid var(--line); border-radius: 28px; overflow: hidden; box-shadow: 0 34px 70px -40px rgba(20, 35, 33, .55); }
+.trust-head { display: flex; align-items: center; gap: 10px; margin: 0; padding: 15px 28px; background: #E4F1E8; color: var(--accent-ink); font-size: 15px; font-weight: 600; border-bottom: 1px solid var(--line); }
+.trust-head .i { width: 18px; height: 18px; flex: none; }
+.trust-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+.trust-cell { display: flex; align-items: flex-start; gap: 14px; padding: 22px 28px 24px; font-size: 14.5px; line-height: 1.5; color: var(--muted-2); }
+.trust-cell + .trust-cell { border-left: 1px solid var(--line); }
+.trust-cell b { display: block; margin-bottom: 2px; color: var(--ink); font-size: 15.5px; font-weight: 650; }
+.trust-ic { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--ink); color: var(--accent-on-dark); }
+.trust-ic .i { width: 21px; height: 21px; }
+@media (max-width: 760px) {
+  .trust { margin-top: -40px; }
+  .trust-card { border-radius: 24px; }
+  .trust-head { padding: 14px 18px; font-size: 14px; align-items: flex-start; line-height: 1.45; }
+  .trust-head .i { margin-top: 2px; }
+  .trust-grid { grid-template-columns: 1fr; }
+  .trust-cell { padding: 16px 18px; align-items: center; }
+  .trust-cell + .trust-cell { border-left: 0; border-top: 1px solid var(--line); }
+}

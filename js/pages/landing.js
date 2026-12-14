@@ -59,7 +59,6 @@
               <a href="${cta}" class="btn btn-primary btn-lg">${usr ? 'Open your dashboard' : 'Start Your Journey'} ${icon('arrow-right')}</a>
               <a href="#why" data-scroll="#why" class="btn btn-outline btn-lg">Discover BREATH</a>
             </div>
-            <p class="hero-note rise" style="--d:5">${icon('lock')} Private by design. Free to try — no payment, no card.</p>
           </div>
           <div class="hero-visual rise" style="--d:2">
             <canvas id="orb" aria-hidden="true"></canvas>
@@ -68,11 +67,16 @@
         </div>
       </section>
 
-      <section class="strip">
-        <div class="container strip-in">
-          <div>${icon('shield')}<span><b>Private by design.</b> Your records stay yours.</span></div>
-          <div>${icon('book')}<span><b>Evidence-based.</b> Information from public health sources.</span></div>
-          <div>${icon('heart')}<span><b>Never shame.</b> Restarting is part of the process.</span></div>
+      <section class="trust" aria-label="Trust">
+        <div class="container">
+          <div class="trust-card">
+            <p class="trust-head">${icon('lock')} Private by design. Free to try — no payment, no card.</p>
+            <div class="trust-grid">
+              <div class="trust-cell"><span class="trust-ic">${icon('shield')}</span><span><b>Private by design.</b> Your records stay yours.</span></div>
+              <div class="trust-cell"><span class="trust-ic">${icon('book')}</span><span><b>Evidence-based.</b> Information from public health sources.</span></div>
+              <div class="trust-cell"><span class="trust-ic">${icon('heart')}</span><span><b>Never shame.</b> Restarting is part of the process.</span></div>
+            </div>
+          </div>
         </div>
       </section>
 

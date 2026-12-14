@@ -11,6 +11,7 @@
     'skip': 'Skip to content',
     'nav.what': 'About', 'nav.meet': 'My Vape', 'nav.facts': 'Facts', 'nav.how': 'How it starts', 'nav.teens': 'For teens',
     'cta.try': 'Try BREATH',
+    'fg.a': 'Every day', 'fg.b': 'When it’s hard', 'fg.c': 'Learn & plan',
     'dock.what': 'About', 'dock.meet': 'My Vape', 'dock.facts': 'Facts', 'dock.how': 'Start', 'dock.try': 'Try it',
     'hero.pill': 'Turn your vape into a character — and beat it, one day at a time',
     'hero.sub': 'Urges pass.<br>With your own vape character, one breath at a time.',
