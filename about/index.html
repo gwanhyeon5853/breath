@@ -314,6 +314,16 @@
     <p class="foot-fine" data-i="foot.fine">BREATH는 일반적인 정보와 스스로 돕는 도구를 제공해요. 의학적 조언, 진단, 치료를 제공하지 않아요. 위기 상황이라면 지역 응급 서비스에 연락하세요(한국: 119 / 112).</p>
   </footer>
 
+  <!-- phone-only floating dock: the section links that the top bar hides on small screens -->
+  <nav class="dock" id="dock" aria-label="Sections">
+    <a href="#what" data-dock="what" data-i="dock.what">소개</a>
+    <a href="#meet" data-dock="meet" data-i="dock.meet">나의 vape</a>
+    <a href="#facts" data-dock="facts" data-i="dock.facts">사실</a>
+    <a href="#how" data-dock="how" data-i="dock.how">시작</a>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <a class="dock-cta" href="../index.html#/try"><span data-i="dock.try">사용해보기</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></i></a>
+  </nav>
+
   <script src="../js/config.js"></script>
   <script>window.BREATH = window.BREATH || {}; BREATH.u = { reduceMotion: function () { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } };</script>
   <script src="../js/vape-art.js"></script>           <!-- the same character artwork the app uses -->

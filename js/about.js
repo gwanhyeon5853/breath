@@ -11,6 +11,7 @@
     'skip': 'Skip to content',
     'nav.what': 'About', 'nav.meet': 'My Vape', 'nav.facts': 'Facts', 'nav.how': 'How it starts', 'nav.teens': 'For teens',
     'cta.try': 'Try BREATH',
+    'dock.what': 'About', 'dock.meet': 'My Vape', 'dock.facts': 'Facts', 'dock.how': 'Start', 'dock.try': 'Try it',
     'hero.pill': 'Turn your vape into a character — and beat it, one day at a time',
     'hero.sub': 'Urges pass.<br>With your own vape character, one breath at a time.',
     'hero.meet': 'Meet your vape',
@@ -182,4 +183,23 @@
     // the hero is visible on load
     const hero = document.querySelector('.hero .panel'); if (hero) hero.classList.add('in');
   }
+
+  /* phone dock: highlight the section that is currently on screen */
+  (function dockActive() {
+    const dock = document.getElementById('dock'); if (!dock) return;
+    const map = [['what', 'what'], ['meet', 'meet'], ['facts', 'facts'], ['how', 'how']];
+    const links = {}; dock.querySelectorAll('[data-dock]').forEach((a) => { links[a.dataset.dock] = a; });
+    let ticking = false;
+    function update() {
+      ticking = false;
+      const line = innerHeight * 0.4; let cur = '';
+      map.forEach(([id, key]) => { const e = document.getElementById(id); if (e && e.getBoundingClientRect().top <= line) cur = key; });
+      /* after "how" the page moves on to features/FAQ/CTA: stop highlighting */
+      const feat = document.getElementById('features');
+      if (cur === 'how' && feat && feat.getBoundingClientRect().top <= line) cur = '';
+      Object.keys(links).forEach((k) => links[k].classList.toggle('on', k === cur));
+    }
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update); update();
+  })();
 })();

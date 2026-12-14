@@ -175,15 +175,25 @@ details p { padding: 0 4px 24px; color: var(--muted); font-size: 16px; line-heig
   .cue span { animation: none; }
 }
 
-/* ---------- phones: tidy-up (desktop untouched) ---------- */
+/* ---------- phones (desktop untouched) ---------- */
+.dock { display: none; }
 @media (max-width: 860px) {
   /* Korean: never split a word across two lines */
-  body { word-break: keep-all; overflow-wrap: break-word; }
-  .nav-in { padding: 0 14px; gap: 8px; }
+  body { word-break: keep-all; overflow-wrap: break-word; padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  .nav-in { padding: 0 16px; gap: 8px; }
   .nav-r { gap: 8px; }
+  .nav .btn-dark { display: none; } /* the button moves into the dock below */
+
+  /* floating pill dock: the section links the top bar hides on a phone, plus the main button */
+  .dock { display: flex; align-items: center; justify-content: center; gap: 2px; position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: 440px; margin: 0 auto; padding: 6px 6px 6px 8px; border-radius: 999px; background: rgba(23, 36, 33, .92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 18px 40px -16px rgba(23, 36, 33, .65), 0 0 0 1px rgba(255, 255, 255, .08) inset; }
+  .dock a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 11px; border-radius: 999px; font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; color: rgba(255, 255, 255, .68); white-space: nowrap; transition: background .2s, color .2s; }
+  .dock a.on { background: rgba(255, 255, 255, .15); color: #fff; }
+  .dock-sep { width: 1px; height: 22px; margin: 0 4px; background: rgba(255, 255, 255, .18); }
+  .dock .dock-cta { margin-left: auto; padding: 5px 5px 5px 14px; color: #fff; }
+  .dock .dock-cta i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent, #77B995); color: #142321; }
 }
-@media (max-width: 440px) {
-  /* logo mark + language switch + the button must all fit: the word "BREATH" is also on the button */
-  .nav .brand .word { display: none; }
-  .nav .btn-dark { padding: 9px 12px; }
+@media (max-width: 400px) {
+  .dock a { padding: 10px 8px; font-size: 13px; }
+  .dock .dock-cta { padding-left: 10px; }
 }
+@media (max-width: 350px) { .dock .dock-cta span { display: none; } .dock .dock-cta { padding-left: 5px; } }
