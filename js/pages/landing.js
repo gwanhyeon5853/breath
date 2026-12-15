@@ -161,10 +161,24 @@
               </div>
               <div class="s-visual">
                 <div class="s-phone"><div class="screen">
-                  ${FEATURES.map((f, i) => html`<img src="${shot(f.shot)}" alt="" width="585" height="1266" loading="${i < 2 ? 'eager' : 'lazy'}" class="${i === 0 ? 'on' : ''}">`)}
+                  ${FEATURES.map((f, i) => html`<img src="${shot(f.shot)}" alt="" width="585" height="1266" loading="lazy" class="${i === 0 ? 'on' : ''}">`)}
                 </div></div>
               </div>
             </div>
+          </div>
+          <!-- phones: a pinned phone is too small to read, so the same six features become a swipe row with large screens -->
+          <div class="feat-m" data-swipe>
+            <div class="fm-head">
+              <p class="s-eyebrow"><i>04</i><span>Core features</span></p>
+              <h2 class="s-h2">Everything you need,<br>nothing you don’t.</h2>
+            </div>
+            <ul class="fm-track" role="list" tabindex="0" aria-label="Core features">
+              ${FEATURES.map((f, i) => html`<li class="fm-card">
+                <figure class="fm-shot"><span class="fm-dev"><img src="${shot(f.shot)}" alt="" width="585" height="1266" loading="lazy" decoding="async"></span></figure>
+                <div class="fm-txt"><span class="n">0${i + 1}</span><b>${f.t}</b><span class="d">${f.d}</span></div>
+              </li>`)}
+            </ul>
+            <div class="fm-dots" aria-hidden="true">${FEATURES.map((f, i) => html`<button type="button" tabindex="-1" class="${i === 0 ? 'on' : ''}"></button>`)}</div>
           </div>
         </section>
 

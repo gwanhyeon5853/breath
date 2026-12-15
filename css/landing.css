@@ -87,6 +87,33 @@ html[lang="ko"] .site .s-breath { letter-spacing: .03em; text-transform: none; f
 .s-contact small { font-size: 12.5px; line-height: 1.7; color: var(--muted); }
 
 /* ---------- phones ---------- */
+/* ---------- features: on phones a swipe row with big app screens, instead of the small pinned phone ---------- */
+.feat-m { display: none; }
+@media (max-width: 900px) {
+  #features.s-sticky { height: auto; }
+  #features .s-pin { position: static; height: auto; display: block; overflow: visible; }
+  #features .s-pin > .s-wrap { display: none; }
+  .feat-m { display: block; position: relative; z-index: 2; padding: calc(var(--hh) + 34px) 0 calc(46px + env(safe-area-inset-bottom, 0px)); }
+  .fm-head { padding: 0 var(--pad); }
+  .fm-head .s-h2 { font-size: clamp(26px, 7.8vw, 40px); }
+  .fm-track { position: relative; display: flex; gap: 14px; margin: 24px 0 0; padding: 4px var(--pad) 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .fm-track::-webkit-scrollbar { display: none; }
+  .fm-track:focus-visible { outline: 2px solid var(--green-ink); outline-offset: -2px; border-radius: 14px; }
+  .fm-card { flex: 0 0 min(84vw, 372px); scroll-snap-align: center; display: flex; flex-direction: column; overflow: hidden; border-radius: 28px; background: var(--paper-3); border: 1px solid var(--line); box-shadow: 0 26px 50px -36px rgba(16, 22, 20, .5); }
+  .fm-shot { margin: 0; height: clamp(300px, 46svh, 400px); padding: 16px 14px 0; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; background: linear-gradient(180deg, #D5EEDF, #E8F3E8 72%, #F2F3E8); }
+  .fm-dev { display: block; width: 100%; max-width: 340px; padding: 6px 6px 0; border-radius: 26px 26px 0 0; background: #0C110F; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .1) inset; }
+  .fm-dev img { display: block; width: 100%; height: auto; border-radius: 21px 21px 0 0; background: var(--paper); }
+  .fm-txt { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 6px; align-items: baseline; padding: 18px 20px 22px; }
+  .fm-txt .n { font: 600 12.5px/1 var(--mono); letter-spacing: .1em; color: var(--green-ink); }
+  .fm-txt b { font: 700 21px/1.25 var(--display); letter-spacing: -.03em; }
+  html[lang="ko"] .fm-txt b { letter-spacing: -.02em; }
+  .fm-txt .d { grid-column: 1 / -1; font-size: 15px; line-height: 1.62; color: var(--fg-2); }
+  .fm-dots { display: flex; justify-content: center; gap: 7px; padding-top: 2px; }
+  .fm-dots button { width: 7px; height: 7px; padding: 0; border-radius: 99px; background: var(--rule); transition: width .3s var(--ease), background .3s; }
+  .fm-dots button.on { width: 22px; background: var(--ink); }
+}
+@media (max-width: 900px) and (max-height: 740px) { .fm-txt { padding: 14px 18px 18px; } .fm-txt b { font-size: 19px; } .fm-txt .d { font-size: 14px; } }
+
 @media (max-width: 1100px) { .landing .s-foot-in { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 900px) {
   .landing .s-h1.sm { font-size: clamp(38px, 11vw, 60px); }

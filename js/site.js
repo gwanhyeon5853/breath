@@ -68,6 +68,20 @@
       });
     }
 
+    /* ---- swipe rows (phones): the dots follow the card in the middle, and tapping a dot scrolls to its card ---- */
+    qsa('[data-swipe]', root).forEach((row) => {
+      const track = row.querySelector('.fm-track'), cards = qsa('.fm-card', track || row), dots = qsa('.fm-dots button', row);
+      if (!track || !cards.length) return;
+      let raf = 0;
+      const sync = () => {
+        raf = 0; const mid = track.scrollLeft + track.clientWidth / 2; let k = 0, best = Infinity;
+        cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < best) { best = d; k = i; } });
+        dots.forEach((d, i) => d.classList.toggle('on', i === k));
+      };
+      on(track, 'scroll', () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
+      dots.forEach((d, i) => on(d, 'click', () => track.scrollTo({ left: cards[i].offsetLeft - (track.clientWidth - cards[i].offsetWidth) / 2, behavior: reduced() ? 'auto' : 'smooth' })));
+    });
+
     /* ---- which section is on screen → rail dots + dock pills ---- */
     const marks = qsa('.s-rail a, .s-dock a[data-sec]', root);
     const secs = [];
