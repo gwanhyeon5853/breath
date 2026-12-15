@@ -6,3 +6,9 @@ node_modules/
 .DS_Store
 # build outputs made for sharing — rebuild instead of committing
 *.zip
+
+# server data (never commit user data)
+server/data/
+*.db
+*.db-wal
+*.db-shm
