@@ -23,7 +23,7 @@
   const ALL = new Set();                 // every English line (used by the translation checker)
   const T = (s) => { ALL.add(s); return s; };
 
-  const DEFAULTS = { name: '', design: 'orb', color: '#7ED4B6', accent: '#FFFFFF', pattern: 'none', flavor: 'mint', style: 'stop', limit: 3 };
+  const DEFAULTS = { name: '', design: 'pod', color: '#7ED4B6', color2: '', accent: '#FFFFFF', pattern: 'none', flavor: 'mint', ice: false, style: 'stop', limit: 3 };
   const DAY_HP = 7, HP_PER_DAY = 10, HIT_CAP_PER_DAY = 3, PRE_START_SHARE = 0.15;
 
   /* ---------- the daily questions ---------- */
@@ -129,9 +129,10 @@
   }
 
   function artOpts(p, st, extra) {
-    const v = p.vape;
+    const v = p.vape; const fl = A().flavorOf(v.flavor);
     return Object.assign({
-      design: v.design, color: v.color, accent: v.accent, pattern: v.pattern, flavor: v.flavor,
+      design: v.design, color: v.color, color2: v.color2, accent: v.accent, pattern: v.pattern, flavor: v.flavor, ice: !!v.ice,
+      flavorLabel: A().flavorName(fl, !!v.ice, B.t),
       dmg: st ? st.ratio : 0, seed: u.hash(String(v.createdAt || 1)) % 100000,
       label: B.t('{name}, your vape character, {state}.', { name: v.name || 'Puff', state: B.t(st && st.defeated ? 'defeated' : A().STAGE_LABELS[st ? st.stage : 0]) }),
     }, extra || {});
@@ -211,7 +212,7 @@
     const t = u.today();
     let s = 11; const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
     // someone who already designed their own keeps its look (only the fight is backdated); otherwise a sample character
-    const look = p.vape || { name: 'Puff', design: 'orb', color: '#7ED4B6', accent: '#FFFFFF', pattern: 'none', flavor: 'mint' };
+    const look = p.vape || { name: 'Puff', design: 'podmod', color: '#7ED4B6', accent: '#FFFFFF', pattern: 'none', flavor: 'mint' };
     p.vape = Object.assign({}, DEFAULTS, look, { createdAt: Date.parse(u.addDays(t, -18) + 'T09:00:00'), shatteredAt: null, shatteredGoal: null, seen: null, skipDate: null });
     const ids = B.routine.POOL.filter((x) => !x.auto && !x.teen && (!x.modes || x.modes.includes('quit')) && !x.vape).map((x) => x.id);
     p.routine = {};

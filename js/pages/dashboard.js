@@ -113,7 +113,7 @@
       return html`
         <div class="vh-stage">
           <div class="vh-char" id="vh-char">${raw(A.svg(V.artOpts(p, st, { anim: true, hit: !!o.hit, fresh0: o.f0 || 0, fresh1: o.f1 || 0 })))}</div>
-          <div class="vh-tag"><b data-i18n-skip>${st.name}</b><span>${B.t(des.label)} · ${B.t(fl.label)}</span></div>
+          <div class="vh-tag"><b data-i18n-skip>${st.name}</b><span>${B.t(des.label)} · ${A.flavorName(fl, v.ice, B.t)}</span></div>
         </div>
         <div class="vh-main">
           <div class="vh-top">
