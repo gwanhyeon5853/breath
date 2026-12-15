@@ -1,0 +1,37 @@
+# systemd unit for the BREATH account server.
+#   sudo cp breath-api.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now breath-api
+[Unit]
+Description=BREATH account + sync API
+After=network.target
+
+[Service]
+User=breath
+Group=breath
+WorkingDirectory=/opt/breath/server
+ExecStart=/usr/bin/python3 /opt/breath/server/app.py
+Restart=always
+RestartSec=3
+
+# Where the database lives (created automatically, owned by "breath", not readable by others)
+StateDirectory=breath
+StateDirectoryMode=0700
+Environment=BREATH_DB=/var/lib/breath/breath.db
+# Only listen on this machine; the web server (Caddy) is the only thing that talks to it.
+Environment=BREATH_HOST=127.0.0.1
+Environment=BREATH_PORT=8090
+# Websites that are allowed to call the API from a browser.
+Environment=BREATH_ORIGINS=https://gwanhyeon.kr,https://gwanhyeon5853.github.io
+
+# Hardening: the process can only write to its own data folder.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

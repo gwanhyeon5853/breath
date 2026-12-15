@@ -5,6 +5,14 @@
   const { html, icon } = u;
   const C = () => B.content;
 
+  const STORED_ACCT = [
+    ['Account', 'Nickname, email (to log in) and age group — saved on BREATH’s server'],
+    ['Your answers', 'Onboarding answers and your plan — saved to your account'],
+    ['Journey', 'Start date, goal, fresh starts, optional weekly spend — saved to your account'],
+    ['Records', 'Daily check-ins and SOS sessions — saved to your account'],
+    ['Conversations', 'Your chat with the coach — stays on this device only'],
+    ['Personal notes', 'Reasons, letter to future self, saved articles — saved to your account'],
+  ];
   const STORED = [
     ['Account', 'Nickname, email (to log in), optional age group'],
     ['Your answers', 'Onboarding answers and your plan'],
@@ -16,6 +24,7 @@
 
   function page(root) {
     const p = B.store.p(); const usr = B.store.user();
+    const acct = !!usr.remote;                       // a server account (not a guest or a browser-only demo account)
     const view = () => {
       const q = B.plan.QUESTIONS;
       const lab = (qi, id) => (q[qi].options.find((o) => o.id === id) || { label: '—' }).label;
@@ -26,11 +35,12 @@
 
         <section class="card set rise" style="--d:1"><h2>${icon('user')} Profile</h2>
           ${usr.guest ? html`<p class="muted small">You’re exploring as a guest. Everything is stored on this device only.</p>` : ''}
+          ${acct ? html`<p class="muted small">Your account is saved on BREATH’s server, so you can log in from any device. Your chats with the coach stay on this device.</p>` : ''}
           <div class="field"><label for="nm">Name or nickname</label><div class="inline-in"><input class="input" id="nm" maxlength="40" value="${usr.name}" style="max-width:320px"><button class="btn btn-outline btn-sm" id="nm-save">Save</button></div></div>
           ${usr.guest ? '' : html`<div class="field"><span class="label">Email</span><span class="muted">${usr.email}</span></div>`}
-          <div class="field"><span class="label">Age group <span class="muted" style="font-weight:400">(optional)</span></span>
-            <div class="seg seg-wrap" id="age" role="radiogroup" aria-label="Age group">${[['under18', 'Under 18'], ['18plus', '18 or older'], ['', 'Prefer not to say']].map(([v, t]) => html`<button role="radio" data-v="${v}" aria-pressed="${u.tf((usr.ageGroup || '') === v)}">${t}</button>`)}</div>
-            <span class="hint">Used only to add extra care in the coach and community.</span></div>
+          <div class="field"><span class="label">Age group ${usr.guest ? html`<span class="muted" style="font-weight:400">(optional)</span>` : ''}</span>
+            <div class="seg seg-wrap" id="age" role="radiogroup" aria-label="Age group">${[['under18', 'Ages 14–17'], ['18plus', 'Ages 18+']].concat(usr.guest ? [['', 'Prefer not to say']] : []).map(([v, t]) => html`<button role="radio" data-v="${v}" aria-pressed="${u.tf((usr.ageGroup || '') === v)}">${t}</button>`)}</div>
+            <span class="hint">Used only to add extra care in the coach and community. BREATH is for ages 14 and older for now.</span></div>
         </section>
 
         <section class="card set rise" style="--d:1"><h2>${icon('globe')} Language</h2>
@@ -61,12 +71,12 @@
 
         <section class="card set rise" style="--d:5"><h2>${icon('shield')} Privacy & data</h2>
           <p class="muted small">BREATH keeps the minimum it needs. We never ask for your birth date, school, address or phone number.</p>
-          <ul class="stored">${STORED.map(([t, d]) => html`<li><b>${t}</b><span class="muted small">${d}</span></li>`)}</ul>
+          <ul class="stored">${(acct ? STORED_ACCT : STORED).map(([t, d]) => html`<li><b>${t}</b><span class="muted small">${d}</span></li>`)}</ul>
           <div class="row" style="margin-top:6px"><button class="btn btn-outline btn-sm" id="export">${icon('download')} Download my data</button><a class="btn btn-ghost btn-sm" href="#/privacy">Read the privacy policy</a></div>
           <hr class="sep">
           <div class="set-row"><div><b>Clear coach conversation</b><p class="muted small">${p.chat.length} saved ${p.chat.length === 1 ? 'message' : 'messages'}.</p></div><button class="btn btn-outline btn-sm" id="clearchat">Clear</button></div>
           <div class="set-row"><div><b>Reset journey data</b><p class="muted small">Removes check-ins, SOS sessions, badges and dates. Keeps your account, plan and your vape character’s look.</p></div><button class="btn btn-outline btn-sm" id="reset">Reset</button></div>
-          <div class="set-row danger"><div><b>Delete my account and all data</b><p class="muted small">Permanent. Removes everything BREATH holds about you on this device.</p></div><button class="btn btn-dark btn-sm" id="delete">${icon('trash')} Delete</button></div>
+          <div class="set-row danger"><div><b>Delete my account and all data</b><p class="muted small">${acct ? 'Permanent. Removes everything BREATH holds about you — on the server and on this device.' : 'Permanent. Removes everything BREATH holds about you on this device.'}</p></div><button class="btn btn-dark btn-sm" id="delete">${icon('trash')} Delete</button></div>
         </section>
 
         <section class="card set rise" style="--d:6"><h2>${icon('mail')} Feedback & contact</h2>
@@ -74,11 +84,11 @@
           <div class="set-row"><div><b>Made by</b>${B.ui.credits()}</div></div>
         </section>
 
-        <section class="card set rise" style="--d:6"><h2>${icon('sparkles')} Demo tools</h2>
+        ${acct ? '' : html`<section class="card set rise" style="--d:6"><h2>${icon('sparkles')} Demo tools</h2>
           <div class="set-row"><div><b>Load three weeks of sample data</b><p class="muted small">Fills the app with example check-ins and SOS sessions so you can see charts, the calendar and insights. Replaces your current journey data.</p></div><button class="btn btn-outline btn-sm" id="seed">Load sample</button></div>
-        </section>
+        </section>`}
 
-        <div class="set-foot rise" style="--d:7"><button class="btn btn-outline" id="logout">${icon('logout')} Log out</button><p class="xs muted">BREATH · demo build · offers general information and self-help tools, not medical advice.</p></div>
+        <div class="set-foot rise" style="--d:7"><button class="btn btn-outline" id="logout">${icon('logout')} Log out</button><p class="xs muted">BREATH · ${B.store.remote() ? 'early version' : 'demo build'} · offers general information and self-help tools, not medical advice.</p></div>
       </div>`.s;
     };
     view();
@@ -86,9 +96,12 @@
     root.addEventListener('click', async (e) => {
       const id = (e.target.closest('[id]') || {}).id;
       const ageB = e.target.closest('#age [data-v]');
-      if (ageB) { B.store.updateUser({ ageGroup: ageB.dataset.v || null }); view(); return u.toast('Saved.'); }
+      if (ageB) {
+        try { await B.store.updateUser({ ageGroup: ageB.dataset.v || null }); } catch (ex) { return u.toast(ex.message, { icon: 'alert' }); }
+        view(); return u.toast('Saved.');
+      }
       switch (id) {
-        case 'nm-save': { const v = u.$('#nm', root).value.trim(); if (!v) return u.toast('Please enter a name.', { icon: 'alert' }); B.store.updateUser({ name: v }); B.resetShell(); u.toast('Saved.'); break; }
+        case 'nm-save': { const v = u.$('#nm', root).value.trim(); if (!v) return u.toast('Please enter a name.', { icon: 'alert' }); try { await B.store.updateUser({ name: v }); } catch (ex) { return u.toast(ex.message, { icon: 'alert' }); } B.resetShell(); u.toast('Saved.'); break; }
         case 'journey': B.flows.editJourney(view); break;
         case 'rem': p.settings.reminderOn = !p.settings.reminderOn; B.store.save(); view(); break;
         case 'pers': p.settings.aiPersonalize = !p.settings.aiPersonalize; B.store.save(); view(); break;
@@ -99,9 +112,12 @@
         }
         case 'clearchat': if (await u.confirm({ title: 'Clear the conversation?', body: html`<p class="muted">The chat history is removed from this device.</p>`, yes: 'Clear', danger: true })) { B.store.clearChat(); view(); u.toast('Conversation cleared.'); } break;
         case 'reset': if (await u.confirm({ title: 'Reset your journey data?', body: html`<p class="muted">Check-ins, SOS sessions, badges, dates and notes will be removed. Your account, plan and your vape character’s look stay (the fight starts over). This can’t be undone.</p>`, yes: 'Reset', danger: true })) { B.store.resetJourneyData(); B.go('#/dashboard'); u.toast('Journey data reset.'); } break;
-        case 'delete': if (await u.confirm({ title: 'Delete your account?', body: html`<p class="muted">Everything BREATH holds about you on this device will be permanently deleted. Consider downloading your data first.</p>`, yes: 'Delete everything', danger: true })) { B.store.deleteAccount(); B.resetShell(); B.go('#/'); u.toast('Your account and data were deleted.', { icon: 'trash' }); } break;
+        case 'delete': if (await u.confirm({ title: 'Delete your account?', body: html`<p class="muted">${acct ? 'Everything BREATH holds about you — on the server and on this device — will be permanently deleted. Consider downloading your data first.' : 'Everything BREATH holds about you on this device will be permanently deleted. Consider downloading your data first.'}</p>`, yes: 'Delete everything', danger: true })) {
+          try { await B.store.deleteAccount(); } catch (ex) { return u.toast(ex.message, { icon: 'alert' }); }
+          B.resetShell(); B.go('#/'); u.toast('Your account and data were deleted.', { icon: 'trash' });
+        } break;
         case 'seed': if (await u.confirm({ title: 'Load sample data?', body: html`<p class="muted">This replaces your current check-ins, SOS sessions and dates with example data. You can reset it any time.</p>`, yes: 'Load sample' })) { B.store.seedDemo(); B.go('#/journey'); u.toast('Sample data loaded.', { icon: 'sparkles' }); } break;
-        case 'logout': B.store.logout(); B.resetShell(); B.go('#/'); u.toast('You’ve been logged out.', { icon: 'logout' }); break;
+        case 'logout': await B.store.logout(); B.resetShell(); B.go('#/'); u.toast('You’ve been logged out.', { icon: 'logout' }); break;
         default:
       }
     });

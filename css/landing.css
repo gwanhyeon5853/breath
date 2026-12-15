@@ -154,6 +154,13 @@
 .auth-or { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; color: var(--muted); font-size: 13px; margin: 18px 0 6px; }
 .auth-or::before, .auth-or::after { content: ""; height: 1px; background: var(--line); }
 .auth-alt { text-align: center; margin-top: 14px; }
+.age-block { display: flex; gap: 10px; align-items: flex-start; margin-top: 8px; padding: 12px 14px; border-radius: 14px; background: #FFF6E5; border: 1px solid #F0DDB8; color: #5E4513; font-size: 13.5px; line-height: 1.55; }
+.age-block[hidden] { display: none; }
+.age-block .i { flex: none; margin-top: 2px; }
+.age-note { margin-top: 6px; }
+/* “14+” line shown under the main calls to action */
+.age14 { display: inline-flex; gap: 8px; align-items: center; margin-top: 14px; font-size: 13.5px; color: var(--muted-2); }
+.age14 b { display: inline-grid; place-items: center; min-width: 34px; height: 22px; padding: 0 8px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 12px; letter-spacing: 0; }
 
 /* ---------- onboarding ---------- */
 .v-ob { background: radial-gradient(90% 60% at 50% -10%, #E3F1E8 0%, var(--bg) 65%); }
@@ -368,3 +375,7 @@
   .trust-cell { padding: 16px 18px; align-items: center; }
   .trust-cell + .trust-cell { border-left: 0; border-top: 1px solid var(--line); }
 }
+
+.hero .age14, .final .age14 { color: var(--on-dark-muted); }
+.hero .age14 b, .final .age14 b { background: rgba(255, 255, 255, .16); color: var(--on-dark); }
+.final .age14 { justify-content: center; display: flex; margin-top: 22px; }

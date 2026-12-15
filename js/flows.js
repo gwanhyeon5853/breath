@@ -17,7 +17,7 @@
           <div class="inline-in"><input class="input" id="gcustom" type="number" min="1" max="3650" placeholder="Custom" style="max-width:130px" value="${[7, 14, 30, 60, 90].includes(goal) ? '' : goal}"><span class="muted small">days</span></div>
         </div>
         <div class="field" style="margin-top:18px"><label for="ws">Weekly spend on vaping <span class="muted" style="font-weight:400">(optional)</span></label>
-          <input class="input" id="ws" type="number" min="0" step="1" placeholder="e.g. 20000" style="max-width:200px" value="${p.weeklySpend || ''}"><span class="hint">Only used to show how much you’ve kept. Stored on this device. Currency is up to you.</span></div>`,
+          <input class="input" id="ws" type="number" min="0" step="1" placeholder="e.g. 20000" style="max-width:200px" value="${p.weeklySpend || ''}"><span class="hint">${B.store.account() ? 'Only used to show how much you’ve kept. Saved to your account. Currency is up to you.' : 'Only used to show how much you’ve kept. Stored on this device. Currency is up to you.'}</span></div>`,
       actions: [{ label: 'Cancel', kind: 'btn-outline' }, {
         label: 'Save', kind: 'btn-primary',
         onClick: (box) => {

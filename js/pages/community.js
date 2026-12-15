@@ -76,7 +76,7 @@
         <div class="res-sec card"><div class="sec-row"><h2>Your reasons</h2><button class="btn btn-outline btn-sm" id="add">${icon('plus')} Add</button></div>
           ${p.reasons.length ? html`<ul class="reasons">${p.reasons.map((r, i) => html`<li><span>${r}</span><button class="icon-btn" data-del="${i}" aria-label="Remove reason">${icon('trash')}</button></li>`)}</ul>` : html`<p class="muted">Write one honest sentence about why this matters. It will show up in SOS when you need it.</p>`}
         </div>
-        <div class="res-sec card"><h2>A letter to your future self</h2><p class="muted small">Private. Stored on this device only.</p><textarea class="textarea" id="letter" rows="6" maxlength="1500" placeholder="Dear future me…">${p.letter || ''}</textarea><div class="row" style="margin-top:10px"><span class="xs muted" id="lsaved"></span></div></div>
+        <div class="res-sec card"><h2>A letter to your future self</h2><p class="muted small">${B.store.account() ? 'Private. Saved only to your account.' : 'Private. Stored on this device only.'}</p><textarea class="textarea" id="letter" rows="6" maxlength="1500" placeholder="Dear future me…">${p.letter || ''}</textarea><div class="row" style="margin-top:10px"><span class="xs muted" id="lsaved"></span></div></div>
         <div class="res-sec card card-soft"><h2>Stories from others</h2><p>We’ll share stories only with the author’s clear consent, with names and details removed, once our moderation tools are ready. Until then, we won’t show anything we can’t stand behind.</p></div>`;
       return html`
         <div class="lock-card card card-dark"><div class="lock-ic">${icon('lock')}</div><div><h2>Anonymous support is not open yet</h2><p>We’d rather open late than open unsafe. The community will switch on only after the safeguards below are in place and tested.</p></div></div>
@@ -107,7 +107,7 @@
       }
     });
     root.addEventListener('input', u.debounce((e) => {
-      if (e.target.id === 'letter') { p.letter = e.target.value; B.store.save(); const s = u.$('#lsaved', root); if (s) s.textContent = 'Saved on this device'; }
+      if (e.target.id === 'letter') { p.letter = e.target.value; B.store.save(); const s = u.$('#lsaved', root); if (s) s.textContent = B.t(B.store.account() ? 'Saved to your account' : 'Saved on this device'); }
     }, 400));
   }
 

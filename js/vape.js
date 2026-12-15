@@ -218,7 +218,7 @@
     for (let i = 18; i >= 1; i--) {
       const key = u.addDays(t, -i); const n = 2 + Math.floor(rnd() * 3); const pick = [];
       while (pick.length < n) { const id = ids[Math.floor(rnd() * ids.length)]; if (!pick.includes(id)) pick.push(id); }
-      const done = {}; pick.slice(0, n - (rnd() < 0.3 ? 1 : 0)).forEach((id, k) => { done[id] = Date.parse(key + 'T' + (9 + k * 3) + ':00:00'); });
+      const done = {}; pick.slice(0, n - (rnd() < 0.3 ? 1 : 0)).forEach((id, k) => { done[id] = Date.parse(key + 'T' + String(Math.min(9 + k * 3, 23)).padStart(2, '0') + ':00:00'); });
       p.routine[key] = { ids: pick, done, skipped: [], n: 0 };
     }
   }

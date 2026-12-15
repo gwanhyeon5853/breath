@@ -35,7 +35,7 @@ RATE_SCALE = float(os.environ.get("BREATH_RATE_SCALE", "1"))   # only raised by 
 MAX_BODY = 900_000          # bytes; one user's data is a few tens of KB
 SESSION_DAYS = 90
 CONSENT_VERSION = "2026-12-15"
-ALLOWED_AGE = {"under18": "14-17", "18plus": "18+"}   # "under14" is refused on purpose
+ALLOWED_AGE = {"under18": "14-17", "18plus": "18+"}   # what each stored value means; "under14" is refused on purpose
 
 # ------------------------------------------------------------------ database
 _local = threading.local()
@@ -225,10 +225,18 @@ def h_me_get(ctx):
 
 
 def h_me_patch(ctx):
-    name = str(ctx.body.get("name") or "").strip()
-    if not name or len(name) > 40:
-        raise ApiError(400, "name", "Please enter a name.")
-    db().execute("UPDATE users SET name=? WHERE id=?", (name, ctx.user_id))
+    if "name" in ctx.body:
+        name = str(ctx.body.get("name") or "").strip()
+        if not name or len(name) > 40:
+            raise ApiError(400, "name", "Please enter a name.")
+        db().execute("UPDATE users SET name=? WHERE id=?", (name, ctx.user_id))
+    if "ageGroup" in ctx.body:
+        age = str(ctx.body.get("ageGroup") or "")
+        if age == "under14":
+            raise ApiError(403, "age", "BREATH can’t be used by anyone under 14 yet.")
+        if age not in ALLOWED_AGE:
+            raise ApiError(400, "age", "Please choose your age group.")
+        db().execute("UPDATE users SET age_group=? WHERE id=?", (age, ctx.user_id))
     return 200, {"user": public_user(ctx.user_id)}
 
 

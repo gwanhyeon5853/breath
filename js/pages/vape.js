@@ -114,7 +114,7 @@
             <button type="button" class="btn btn-primary btn-lg" id="vs-save">${first ? 'Create my vape' : next ? 'Start the next fight' : 'Save changes'} ${icon('arrow-right')}</button>
             <button type="button" class="btn btn-ghost" id="vs-skip">${first ? 'Skip for now' : 'Cancel'}</button>
           </div>
-          <p class="xs muted">Your character lives only on this device. The look is cosmetic and the game never claims anything medical — your real progress is what counts.</p>
+          <p class="xs muted">${B.store.account() ? 'Your character is saved to your account.' : 'Your character lives only on this device.'} The look is cosmetic and the game never claims anything medical — your real progress is what counts.</p>
         </div>
       </div>
     </div>`.s;

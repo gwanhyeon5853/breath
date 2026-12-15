@@ -1,0 +1,12 @@
+# Caddy gets and renews the HTTPS certificate by itself. Replace the first line with the real address
+# (a name whose DNS record points at this server), then:  sudo cp Caddyfile.example /etc/caddy/Caddyfile
+api.example.kr {
+	reverse_proxy 127.0.0.1:8090
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+	# No access log on purpose: BREATH keeps no record of who connected or what they sent.
+}

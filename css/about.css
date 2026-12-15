@@ -76,6 +76,9 @@ h1 em { font-style: normal; background: linear-gradient(100deg, #2E6B4C 0%, #4FA
 .btns { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 12px; }
 .note { margin-top: 18px; font-size: 13.5px; color: var(--muted-2); }
 .note a { text-decoration: underline; text-underline-offset: 3px; }
+/* “14+” line: BREATH can't be used by anyone under 14 yet */
+.age14 { display: flex; gap: 10px; align-items: center; margin-top: 12px; font-size: 13.5px; color: var(--muted); }
+.age14 b { display: inline-grid; place-items: center; flex: none; min-width: 36px; height: 22px; padding: 0 9px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0; }
 .cue { position: absolute; left: 50%; bottom: 26px; width: 26px; height: 42px; border: 2px solid rgba(23, 36, 33, .28); border-radius: 14px; transform: translateX(-50%); }
 .cue span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: rgba(23, 36, 33, .5); animation: cue 1.8s var(--ease) infinite; }
 @keyframes cue { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }

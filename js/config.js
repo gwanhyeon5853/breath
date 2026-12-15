@@ -10,6 +10,12 @@
  */
 window.BREATH_CONFIG = {
   aiEndpoint: '',
+  // Account server (see server/README.md).
+  //   ''                       → no accounts on a server: everything stays in this browser (demo).
+  //   'https://api.example.kr' → sign-up / log-in / sync across devices go to server/app.py.
+  apiBase: '',
+  // Shown on the privacy page when apiBase is set, e.g. 'South Korea (Seoul)'. Leave '' until it is known.
+  serverRegion: '',
   // Shown in the landing footer, Settings and the privacy page. Change here only.
   contactEmail: 'gwanhyeon5853@gmail.com',
   credits: { developer: '안관현', idea: '안관현, 윤준혁', design: '안관현' },

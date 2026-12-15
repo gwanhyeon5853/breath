@@ -44,7 +44,7 @@
           <div class="side-foot">
             ${B.i18n.switcher()}
             <div class="side-user"><span class="avatar">${(usr.name || 'F').trim().charAt(0).toUpperCase()}</span><div><div class="side-name">${usr.guest ? 'Guest' : usr.name}</div><div class="xs muted">${usr.guest ? 'Demo session' : 'Signed in'}</div></div></div>
-            <button type="button" class="tag tag-demo tag-btn" id="demo-info" title="What does this mean?">Demo mode · stays on this device ${icon('info')}</button>
+            ${usr.remote ? html`<button type="button" class="tag tag-ok tag-btn" id="demo-info" title="Where is my data?">Saved to your account ${icon('info')}</button>` : html`<button type="button" class="tag tag-demo tag-btn" id="demo-info" title="What does this mean?">Demo mode · stays on this device ${icon('info')}</button>`}
           </div>
         </aside>
         <div class="content">
@@ -64,11 +64,22 @@
     const di = document.getElementById('demo-info'); if (di) di.addEventListener('click', explainDemo);
   }
   function explainDemo() {
+    if (B.store.account()) return u.modal({
+      title: 'Where is my data?',
+      body: html`<ul class="doc-list">
+          <li><b>Saved to your account.</b> Your check-ins, plan and vape character are saved on BREATH’s server a moment after each change, so you can log in from any device and continue.</li>
+          <li><b>Coach chats stay on this device.</b> They are never sent to the server.</li>
+          <li><b>Only you.</b> We don’t sell your records, use them for advertising or share them with anyone.</li>
+          <li><b>No password reset yet.</b> BREATH doesn’t send emails, so please keep your password somewhere safe.</li>
+          <li><b>You’re in control.</b> Download or delete everything in Settings. Logging out removes the copy from this device.</li>
+        </ul>`,
+      actions: [{ label: 'Read the privacy policy', onClick: () => { B.go('#/privacy'); } }, { label: 'Got it', kind: 'btn-primary' }],
+    });
     u.modal({
       title: 'What is demo mode?',
       body: html`<p>BREATH is running as a self-contained demo. That means:</p>
         <ul class="doc-list">
-          <li><b>No server, no database.</b> Your account, check-ins and chats are saved only in this browser, on this device. If you clear your browser data or switch devices, they won’t follow you.</li>
+          <li><b>${B.store.remote() ? 'Guest sessions stay here.' : 'No server, no database.'}</b> ${B.store.remote() ? 'As a guest, your check-ins and chats are saved only in this browser, on this device. If you clear your browser data or switch devices, they won’t follow you. Create an account to keep them across devices.' : 'Your account, check-ins and chats are saved only in this browser, on this device. If you clear your browser data or switch devices, they won’t follow you.'}</li>
           <li><b>The coach is not a live AI.</b> It is a set of built-in, rule-based replies that run on your device. That keeps it free, private and available offline — but more limited than a real AI.</li>
           <li><b>Accounts are for the demo.</b> There is no email verification or password reset, so please don’t reuse a password from another site.</li>
           <li><b>Nothing you type is sent anywhere.</b> Not to the developer, and not to any other service.</li>
@@ -83,7 +94,7 @@
       body: html`<div class="more-list">${items.map((n) => html`<a href="${n.href}" class="more-item" data-close-more>${icon(n.icon)}<span>${n.label}</span>${icon('chevron-right')}</a>`)}<a href="#/privacy" class="more-item" data-close-more>${icon('shield')}<span>Privacy policy</span>${icon('chevron-right')}</a><button class="more-item" id="more-out">${icon('logout')}<span>Log out</span>${icon('chevron-right')}</button></div>`,
     });
     m.el.addEventListener('click', (e) => { if (e.target.closest('[data-close-more]')) m.close(); });
-    m.el.querySelector('#more-out').addEventListener('click', () => { m.close(); B.store.logout(); B.go('#/'); u.toast(B.t('You’ve been logged out.'), { icon: 'logout' }); });
+    m.el.querySelector('#more-out').addEventListener('click', async () => { m.close(); await B.store.logout(); B.resetShell(); B.go('#/'); u.toast(B.t('You’ve been logged out.'), { icon: 'logout' }); });
   }
   function markNav(path) {
     u.$$('[data-nav]').forEach((a) => {

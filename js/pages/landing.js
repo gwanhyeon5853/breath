@@ -59,6 +59,7 @@
               <a href="${cta}" class="btn btn-primary btn-lg">${usr ? 'Open your dashboard' : 'Start Your Journey'} ${icon('arrow-right')}</a>
               <a href="#why" data-scroll="#why" class="btn btn-outline btn-lg">Discover BREATH</a>
             </div>
+            <p class="age14 rise" style="--d:5"><b>14+</b><span>BREATH is for ages 14 and older for now.</span></p>
           </div>
           <div class="hero-visual rise" style="--d:2">
             <canvas id="orb" aria-hidden="true"></canvas>
@@ -158,7 +159,7 @@
           <div class="sec-head reveal">
             <span class="eyebrow">For teens</span>
             <h2>Want to quit, but too embarrassed to ask for help?</h2>
-            <p class="muted lead">That feeling is more common than you’d think. You can start here, quietly — no real name, no school, no one watching. Nothing you do here leaves your device.</p>
+            <p class="muted lead">That feeling is more common than you’d think. You can start here, quietly — no real name, no school, no one watching. ${B.store.remote() ? 'Nobody at school, at home or among your friends can see what you do here.' : 'Nothing you do here leaves your device.'}</p>
           </div>
           <div class="feat-grid">
             <article class="feat reveal"><div class="feat-ic">${icon('lock')}</div><h3>Start in private</h3><p class="muted">Use a nickname, or try the demo without an account. Nothing is shared with friends, school or family.</p></article>
@@ -169,7 +170,7 @@
             <a href="#/teens" class="btn btn-primary btn-lg">Read the teen guide ${icon('arrow-right')}</a>
             ${usr ? '' : html`<button class="btn btn-outline btn-lg" id="teen-demo">Try it privately</button>`}
           </div>
-          <p class="teen-note reveal">BREATH can be your private first step — it isn’t meant to replace people. If things ever feel too heavy, 청소년전화 1388 is free and open 24 hours.</p>
+          <p class="teen-note reveal"><b>BREATH is for ages 14 and older for now.</b> It can be your private first step — it isn’t meant to replace people. If things ever feel too heavy, 청소년전화 1388 is free and open 24 hours.</p>
         </div>
       </section>
 
@@ -197,6 +198,7 @@
             <a href="${cta}" class="btn btn-primary btn-lg">Get Started ${icon('arrow-right')}</a>
             ${usr ? '' : html`<button class="btn btn-outline btn-lg" id="try-demo">Explore the demo</button>`}
           </div>
+          <p class="age14"><b>14+</b><span>BREATH is for ages 14 and older for now.</span></p>
         </div>
       </section>
 

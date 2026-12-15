@@ -61,7 +61,8 @@
           <button type="button" class="btn btn-primary btn-lg" id="start">${usr ? 'Open my dashboard' : 'Start privately'} ${icon('arrow-right')}</button>
           <a class="btn btn-outline btn-lg" href="#say" data-scroll="#say">What could I say to someone?</a>
         </div>
-        <p class="tp-lock">${icon('lock')}<span>No real name, school or phone number. Nothing here leaves your device.</span></p>
+        <p class="tp-lock">${icon('lock')}<span>${B.store.remote() ? 'No real name, school or phone number. Nobody at school, at home or among your friends can see what you do here.' : 'No real name, school or phone number. Nothing here leaves your device.'}</span></p>
+        <p class="age14"><b>14+</b><span>BREATH is for ages 14 and older for now. If you’re younger, a parent, a school nurse or the youth line 1388 can help.</span></p>
       </section>
 
       <section class="tp-sec">
@@ -76,7 +77,7 @@
         <span class="eyebrow">Start today</span>
         <h2>Four things you can do in private</h2>
         <ol class="tp-steps">${STEPS.map(([t, d]) => html`<li><div><b>${t}</b><span>${d}</span></div></li>`)}</ol>
-        <div class="tp-tip">${icon('shield')}<div><b>On a shared phone or computer?</b>BREATH keeps your records in this browser only. If other people use this device, open BREATH in a private window (your records disappear when you close it), or use Settings → Delete my account and all data when you’re done. The “Leave quickly” button at the top takes you off this page instantly.</div></div>
+        <div class="tp-tip">${icon('shield')}<div><b>On a shared phone or computer?</b>${B.store.remote() ? 'As a guest, BREATH keeps your records in this browser only. If other people use this device, open BREATH in a private window (your records disappear when you close it) — and if you have an account, use Log out when you’re done, which also removes your records from this device. ' : 'BREATH keeps your records in this browser only. If other people use this device, open BREATH in a private window (your records disappear when you close it), or use Settings → Delete my account and all data when you’re done. '}The “Leave quickly” button at the top takes you off this page instantly.</div></div>
       </section>
 
       <section class="tp-sec" id="say">

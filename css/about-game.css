@@ -208,3 +208,4 @@
   .fr b, .fr-d { grid-column: 2; }
   .fr-d { font-size: 13.5px; }
 }
+@media (max-width: 380px) { .hc2 { left: 5vw; } .hc3 { left: 5vw; } }  /* keep the decorative chips inside very narrow phones */
