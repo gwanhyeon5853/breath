@@ -6,17 +6,18 @@ Description=BREATH account + sync API
 After=network.target
 
 [Service]
-User=breath
-Group=breath
+User=breathapi
+Group=breathapi
 WorkingDirectory=/opt/breath/server
 ExecStart=/usr/bin/python3 /opt/breath/server/app.py
 Restart=always
 RestartSec=3
 
-# Where the database lives (created automatically, owned by "breath", not readable by others)
-StateDirectory=breath
+# Where the database lives (created automatically, owned by "breathapi", not readable by other users — not even the
+# "breath" login account used for maintenance)
+StateDirectory=breathapi
 StateDirectoryMode=0700
-Environment=BREATH_DB=/var/lib/breath/breath.db
+Environment=BREATH_DB=/var/lib/breathapi/breath.db
 # Only listen on this machine; the web server (Caddy) is the only thing that talks to it.
 Environment=BREATH_HOST=127.0.0.1
 Environment=BREATH_PORT=8090

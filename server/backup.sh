@@ -2,11 +2,11 @@
 # Daily copy of the BREATH database. Keeps 14 days, which is what the privacy policy promises
 # ("backup copies disappear within 14 days"). Do NOT change the 14 without changing the policy text.
 #
-#   sudo install -m 750 -o breath -g breath backup.sh /opt/breath/backup.sh
-#   sudo -u breath crontab -e      →   30 3 * * *  /opt/breath/backup.sh
+#   sudo install -m 750 -o breathapi -g breathapi backup.sh /opt/breath/backup.sh
+#   sudo -u breathapi crontab -e      →   30 3 * * *  /opt/breath/backup.sh
 set -euo pipefail
-DB="${BREATH_DB:-/var/lib/breath/breath.db}"
-DEST="${BREATH_BACKUP_DIR:-/var/lib/breath/backups}"
+DB="${BREATH_DB:-/var/lib/breathapi/breath.db}"
+DEST="${BREATH_BACKUP_DIR:-/var/lib/breathapi/backups}"
 mkdir -p "$DEST"; chmod 700 "$DEST"
 OUT="$DEST/breath-$(date +%F).db"
 # SQLite's own backup call: a consistent copy even while the server is running.

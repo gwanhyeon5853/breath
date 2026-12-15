@@ -66,19 +66,18 @@ and in the browser console run `localStorage.setItem('breath.api','http://127.0.
 1. **A name for the server.** Browsers on an https website refuse to talk to plain http, so the API needs https, which needs a name.
    Add a DNS record `api.<your domain>` → the server's IP address, then use that name below.
 2. **Install**: `apt install python3 caddy` (Caddy: <https://caddyserver.com/docs/install>).
-3. **Files**: create the user and copy the code
+3. **Files**: a separate system user runs the service (so the account used for maintenance cannot read the data) and the code is cloned to `/opt/breath`
    ```bash
-   sudo adduser --system --group --home /opt/breath breath
-   sudo mkdir -p /opt/breath && sudo git clone https://github.com/gwanhyeon5853/breath /opt/breath/repo   # or copy the folder
-   sudo ln -sfn /opt/breath/repo/server /opt/breath/server
+   sudo adduser --system --group --no-create-home breathapi
+   sudo git clone https://github.com/gwanhyeon5853/breath /opt/breath
    ```
-4. **Service**: `sudo cp breath-api.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now breath-api`
+4. **Service**: `sudo cp /opt/breath/server/breath-api.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now breath-api`
 5. **HTTPS**: put the name into `Caddyfile.example`, copy it to `/etc/caddy/Caddyfile`, `sudo systemctl reload caddy`. Open ports 80 and 443.
 6. **Backups**: see the header of `backup.sh` (daily, keeps 14 days).
 7. **Switch the website on**: in `js/config.js` set `apiBase: 'https://api.<your domain>'` (and `serverRegion` once known), commit, push.
 8. Check: `curl https://api.<your domain>/v1/health` → `{"ok": true}`.
 
-Update later: `cd /opt/breath/repo && sudo git pull && sudo systemctl restart breath-api`.
+Update later: `cd /opt/breath && sudo git pull && sudo systemctl restart breath-api`.
 
 ## Things to know
 
