@@ -12,20 +12,24 @@
   if (!A || !stage) return;
   const $ = (id) => document.getElementById(id);
   const el = { char: $('g-char'), tag: $('g-tag'), say: $('g-say'), ko: $('g-ko'), mood: $('g-mood'), sticker: $('g-sticker'), hud: $('g-hud'), win: $('g-win'),
-    build: $('g-build'), play: $('g-play'), shapes: $('g-shapes'), sw: $('g-sw'), rand: $('g-rand'), list: $('g-list'), next: $('g-next'), reset: $('g-reset'), hint: $('g-hint') };
+    build: $('g-build'), play: $('g-play'), shapes: $('g-shapes'), sw: $('g-sw'), fl: null, flName: null, ice: null, rand: $('g-rand'), list: $('g-list'), next: $('g-next'), reset: $('g-reset'), hint: $('g-hint') };
   const reduce = () => B.u.reduceMotion();
 
   const GOAL = 10, DAY_HP = 7, HP_DAY = 10, MAX = GOAL * HP_DAY, PER_DAY = 3;
+  const COLOURS = ['Black', 'Pearl', 'Ruby', 'Coral', 'Tangerine', 'Sunny', 'Leaf', 'Mint', 'Aqua', 'Blue', 'Violet', 'Hot Pink'];
+  const FLAVOURS = ['strawberry', 'blueberry', 'blue-razz', 'mango', 'guava', 'peach', 'green-apple', 'melon', 'grape', 'lemon', 'lychee', 'passion-fruit', 'pineapple', 'strawberry-banana', 'kiwi', 'mint'];
 
   /* ---------- words (Korean is the page default; English is swapped in with the language button) ---------- */
   const T = {
     ko: {
       sticker: '체험판 · 목표 {n}일', mood: '기분: {m}', defeated: '쓰러짐',
       stages: ['자신만만', '조금 긴장', '걱정', '겁먹음', '어지러움', '부서지기 직전'],
-      shapes: { stick: '스틱', mini: '미니', orb: '구슬', box: '박스', pod: '팟', capsule: '캡슐' },
-      shapesLong: { stick: '길쭉한 스틱형', mini: '작고 통통한 미니형', orb: '동그란 구슬형', box: '박스 + 탱크형', pod: '납작한 팟형', capsule: '통통한 캡슐형' },
-      colours: { Black: '검정', Pearl: '펄 화이트', Cherry: '체리 레드', Coral: '코랄', Tangerine: '귤색', Sunny: '선샤인 옐로', Leaf: '리프 그린', Mint: '민트', Aqua: '아쿠아', Blue: '파랑', Violet: '바이올렛', Pink: '핑크' },
-      name: '이름', namePh: 'Puff', shape: '모양', colour: '색', rand: '아무거나 골라 보기',
+      shapes: { dbox: '일회용 박스', dpen: '일회용 펜', pod: '팟', podmod: '팟 모드', boxmod: '박스 모드', pen: '펜 키트', tube: '튜브 모드' },
+      shapesLong: { dbox: '일회용 박스형', dpen: '일회용 펜형', pod: '팟 시스템', podmod: '팟 모드 (스크린형)', boxmod: '박스 모드 + 탱크', pen: '베이프 펜 키트', tube: '튜브 모드' },
+      colours: { Black: '검정', Pearl: '펄 화이트', Ruby: '루비 레드', Coral: '코랄', Tangerine: '귤색', Sunny: '선샤인 옐로', Leaf: '리프 그린', Mint: '민트', Aqua: '아쿠아', Blue: '파랑', Violet: '바이올렛', 'Hot Pink': '핫핑크' },
+      flavors: { strawberry: '딸기', blueberry: '블루베리', 'blue-razz': '블루 라즈', mango: '망고', guava: '구아바', peach: '복숭아', 'green-apple': '청사과', melon: '수박', grape: '포도', lemon: '레몬', lychee: '리치', 'passion-fruit': '패션프루트', pineapple: '파인애플', 'strawberry-banana': '딸기 바나나', kiwi: '키위', mint: '민트' },
+      ice: '아이스', flavour: '맛',
+      name: '이름', namePh: 'Puff', shape: '종류', colour: '색', rand: '아무거나 골라 보기',
       dday: 'D-{n}', dd: 'D-DAY', day: '{g}일 중 {d}일째', left: '{n}일 남았어요', hp: 'HP',
       s1: '오늘의 한 방', s2: '지금까지', s3: '연속', times: '{n}번', days: '{n}일',
       next: '하루 보내기', nextLast: '마지막 날 보내기!', again: '다시 해 보기', reset: '처음부터',
@@ -48,10 +52,12 @@
     en: {
       sticker: 'Demo · {n}-day goal', mood: 'Mood: {m}', defeated: 'defeated',
       stages: ['confident', 'a little nervous', 'worried', 'scared', 'dizzy', 'about to break'],
-      shapes: { stick: 'Stick', mini: 'Mini', orb: 'Orb', box: 'Box', pod: 'Pod', capsule: 'Chunky' },
-      shapesLong: { stick: 'Long & slim', mini: 'Small & chubby', orb: 'Round', box: 'Box & tank', pod: 'Flat pod', capsule: 'Chunky' },
-      colours: { Black: 'Black', Pearl: 'Pearl', Cherry: 'Cherry', Coral: 'Coral', Tangerine: 'Tangerine', Sunny: 'Sunny', Leaf: 'Leaf', Mint: 'Mint', Aqua: 'Aqua', Blue: 'Blue', Violet: 'Violet', Pink: 'Pink' },
-      name: 'Name', namePh: 'Puff', shape: 'Shape', colour: 'Colour', rand: 'Surprise me',
+      shapes: { dbox: 'Disposable', dpen: 'Disp. pen', pod: 'Pod', podmod: 'Pod mod', boxmod: 'Box mod', pen: 'Pen kit', tube: 'Tube mod' },
+      shapesLong: { dbox: 'Disposable (box)', dpen: 'Disposable (pen)', pod: 'Pod system', podmod: 'Pod mod (screen)', boxmod: 'Box mod + tank', pen: 'Vape pen kit', tube: 'Tube mod' },
+      colours: { Black: 'Black', Pearl: 'Pearl', Ruby: 'Ruby', Coral: 'Coral', Tangerine: 'Tangerine', Sunny: 'Sunny', Leaf: 'Leaf', Mint: 'Mint', Aqua: 'Aqua', Blue: 'Blue', Violet: 'Violet', 'Hot Pink': 'Hot pink' },
+      flavors: null,                       // English names come straight from the art file
+      ice: 'Ice', flavour: 'Flavour',
+      name: 'Name', namePh: 'Puff', shape: 'Type', colour: 'Colour', rand: 'Surprise me',
       dday: 'D-{n}', dd: 'D-DAY', day: 'Day {d} of {g}', left: '{n} days to go', hp: 'HP',
       s1: 'Hits today', s2: 'Total hits', s3: 'Streak', times: '{n}', days: '{n}d',
       next: 'End the day', nextLast: 'Last day — go!', again: 'Play again', reset: 'Start over',
@@ -77,7 +83,7 @@
   const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m));
 
   /* ---------- state ---------- */
-  const S = { design: 'pod', color: '#3F7BE8', accent: '#FFFFFF', pattern: 'stripes', flavor: 'berry', name: '',
+  const S = { design: 'podmod', color: '#3F7BE8', accent: '#FFFFFF', pattern: 'stripes', flavor: 'blueberry', ice: false, name: '',
     day: 0, hits: 0, today: [false, false, false], streak: 0, done: false, busy: false, said: 'start' };
   let stopShatter = null;
 
@@ -86,7 +92,13 @@
   const stageNow = () => A.stageOf(ratio());
   const nameOf = () => (S.name.trim() || 'Puff');
 
-  const opts = (extra) => Object.assign({ design: S.design, color: S.color, accent: S.accent, pattern: S.pattern, flavor: S.flavor, dmg: ratio(), seed: 7, anim: true,
+  /* the flavour name as written on the bottle / body: Korean from our list, English from the art file */
+  const flavName = (id, ice) => {
+    const w = tx(); const f = A.flavorOf(id);
+    return w.flavors ? (w.flavors[id] || f.label) + (ice ? ' ' + w.ice : '') : A.flavorName(f, ice);
+  };
+  const opts = (extra) => Object.assign({ design: S.design, color: S.color, accent: S.accent, pattern: S.pattern, flavor: S.flavor, ice: S.ice, flavorLabel: flavName(S.flavor, S.ice),
+    dmg: ratio(), seed: 7, anim: true,
     label: nameOf() + ' — ' + (S.done ? tx().defeated : tx().stages[stageNow()]) }, extra || {});
 
   /* ---------- the character ---------- */
@@ -149,9 +161,12 @@
     }
     // shape + colour pickers
     const nm = $('g-name'); if (nm) { nm.placeholder = w.namePh; nm.setAttribute('aria-label', w.name); }
-    el.shapes.setAttribute('aria-label', w.shape); el.sw.setAttribute('aria-label', w.colour);
+    el.shapes.setAttribute('aria-label', w.shape); el.sw.setAttribute('aria-label', w.colour); el.fl.setAttribute('aria-label', w.flavour);
     el.shapes.querySelectorAll('[data-design]').forEach((b) => { b.lastChild.textContent = w.shapes[b.dataset.design]; b.setAttribute('aria-checked', String(b.dataset.design === S.design)); });
     el.sw.querySelectorAll('[data-color]').forEach((b) => { b.setAttribute('aria-checked', String(b.dataset.color.toLowerCase() === S.color.toLowerCase())); const cn = w.colours[b.dataset.cn] || b.dataset.cn; b.title = cn; b.setAttribute('aria-label', cn); });
+    el.fl.querySelectorAll('[data-flavor]').forEach((b) => { const n = flavName(b.dataset.flavor, false); b.title = n; b.setAttribute('aria-label', n); b.setAttribute('aria-checked', String(b.dataset.flavor === S.flavor)); });
+    el.flName.textContent = w.flavour + ' · ' + flavName(S.flavor, S.ice);
+    el.ice.textContent = w.ice; el.ice.setAttribute('aria-checked', String(S.ice));
     // the three checklist items for today
     const items = w.sets[S.day % 3];
     el.list.innerHTML = '';
@@ -166,7 +181,9 @@
   }
   function thumbs() {
     el.shapes.querySelectorAll('[data-design]').forEach((b) => {
-      b.firstChild.innerHTML = A.svg({ design: b.dataset.design, color: S.color, accent: S.accent, pattern: S.pattern, flavor: S.flavor, dmg: 0, shadow: false, label: '' });
+      b.firstChild.innerHTML = A.svg({ design: b.dataset.design, color: S.color, accent: S.accent, pattern: S.pattern, flavor: S.flavor, ice: S.ice, flavorLabel: flavName(S.flavor, S.ice), dmg: 0, shadow: false, bottle: false, label: '-' });
+      const sv = b.firstChild.firstElementChild;                  // the button already has a text label, so the little picture is decoration
+      if (sv) { sv.setAttribute('aria-hidden', 'true'); sv.removeAttribute('aria-label'); sv.removeAttribute('role'); }
     });
   }
   function renderAll(kind) {
@@ -188,19 +205,34 @@
       const b = document.createElement('button'); b.type = 'button'; b.className = 'g-shape'; b.dataset.design = d.id; b.setAttribute('role', 'radio');
       b.innerHTML = '<span class="thumb"></span><span class="lbl"></span>'; el.shapes.appendChild(b);
     });
-    // colours: a hand-picked dozen from the app's 32
-    ['Black', 'Pearl', 'Cherry', 'Coral', 'Tangerine', 'Sunny', 'Leaf', 'Mint', 'Aqua', 'Blue', 'Violet', 'Pink'].forEach((n) => {
+    // colours: a hand-picked dozen from the app's 56
+    COLOURS.forEach((n) => {
       const c = A.PALETTE.find((x) => x.name === n); if (!c) return;
       const b = document.createElement('button'); b.type = 'button'; b.className = 'g-sw'; b.dataset.color = c.hex; b.dataset.cn = n; b.setAttribute('role', 'radio'); b.style.setProperty('--c', c.hex);
       el.sw.appendChild(b);
     });
+    // flavours: sixteen fruit pictures in a strip, plus an "Ice" switch (flavours only change how it looks)
+    const fw = document.createElement('div'); fw.className = 'a-fl';
+    fw.innerHTML = '<div class="a-fl-top"><span class="a-fl-name" id="g-fl-name"></span><button type="button" class="gchip g-ice" id="g-ice" role="switch" aria-checked="false"></button></div>'
+      + '<div class="g-fl" id="g-fl" role="radiogroup"></div>';
+    el.build.insertBefore(fw, el.rand);
+    el.fl = fw.querySelector('#g-fl'); el.flName = fw.querySelector('#g-fl-name'); el.ice = fw.querySelector('#g-ice');
+    FLAVOURS.forEach((id) => {
+      const f = A.flavorOf(id); if (!f) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'g-fv'; b.dataset.flavor = id; b.setAttribute('role', 'radio');
+      b.style.setProperty('--c', f.color); b.innerHTML = A.fruit(id, 28);
+      el.fl.appendChild(b);
+    });
     // clicks
     el.shapes.addEventListener('click', (e) => { const b = e.target.closest('[data-design]'); if (!b) return; S.design = b.dataset.design; afterLook(); });
     el.sw.addEventListener('click', (e) => { const b = e.target.closest('[data-color]'); if (!b) return; S.color = b.dataset.color; afterLook(); });
+    el.fl.addEventListener('click', (e) => { const b = e.target.closest('[data-flavor]'); if (!b) return; S.flavor = b.dataset.flavor; afterLook(); });
+    el.ice.addEventListener('click', () => { S.ice = !S.ice; afterLook(); });
     el.rand.addEventListener('click', () => {
       const r = (a) => a[Math.floor(Math.random() * a.length)];
       const sw = Array.from(el.sw.querySelectorAll('[data-color]'));
-      S.design = r(A.DESIGNS).id; S.color = r(sw).dataset.color; S.accent = r(A.ACCENTS).hex; S.pattern = r(A.PATTERNS).id; S.flavor = r(A.FLAVORS.slice(0, -1)).id;
+      S.design = r(A.DESIGNS).id; S.color = r(sw).dataset.color; S.accent = r(A.ACCENTS).hex; S.pattern = r(A.PATTERNS.filter((x) => x.id !== 'clear')).id;
+      S.flavor = r(FLAVOURS); S.ice = Math.random() < 0.35;
       afterLook();
     });
     el.list.addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (b) tick(+b.dataset.q, b); });

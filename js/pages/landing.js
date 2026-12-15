@@ -226,7 +226,7 @@
         </div>
 
         <!-- final call (dark) -->
-        <section class="s-scene s-dark" id="start" data-stage="ring:r" data-nav-end>
+        <section class="s-scene s-dark" id="start" data-stage="ring:r" data-param="fuse" data-nav-end>
           <div class="s-wrap">
             <div class="s-panel">
               <h2 class="s-h2">Your next chapter starts<br>with one breath.</h2>

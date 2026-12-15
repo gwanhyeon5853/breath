@@ -1,4 +1,4 @@
-/* BREATH — about page: the "Meet your vape" playground (arena), how-it-plays loop and "why a game". Loaded after about.css and vape.css. */
+/* BREATH — about page: the "Meet your vape" playground (arena). Loaded after about.css and vape.css. */
 
 /* ---------- the game sheet ---------- */
 .sheet-game { background: var(--paper-3); }
@@ -46,18 +46,30 @@
 .a-hint { font-size: 13px; color: var(--muted-2); line-height: 1.5; }
 .g-name { width: 100%; max-width: 280px; padding: 11px 14px; font: inherit; font-size: 15px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--paper-3); color: var(--ink); }
 .g-name:focus { outline: none; border-color: var(--accent-ink); box-shadow: 0 0 0 3px rgba(25, 179, 116, .3); }
-.shapes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.g-shape { display: grid; justify-items: center; gap: 4px; padding: 8px 2px 7px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--paper-3); transition: transform .2s var(--ease), border-color .2s, background .2s; }
+.shapes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.g-shape { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 8px 2px 7px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--paper-3); transition: transform .2s var(--ease), border-color .2s, background .2s; }
 .g-shape:hover { transform: translateY(-2px); }
 .g-shape[aria-checked="true"] { border-color: var(--ink); background: var(--mint-soft); box-shadow: 0 3px 0 var(--ink); }
 .g-shape .thumb { display: block; width: 42px; height: 56px; }
-.g-shape .lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+.g-shape .lbl { font-size: 11.5px; font-weight: 700; line-height: 1.2; color: var(--muted); text-align: center; word-break: keep-all; }
 .swatches { display: flex; flex-wrap: wrap; gap: 9px; }
 .g-sw { width: 30px; height: 30px; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(16, 22, 20, .22); transition: transform .2s var(--ease); }
 .g-sw:hover { transform: scale(1.12); }
 .g-sw[aria-checked="true"] { box-shadow: 0 0 0 2.5px var(--ink); transform: scale(1.12); }
 .gchip { justify-self: start; padding: 8px 14px; border-radius: 999px; border: 1.5px dashed rgba(16, 22, 20, .3); font-size: 13.5px; font-weight: 600; color: var(--muted); }
 .gchip:hover { background: var(--paper-2); color: var(--ink); }
+
+/* flavour: a strip of fruit pictures, the name of the chosen one, and an "Ice" switch (looks only) */
+.a-fl { display: grid; gap: 9px; min-width: 0; }
+.a-fl-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; }
+.a-fl-name { font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-ice { flex: none; padding: 6px 14px; }
+.g-ice[aria-checked="true"] { background: var(--ink); border: 1.5px solid var(--ink); color: #fff; }
+.g-fl { display: flex; flex-wrap: wrap; gap: 8px; }
+.g-fv { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--line); background: var(--paper-2); background: color-mix(in srgb, var(--c) 16%, #fff); transition: transform .2s var(--ease), border-color .2s, box-shadow .2s; }
+.g-fv:hover { transform: translateY(-2px) scale(1.06); }
+.g-fv[aria-checked="true"] { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); transform: translateY(-1px); }
+.g-fv .vf { display: block; width: 28px; height: 28px; pointer-events: none; }
 
 .quests { display: grid; gap: 9px; }
 .quest { width: 100%; display: flex; align-items: center; gap: 13px; padding: 13px 16px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--paper-3); text-align: left; transition: transform .2s var(--ease), border-color .2s, background .2s, opacity .3s; }
@@ -87,39 +99,22 @@
 #g-win { padding-top: 0; border-top: 0; }
 .is-ko .a-bubble { border-color: var(--accent-ink); box-shadow: 0 4px 0 var(--accent-ink); }
 
-/* how it plays + why */
-.loop { margin-top: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 28px; counter-reset: none; }
-.loop li { position: relative; padding: 22px 0 6px; border-top: 1.5px solid var(--ink); display: grid; gap: 8px; align-content: start; background: none; border-left: 0; border-right: 0; border-bottom: 0; border-radius: 0; transition: none; }
-.loop li:hover { transform: none; box-shadow: none; }
-.loop .lv { width: auto; height: auto; padding: 0; background: none; color: var(--green-ink); font: 600 12.5px/1 var(--mono); letter-spacing: .1em; display: block; margin-bottom: 14px; border-radius: 0; }
-.loop li:nth-child(4) .lv { background: none; color: var(--coral-ink); }
-.loop b { font: 700 clamp(19px, 1.8vw, 23px)/1.25 var(--display); letter-spacing: -.03em; }
-html[lang="ko"] .loop b { letter-spacing: -.02em; }
-.loop li > span:last-child { font-size: 15px; line-height: 1.7; color: var(--muted-2); }
-.loop li:not(:last-child)::after { display: none; }
-
-.why { margin-top: 72px; }
-.why h3 { font: 700 clamp(26px, 3vw, 40px)/1.15 var(--display); letter-spacing: -.04em; }
-html[lang="ko"] .why h3 { letter-spacing: -.03em; line-height: 1.25; }
-.why-grid { margin-top: 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 28px; }
-.why-grid article { padding: 4px 0 4px 20px; border-left: 3px solid var(--green); }
-.why-grid b { font-size: 17.5px; letter-spacing: -.02em; }
-.why-grid p { margin-top: 6px; font-size: 15px; color: var(--muted-2); line-height: 1.65; }
+/* call to action under the demo */
 .game-cta { margin-top: 44px; }
 .game-cta .s-note { margin: 0; }
 
 /* ---------- small screens ---------- */
-@media (max-width: 1080px) { .loop { grid-template-columns: repeat(2, 1fr); gap: 34px 28px; } }
+@media (max-width: 1180px) { .shapes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 960px) {
   .arena { grid-template-columns: 1fr; box-shadow: 6px 6px 0 var(--ink); }
   .arena-stage { min-height: 0; grid-template-rows: auto auto auto auto; }
   .a-char { width: min(70%, 250px); }
   .arena-side { padding: 22px 20px 26px; }
-  .why-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
-  .shapes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .loop { grid-template-columns: 1fr; margin-top: 48px; }
+  .g-fl { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 4px 20px 10px; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .g-fl::-webkit-scrollbar { display: none; }
+  .g-fv { scroll-snap-align: center; }
   .h-stats { gap: 6px; }
   .h-stats li { padding: 9px 10px; }
   .game .s-box { padding-bottom: 72px; }
