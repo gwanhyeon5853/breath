@@ -156,6 +156,13 @@
   document.addEventListener('click', (e) => {
     const go = e.target.closest('[data-go]');
     if (go) { e.preventDefault(); B.go(go.getAttribute('data-go')); return; }
+    const skip = e.target.closest('a.skip');                       // "Skip to content": a plain #main link would be read by the hash router as a page
+    if (skip) {
+      e.preventDefault();
+      const t = document.getElementById('main') || document.querySelector('#app h1') || app();
+      if (t) { if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1'); t.focus(); }
+      return;
+    }
     const sc = e.target.closest('[data-scroll]');
     if (sc) {
       e.preventDefault();
