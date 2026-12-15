@@ -226,6 +226,9 @@ html[lang="ko"] .site .s-foot-h { text-transform: none; letter-spacing: .02em; f
   .s-scene > .s-wrap { padding: var(--st) 0 0; }
   .s-scene > .s-wrap > .s-panel, .s-pin .s-wrap.has-3d > .s-panel { position: relative; background: var(--sheet); border-radius: 30px 30px 0 0; padding: 34px var(--pad) 44px; box-shadow: 0 -1px 0 rgba(16, 22, 20, .06), 0 -24px 54px -26px rgba(16, 22, 20, .34); }
   .s-scene > .s-wrap > .s-panel::before, .s-pin .s-wrap.has-3d > .s-panel::before { content: ""; position: absolute; left: 50%; top: 11px; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: currentColor; opacity: .16; }
+  /* the hero: its sheet stays put for a moment while the object comes apart behind it (js/stage.js reads data-leave) */
+  .s-hero > .s-wrap::after { content: ""; display: block; height: 52svh; }
+  .s-hero > .s-wrap > .s-panel { position: sticky; top: var(--st); }
   .s-dark { --sheet: rgba(14, 26, 22, .95); }
   .s-dark > .s-wrap > .s-panel { box-shadow: 0 -1px 0 rgba(255, 255, 255, .12), 0 -24px 54px -26px rgba(0, 0, 0, .7); }
   .s-panel, .s-panel.r, .s-panel.w { grid-column: auto; }

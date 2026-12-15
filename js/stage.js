@@ -338,7 +338,7 @@
         const sy = window.scrollY || 0;
         const vh = window.innerHeight || 800, real = Array.prototype.map.call(doc.querySelectorAll('[data-stage]'), (el) => {
           const r = el.getBoundingClientRect(); const parts = el.dataset.stage.split(':'), a = ALIAS[parts[0]] || parts[0];
-          return { el, actor: a && a !== 'none' && LY[a] ? a : null, side: parts[1] || 'r', variant: el.dataset.slot || '', top: r.top + sy, h: r.height, sticky: el.classList.contains('s-sticky'), param: el.dataset.param || '', steps: +el.dataset.steps || 0, tp: 0 };
+          return { el, actor: a && a !== 'none' && LY[a] ? a : null, side: parts[1] || 'r', variant: el.dataset.slot || '', top: r.top + sy, h: r.height, sticky: el.classList.contains('s-sticky'), param: el.dataset.param || '', steps: +el.dataset.steps || 0, leave: (el.dataset.leave || '').split(',').map(Number), tp: 0 };
         });
         scenes = [];
         real.forEach((s, i) => {                                                 // a long stretch of plain page between two shapes: crumble into a cloud first, build the next shape when it arrives
@@ -350,7 +350,8 @@
         let prev = -1e9;
         scenes.forEach((s, i) => {
           const nx = scenes[i + 1]; if (!nx) return;
-          const e = s.top + s.h, w = nx.pseudo ? [e - 0.45 * vh, e + 0.1 * vh] : arrive(nx);
+          const e = s.top + s.h, lv = s.leave && s.leave.length === 2 && isFinite(s.leave[0]) && isFinite(s.leave[1]);
+          const w = lv ? [s.top + (s.leave[0] + 0.5) * vh, s.top + (s.leave[1] + 0.5) * vh] : nx.pseudo ? [e - 0.45 * vh, e + 0.1 * vh] : arrive(nx);       // data-leave="a,b": the object comes apart while the page scrolls a..b viewport-heights past the section's top
           const w0 = Math.max(w[0], prev), w1 = Math.max(w[1], w0 + 1); s.win = [w0, w1]; prev = w1;
         });
         sheets = Array.prototype.slice.call(doc.querySelectorAll('.s-sheet'));

@@ -50,7 +50,7 @@
 .g-shape { flex: 1 1 54px; display: grid; justify-items: center; align-content: center; padding: 9px 2px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--paper-3); transition: transform .2s var(--ease), border-color .2s, background .2s; }
 .g-shape:hover { transform: translateY(-2px); }
 .g-shape[aria-checked="true"] { border-color: var(--ink); background: var(--mint-soft); box-shadow: 0 3px 0 var(--ink); }
-.g-shape .thumb { display: block; width: 44px; height: 59px; }
+.g-shape .thumb { display: block; width: 46px; height: 61px; }
 .swatches { display: flex; flex-wrap: wrap; gap: 9px; }
 .g-sw { width: 30px; height: 30px; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(16, 22, 20, .22); transition: transform .2s var(--ease); }
 .g-sw:hover { transform: scale(1.12); }

@@ -74,7 +74,7 @@
 
       <main id="main">
         <!-- hero -->
-        <section class="s-scene" id="top" data-stage="device:r">
+        <section class="s-scene s-hero" id="top" data-stage="device:r" data-leave="0.04,0.52">
           <div class="s-wrap">
             <div class="s-panel h">
               <p class="s-hot">A healthier relationship with yourself.</p>
