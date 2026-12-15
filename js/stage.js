@@ -5,7 +5,7 @@
  * side: l | r | c). Scrolling cross-fades between the sections' actors; per-section progress drives the animation:
  *   device  data-param="shatter"  the vape character trembles, bursts into pieces and turns into breath bubbles
  *   wave    p                      an "urge" hump travels across a row of bars, peaks and flattens out — urges pass
- *   stairs  data-steps="N"         one more block for each step that is highlighted
+ *   stairs  data-steps="N"         one more block for each step that is highlighted (data-param="full": all of them, with the flag)
  *   ring    (always)               a ring that breathes in and out
  * Nothing here talks to a server. No WebGL / data-saver → class "no-gl" on <html> and the page shows its flat fallback.
  */
@@ -161,7 +161,7 @@
       flag.position.set((N - 1) / 2 * 0.92, -2.1 + blocks[N - 1].h, 0); g.add(flag);
       const gl = glow(0xBFEBD3, 9), sh = shadow(6.4, -2.25); g.add(gl, sh);
       return {
-        name: 'stairs', W: N * 0.92 + 0.4, H: 4.6, group: g, glow: gl, glowColor: 0xBFEBD3,
+        name: 'stairs', W: N * 0.92 + 0.4, H: 4.6, k: 0.84, ox: -0.035, group: g, glow: gl, glowColor: 0xBFEBD3,
         update(e) {
           const k = e.param * N, t = e.t;                                       // param 0..1 → how many blocks are standing
           blocks.forEach((b, i) => { const f = eBack(clamp(k - i, 0, 1)); b.m.visible = f > 0.003; b.m.scale.set(1, Math.max(0.001, f), 1); b.m.position.y = -2.1 + (b.h * Math.max(0.001, f)) / 2 + Math.sin(t * 1.2 + i * 0.6) * 0.03; });
@@ -194,7 +194,7 @@
     function makeBubbleCloud() {
       const g = new T.Group(), b = makeBubbles(34, 2.7, 9); g.add(b.group);
       const gl = glow(0xCFEFDD, 9); g.add(gl);
-      return { name: 'bubbles', W: 5.4, H: 5.4, group: g, glow: gl, glowColor: 0xCFEFDD, update(e) { b.update(1, e.t); g.rotation.y = e.t * 0.08; } };
+      return { name: 'bubbles', W: 5.4, H: 5.4, group: g, glow: gl, glowColor: 0xCFEFDD, update(e) { b.update(1, e.t); b.group.rotation.y = e.t * 0.08; } };
     }
 
     return { device: makeDevice(), wave: makeWave(), stairs: makeStairs(), ring: makeRing(), bubbles: makeBubbleCloud() };
@@ -214,10 +214,10 @@
     const api = { destroy() { alive = false; cancelAnimationFrame(raf); listeners.forEach(([t, ev, fn, o]) => t.removeEventListener(ev, fn, o)); if (ro) ro.disconnect(); host.remove(); if (api.renderer) { api.renderer.dispose(); api.renderer.forceContextLoss && api.renderer.forceContextLoss(); } root.classList.remove('has-gl'); }, ready: null };
 
     const conn = navigator.connection || {};
-    if (!webglOK() || conn.saveData) { root.classList.add('no-gl'); api.ready = Promise.resolve(false); return api; }
+    if (!webglOK() || conn.saveData) { host.remove(); root.classList.add('no-gl'); api.ready = Promise.resolve(false); return api; }
     root.classList.remove('no-gl');
 
-    api.ready = loadThree(base).then(() => { if (alive) init(); return alive; }).catch((e) => { if (window.console) console.warn('[stage] 3D unavailable:', e && e.message); root.classList.add('no-gl'); return false; });
+    api.ready = loadThree(base).then(() => { if (alive) init(); return alive; }).catch((e) => { if (window.console) console.warn('[stage] 3D unavailable:', e && e.message); host.remove(); root.classList.add('no-gl'); return false; });
     return api;
 
     function init() {
@@ -240,7 +240,7 @@
         if (w === W && Math.abs(h - H) < 4) return; W = w; H = h;
         renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); measure(); need = true;
       }
-      let scenes = [], sheets = [], need = true;
+      let scenes = [], sheets = [], need = true, tNow = 0;
       function measure() {
         const sy = window.scrollY || 0;
         scenes = Array.prototype.map.call(doc.querySelectorAll('[data-stage]'), (el) => {
@@ -249,6 +249,8 @@
         });
         sheets = Array.prototype.slice.call(doc.querySelectorAll('.s-sheet'));
       }
+      api.refresh = () => { measure(); need = true; };                       // call after the page re-renders its sections
+      api.phase = () => (reduced || Math.cos(tNow * 1.05) > 0 ? 'in' : 'out');   // which half of the ring's breath it is in
       on(window, 'resize', resize); on(window, 'load', () => { measure(); need = true; });
       on(window, 'scroll', () => { need = true; }, { passive: true });
       if (window.ResizeObserver) { let tm = 0; ro = new ResizeObserver(() => { clearTimeout(tm); tm = setTimeout(() => { measure(); need = true; }, 120); }); ro.observe(doc.body); }
@@ -282,13 +284,14 @@
       }
       function covered(vh) { for (let i = 0; i < sheets.length; i++) { const r = sheets[i].getBoundingClientRect(); if (r.top <= 2 && r.bottom >= vh - 2) return true; } return false; }
 
-      let last = performance.now(), acc = 0, frames = 0, tNow = 0;
+      let last = performance.now(), acc = 0, frames = 0;
       function frame(now) {
         if (!alive) return; raf = requestAnimationFrame(frame);
         if (doc.hidden) return;
         const dt = Math.min(0.05, (now - last) / 1000); last = now;
         if (reduced && !need) return;
         resize();
+        if (scenes.length && !scenes[0].el.isConnected) measure();               // the page was re-rendered (e.g. language switch)
         const vh = innerHeight, sy = window.scrollY || 0, cy = sy + vh / 2, aspect = W / H;
         if (covered(vh)) { need = false; return; }
         const wt = weights(cy, vh);
@@ -299,9 +302,10 @@
           const p = s.sticky ? clamp((sy - s.top) / Math.max(1, s.h - vh), 0, 1) : clamp((cy - s.top) / s.h, 0, 1);
           let param = 0;
           if (s.param === 'shatter') param = sstep(0.22, 0.86, p);
+          else if (s.param === 'full') param = 1.2;                                  // stairs: every block and the flag
           else if (s.actor === 'wave') param = sstep(0.12, 0.88, p);
           else if (s.actor === 'stairs') param = s.steps ? Math.min(s.steps, Math.floor(p * s.steps) + 1) / s.steps : sstep(0.15, 0.85, p);
-          tg.w += w; tg.x += w * sl.x; tg.y += w * sl.y; tg.fit += w * Math.min(sl.w / A.W, sl.h / A.H) * (A.k || 1); tg.param += w * param;
+          tg.w += w; tg.x += w * (sl.x + (mqStack.matches ? 0 : (A.ox || 0) * vH * aspect)); tg.y += w * sl.y; tg.fit += w * Math.min(sl.w / A.W, sl.h / A.H) * (A.k || 1); tg.param += w * param;
         });
         const kk = reduced ? 1 : 1 - Math.exp(-dt * 6.5), kv = reduced ? 1 : 1 - Math.exp(-dt * 8);
         ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 4)); ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 4));

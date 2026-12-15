@@ -121,6 +121,7 @@
     'cta.sub': 'You can look around first, without signing up. You can even create your vape character right away.',
     'cta.signup': 'Sign up',
     'cta.home': 'Go to the BREATH app home',
+    'foot.tag': 'Take a breath. Take back control.',
     'foot.contact': 'Feedback & contact',
     'foot.mailnote': 'Please don’t put health details or personal information in an email. This is not an emergency line.',
     'foot.privacy': 'Privacy policy', 'foot.teens': 'Teen guide', 'foot.app': 'BREATH app',
@@ -145,6 +146,10 @@
   els.forEach((el) => { el.__ko = el.innerHTML; });
   if (cfg.apiBase) els.forEach((el) => { const o = ACCT[el.dataset.i]; if (o) { el.__ko = o[0]; EN[el.dataset.i] = o[1]; } });
   const t = (key, lang) => (lang === 'en' ? EN[key] : (KO_EXTRA[key] || null));
+  /* screen-reader labels: the markup holds the English text, Korean is swapped in */
+  const ARIA_KO = { 'Sections': '페이지 구간', 'Page sections': '페이지 구간', 'Language': '언어', 'How it works': '이용 방법', 'Your vape character': '내 vape 캐릭터', 'Credits': '만든 사람', 'Footer': '푸터' };
+  const labelled = Array.from(document.querySelectorAll('[aria-label]')).filter((el) => ARIA_KO[el.getAttribute('aria-label')]);
+  labelled.forEach((el) => { el.__en = el.getAttribute('aria-label'); });
 
   let lang = 'ko';
   function detect() {
@@ -155,6 +160,7 @@
     lang = l === 'en' ? 'en' : 'ko';
     root.lang = lang;
     els.forEach((el) => { const v = lang === 'en' ? EN[el.dataset.i] : el.__ko; if (v != null) el.innerHTML = v; });
+    labelled.forEach((el) => el.setAttribute('aria-label', lang === 'en' ? el.__en : ARIA_KO[el.__en]));
     document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     document.title = lang === 'en' ? 'BREATH — About the vape-quitting companion' : 'BREATH — 전자담배 끊기 도우미 소개';
     const meta = document.querySelector('meta[name="description"]');

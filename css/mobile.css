@@ -8,23 +8,12 @@
   .coach-card { height: calc(100vh - 350px); height: calc(100dvh - 350px - var(--safe-b)); min-height: 320px; }
   .ob, .auth, .tp, .sos, .pv { min-height: 100vh; min-height: 100dvh; }
 
-  /* the tilted preview card looks crooked on a narrow screen */
-  .mock { transform: none; }
-
   /* iOS Safari zooms the whole page when a field is under 16px */
   input, textarea, select { font-size: 16px; }
 }
 
 /* ----- phones ----- */
 @media (max-width: 600px) {
-  /* landing: feature cards become compact rows (icon left, text right) instead of 8 tall blocks */
-  .feat { grid-template-columns: 44px 1fr; column-gap: 16px; row-gap: 4px; padding: 18px 18px 20px; align-content: start; }
-  .feat > * { grid-column: 2; }
-  .feat > .feat-ic { grid-column: 1; grid-row: 1 / span 3; width: 44px; height: 44px; margin: 0; border-radius: 13px; }
-  .feat h3 { font-size: 18px; }
-  .feat p { font-size: 14.5px; max-width: none; }
-  .feat:hover { transform: none; }
-
   /* support page: tabs as a 2×2 grid so no label is cut off */
   .tabs { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; }
   .tab { padding: 11px 8px; font-size: 14px; }

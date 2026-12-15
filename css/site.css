@@ -198,6 +198,16 @@ html[lang="ko"] .site .s-foot-h { text-transform: none; letter-spacing: .02em; f
 .s-faq details[open] summary::after { content: "–"; background: var(--ink); color: var(--paper-3); }
 .s-faq details p { padding: 0 2px 26px; max-width: 46em; font-size: 16px; line-height: 1.75; color: var(--muted-2); }
 
+/* ---------- low laptop screens (1366×768, 1280×720): tighten the pinned panels so a long list never runs under the header ---------- */
+@media (min-width: 901px) and (max-height: 820px) {
+  .s-sticky .s-h2 { font-size: clamp(30px, 3.9vw, 56px); }
+  .s-sticky .s-eyebrow { margin-bottom: 16px; }
+  .s-steps { margin-top: 22px; }
+  .s-steps li { padding: 12px 0; }
+  .s-steps li.on .d { margin-top: 5px; }
+  .s-pin .s-wrap { padding-top: calc(var(--hh) + 16px); padding-bottom: 28px; }
+}
+
 /* ---------- small screens ---------- */
 @media (max-width: 900px) {
   .site { --hh: 60px; }
@@ -238,6 +248,7 @@ html[lang="ko"] .site .s-foot-h { text-transform: none; letter-spacing: .02em; f
   .s-js .s-steps.solo-m b { font-size: 24px; }
   .s-js .s-steps.solo-m .d { grid-column: 1; max-height: none; opacity: 1; margin-top: 8px; font-size: 16px; }
   .how-cta { display: none; }
+  .s-foot { padding-bottom: calc(34px + 86px + env(safe-area-inset-bottom, 0px)); }   /* keeps the last lines clear of the floating dock */
   .s-foot-in { grid-template-columns: 1fr; gap: 26px; }
   .s-foot-word { font-size: 30vw; }
 
