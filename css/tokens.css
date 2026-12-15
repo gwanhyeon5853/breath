@@ -1,0 +1,61 @@
+/* ==========================================================================
+   BREATH — design tokens. One source for the app, the landing page and the about page.
+   Warm paper + near-black ink, one living green (breath), one warm coral (the vape / an urge).
+   ========================================================================== */
+:root {
+  /* paper & ink */
+  --paper: #F4F0E8;           /* page */
+  --paper-2: #EAE4D7;         /* a step darker: bands, wells */
+  --paper-3: #FBF9F4;         /* a step lighter: cards, inputs */
+  --ink: #101614;
+  --ink-2: #2A332F;
+
+  /* brand */
+  --green: #19B374;           /* fills, rings, progress */
+  --green-ink: #0B7A4B;       /* green as text on paper (4.7:1) */
+  --mint: #A9EBCB;
+  --mint-soft: #DCEEDF;
+  --coral: #FF6A4D;           /* the vape, an urge, HP */
+  --coral-ink: #C2391F;       /* coral as text on paper */
+  --coral-soft: #FFE2DB;
+  --forest: #0E1A16;          /* dark scenes */
+
+  /* names the app screens already use */
+  --bg: var(--paper);
+  --surface: var(--paper-3);
+  --muted: #656D67;
+  --muted-2: #4A534D;
+  --accent: var(--green);
+  --accent-2: var(--mint-soft);
+  --accent-ink: var(--green-ink);
+  --dark: var(--forest);
+  --dark-2: #15251F;
+  --dark-3: #1F352D;
+  --line: #E0DACB;
+  --line-2: #CFC8B6;
+
+  /* gentle mood palette (never alarming) */
+  --m-great: #19B374;
+  --m-good: #8ED6B0;
+  --m-okay: #EAD688;
+  --m-hard: #F2A18C;
+
+  --on-dark: #EAF2EC;
+  --on-dark-muted: #9FB2A8;
+  --accent-on-dark: #7FE0B0;
+
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 30px;
+
+  --shadow-sm: 0 1px 0 rgba(16, 22, 20, .04);
+  --shadow-md: 0 1px 0 rgba(16, 22, 20, .04), 0 14px 30px -20px rgba(16, 22, 20, .28);
+
+  --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", system-ui, sans-serif;
+  --display: "Space Grotesk", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.22, .8, .24, 1);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}

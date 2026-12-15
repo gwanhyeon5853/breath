@@ -66,7 +66,7 @@
       // luminous core
       const cr = base * 0.34 * s;
       g = ctx.createRadialGradient(cx - cr * 0.25, cy - cr * 0.3, cr * 0.1, cx, cy, cr);
-      g.addColorStop(0, '#E9F7EE'); g.addColorStop(0.45, '#9FD3B2'); g.addColorStop(1, '#4F9A75');
+      g.addColorStop(0, '#E9F7EE'); g.addColorStop(0.45, '#7FE0B0'); g.addColorStop(1, '#4F9A75');
       ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fillStyle = g;
       ctx.shadowColor = 'rgba(159,211,178,0.55)'; ctx.shadowBlur = 40 + v * 30; ctx.fill(); ctx.shadowBlur = 0;
 

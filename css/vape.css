@@ -48,7 +48,7 @@
 
 /* ---------- home screen: the character card ---------- */
 .vh { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 30px; padding: 26px 30px; margin-bottom: 20px; border-radius: var(--r-lg); background: linear-gradient(135deg, #FFFFFF 0%, #F2F9F4 100%); }
-.vh-stage { position: relative; display: grid; justify-items: center; align-content: end; gap: 12px; min-height: 340px; border-radius: 24px; background: radial-gradient(ellipse at 50% 88%, rgba(119, 185, 149, .3), rgba(119, 185, 149, 0) 66%); }
+.vh-stage { position: relative; display: grid; justify-items: center; align-content: end; gap: 12px; min-height: 340px; border-radius: 24px; background: radial-gradient(ellipse at 50% 88%, rgba(25, 179, 116, .3), rgba(25, 179, 116, 0) 66%); }
 .vh-char { position: relative; width: 100%; max-width: 250px; aspect-ratio: 3 / 4; }
 .vh-tag { display: inline-flex; align-items: baseline; gap: 8px; max-width: 100%; padding: 6px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 13px; color: var(--muted-2); box-shadow: var(--shadow-sm); }
 .vh-tag b { font-size: 15px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -105,7 +105,7 @@
 /* after the win */
 .vh-victory-on { background: linear-gradient(135deg, #FFF8E1 0%, #EAF6EE 100%); }
 .vh-ko { min-height: 300px; }
-.vh-banner { position: absolute; left: 50%; top: 18%; z-index: 3; transform: translateX(-50%) rotate(-7deg); font-size: clamp(56px, 8vw, 84px); font-weight: 900; letter-spacing: -.04em; line-height: 1; color: #FFD84D; -webkit-text-stroke: 7px #142321; paint-order: stroke fill; text-shadow: 0 6px 0 rgba(20, 35, 33, .18); animation: vhKo .7s cubic-bezier(.2, 1.6, .4, 1) .1s both; pointer-events: none; }
+.vh-banner { position: absolute; left: 50%; top: 18%; z-index: 3; transform: translateX(-50%) rotate(-7deg); font-size: clamp(56px, 8vw, 84px); font-weight: 900; letter-spacing: -.04em; line-height: 1; color: #FFD84D; -webkit-text-stroke: 7px #0E1A16; paint-order: stroke fill; text-shadow: 0 6px 0 rgba(14, 26, 22, .18); animation: vhKo .7s cubic-bezier(.2, 1.6, .4, 1) .1s both; pointer-events: none; }
 @keyframes vhKo { from { opacity: 0; transform: translateX(-50%) rotate(-7deg) scale(2.2); } to { opacity: 1; transform: translateX(-50%) rotate(-7deg) scale(1); } }
 .vh-win { font-size: clamp(26px, 3.6vw, 36px); letter-spacing: -.03em; }
 .vh-victory .vh-cheer { margin: 0; }
@@ -142,7 +142,7 @@
 .vs-designs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 .vs-tile { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 12px 8px 10px; border: 1.5px solid var(--line-2); border-radius: 16px; background: #fff; text-align: center; transition: border-color .2s, box-shadow .2s, background .2s, transform .2s var(--ease); }
 .vs-tile:hover { border-color: var(--ink); transform: translateY(-2px); }
-.vs-tile[aria-checked="true"] { border-color: var(--accent-ink); box-shadow: 0 0 0 3px rgba(119, 185, 149, .32); background: #F3FAF5; }
+.vs-tile[aria-checked="true"] { border-color: var(--accent-ink); box-shadow: 0 0 0 3px rgba(25, 179, 116, .32); background: #F3FAF5; }
 .vs-thumb { display: block; width: 78px; height: 104px; margin-bottom: 4px; }
 .vs-tile b { font-size: 14px; }
 .vs-tile small { font-size: 12px; color: var(--muted-2); }

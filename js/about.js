@@ -9,6 +9,9 @@
   /* Korean is written in the HTML; English lives here. Keys match data-i attributes. */
   const EN = {
     'skip': 'Skip to content',
+    'cue': 'Scroll', 'r.top': 'Top', 'r.feat': 'Features', 'r.start': 'Start',
+    'e.what': 'What is BREATH', 'e.inside': 'What’s inside', 'e.play': 'Try it', 'g.try': 'Try it yourself', 'meet.go': 'Try it now',
+    'e.facts': 'Official sources', 'e.how': 'How it starts', 'e.ft': 'Features', 'e.safe': 'Safety', 'e.faq': 'FAQ',
     'nav.what': 'About', 'nav.meet': 'My Vape', 'nav.facts': 'Facts', 'nav.how': 'How it starts', 'nav.teens': 'For teens',
     'cta.try': 'Try BREATH',
     'fg.a': 'Every day', 'fg.b': 'When it’s hard', 'fg.c': 'Learn & plan',
@@ -184,36 +187,16 @@
 
   setLang(detect(), false);
 
-  /* reveal on scroll */
-  const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const targets = Array.from(document.querySelectorAll('.panel, .sheet .box, .cards'));
-  if (reduced || !('IntersectionObserver' in window)) {
-    targets.forEach((el) => el.classList.add('in', 'seen'));
-  } else {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in', 'seen'); io.unobserve(en.target); } });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-    targets.forEach((el) => io.observe(el));
-    // the hero is visible on load
-    const hero = document.querySelector('.hero .panel'); if (hero) hero.classList.add('in');
-  }
+  /* app screens inside the phone frame: Korean or English captures, swapped with the language */
+  const shots = Array.from(document.querySelectorAll('img[data-shot]'));
+  document.addEventListener('about:lang', (e) => { shots.forEach((im) => { im.src = '../img/app/' + e.detail + '/' + im.dataset.shot + '.webp'; }); });
+  shots.forEach((im) => { im.src = '../img/app/' + lang + '/' + im.dataset.shot + '.webp'; });
 
-  /* phone dock: highlight the section that is currently on screen */
-  (function dockActive() {
-    const dock = document.getElementById('dock'); if (!dock) return;
-    const map = [['what', 'what'], ['meet', 'meet'], ['facts', 'facts'], ['how', 'how']];
-    const links = {}; dock.querySelectorAll('[data-dock]').forEach((a) => { links[a.dataset.dock] = a; });
-    let ticking = false;
-    function update() {
-      ticking = false;
-      const line = innerHeight * 0.4; let cur = '';
-      map.forEach(([id, key]) => { const e = document.getElementById(id); if (e && e.getBoundingClientRect().top <= line) cur = key; });
-      /* after "how" the page moves on to features/FAQ/CTA: stop highlighting */
-      const feat = document.getElementById('features');
-      if (cur === 'how' && feat && feat.getBoundingClientRect().top <= line) cur = '';
-      Object.keys(links).forEach((k) => links[k].classList.toggle('on', k === cur));
-    }
-    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    addEventListener('resize', update); update();
-  })();
+  /* flat art for browsers without WebGL */
+  const hero = document.getElementById('top');
+  if (hero && window.BREATH && BREATH.site) hero.insertAdjacentHTML('beforeend', BREATH.site.fallbackArt());
+
+  /* scroll behaviours (header, reveal, sticky step lists, rail, dock) + the 3D stage */
+  if (window.BREATH && BREATH.site) BREATH.site.init(document);
+  if (window.BREATH && BREATH.stage) BREATH.stage.start({ base: '../' });
 })();
