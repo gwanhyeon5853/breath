@@ -61,6 +61,7 @@
     { id: 'breath', title: 'Deep Breath', icon: 'wind', how: 'Complete a guided breathing exercise.', test: (p) => p.sos.some((s) => s.done && s.support === 'breathing') },
     { id: 'month', title: 'A Month of Progress', icon: 'mountain', how: '30 vape-free days in a row.', test: (p) => journey(p).longest >= 30 },
     { id: 'goal', title: 'Goal Reached', icon: 'award', how: 'Reach the goal you set for yourself.', test: (p) => journey(p).reached || (p.goalDays && journey(p).longest >= p.goalDays) },
+    { id: 'curious', title: 'Curious Mind', icon: 'gamepad', how: 'Play all five mini games to the end.', test: (p) => !!(p.play && p.play.cards && p.play.quiz && p.play.match && p.play.balance && p.play.story) },
     { id: 'slayer', title: 'Vape Shattered', icon: 'zap', how: 'Reach your goal and watch your vape character break.', test: (p) => !!(p.vape && p.vape.shatteredAt) },
   ];
   function awardBadges(p, silent) {

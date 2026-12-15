@@ -324,6 +324,7 @@
                 <a href="#/sos" class="q-tile">${icon('buoy')}<span>Craving SOS</span></a>
                 <a href="#/journey" class="q-tile">${icon('mountain')}<span>My Progress</span></a>
                 <a href="#/checkin" class="q-tile">${icon('calendar-check')}<span>Daily Check-in</span></a>
+                <a href="#/play" class="q-tile q-wide">${icon('gamepad')}<span>Mini games</span><small>One-minute quizzes, flip cards and more</small></a>
               </div>
             </section>
 

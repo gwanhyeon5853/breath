@@ -43,6 +43,7 @@
     badges: {},            // { id: 'YYYY-MM-DD' }
     saved: [],             // saved article ids
     reasons: [],           // "my reasons" shown on hard moments
+    play: {},              // mini games: { cards, quiz, match: {swaps, myths} best times in ms, balance, story } — choices and scores only, no free text
     settings: { aiPersonalize: true, reminderOn: false, reminderTime: '20:00' },
     createdAt: Date.now(),
   });

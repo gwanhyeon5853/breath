@@ -22,6 +22,7 @@
   const NAV = [
     { href: '#/dashboard', label: 'Home', icon: 'home', match: /^\/dashboard/ },
     { href: '#/vape', label: 'My Vape', icon: 'vape', match: /^\/vape/ },
+    { href: '#/play', label: 'Mini games', icon: 'gamepad', match: /^\/play/ },
     { href: '#/coach', label: 'AI Coach', icon: 'chat', match: /^\/coach/ },
     { href: '#/checkin', label: 'Daily Check-in', icon: 'calendar-check', match: /^\/checkin/ },
     { href: '#/journey', label: 'My Journey', icon: 'mountain', match: /^\/journey/ },
@@ -88,7 +89,7 @@
     });
   }
   function openMore() {
-    const items = ['#/vape', '#/checkin', '#/learn', '#/community', '#/settings'].map((h) => NAV.find((n) => n.href === h));
+    const items = ['#/vape', '#/play', '#/checkin', '#/learn', '#/community', '#/settings'].map((h) => NAV.find((n) => n.href === h));
     const m = u.modal({
       title: 'More',
       body: html`<div class="more-list">${items.map((n) => html`<a href="${n.href}" class="more-item" data-close-more>${icon(n.icon)}<span>${n.label}</span>${icon('chevron-right')}</a>`)}<a href="#/privacy" class="more-item" data-close-more>${icon('shield')}<span>Privacy policy</span>${icon('chevron-right')}</a><button class="more-item" id="more-out">${icon('logout')}<span>Log out</span>${icon('chevron-right')}</button></div>`,
@@ -105,7 +106,7 @@
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     const more = document.getElementById('more-btn');
-    if (more) more.classList.toggle('active', /^\/(vape|checkin|learn|community|settings)/.test(path));
+    if (more) more.classList.toggle('active', /^\/(vape|play|checkin|learn|community|settings)/.test(path));
   }
 
   function render() {
