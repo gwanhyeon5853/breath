@@ -129,6 +129,12 @@ html[lang="ko"] .site .s-breath { letter-spacing: .03em; text-transform: none; f
   .phil li { grid-template-columns: 1fr; padding: 16px 0 18px; }
   .s-breath { left: 50%; bottom: auto; top: calc(var(--st) - 30px); }
   .landing .s-foot-in { grid-template-columns: 1fr; }
+  /* hero on a phone: headline, one line, the button — then the longer explanation underneath */
+  .landing #top .s-panel { display: flex; flex-direction: column; align-items: flex-start; padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+  .landing #top .s-btns { align-self: stretch; }
+  .landing #top .s-btn-line { display: none; }          /* the dock below already has the section links */
+  .landing #top .s-lead { order: 8; margin-top: 24px; }
+  .landing #top .s-age { order: 9; }
 }
 @media (max-width: 760px) {
   .s-band-g { grid-template-columns: 1fr; margin-top: 16px; }

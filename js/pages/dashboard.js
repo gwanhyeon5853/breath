@@ -100,7 +100,7 @@
     }
 
     function heroAlive(st, o) {
-      const v = p.vape; const j = st.j; const des = A.designOf(v.design), fl = A.flavorOf(v.flavor);
+      const v = p.vape; const j = st.j; const fl = A.flavorOf(v.flavor);
       const q = st.reached ? null : V.nextQuestion(p);
       const sp = st.reached ? { cheer: V.L.working, line: V.L.workingLine, sub: '', chips: [], n: 0, subN: 0 } : V.speak(p, st);
       const pct = Math.round((st.hp / st.max) * 100);
@@ -113,7 +113,7 @@
       return html`
         <div class="vh-stage">
           <div class="vh-char" id="vh-char">${raw(A.svg(V.artOpts(p, st, { anim: true, hit: !!o.hit, fresh0: o.f0 || 0, fresh1: o.f1 || 0 })))}</div>
-          <div class="vh-tag"><b data-i18n-skip>${st.name}</b><span>${B.t(des.label)} · ${A.flavorName(fl, v.ice, B.t)}</span></div>
+          <div class="vh-tag"><b data-i18n-skip>${st.name}</b><span>${A.flavorName(fl, v.ice, B.t)}</span></div>
         </div>
         <div class="vh-main">
           <div class="vh-top">

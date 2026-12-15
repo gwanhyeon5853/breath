@@ -9,14 +9,16 @@
 
   /* flat illustration shown instead of the 3D stage when WebGL is unavailable */
   const fallbackArt = () => '<div class="s-fallback" aria-hidden="true"><svg viewBox="0 0 240 360" role="presentation">' +
-    '<ellipse cx="120" cy="336" rx="74" ry="11" fill="#101614" opacity=".13"/>' +
-    '<rect x="62" y="104" width="116" height="226" rx="34" fill="#FF6A4D"/>' +
-    '<rect x="78" y="40" width="84" height="84" rx="22" fill="#FFF6E9"/><rect x="94" y="56" width="52" height="54" rx="12" fill="#FFB648"/>' +
-    '<rect x="92" y="6" width="56" height="44" rx="16" fill="#18211D"/>' +
-    '<ellipse cx="96" cy="188" rx="8" ry="9" fill="#18211D"/><ellipse cx="144" cy="188" rx="8" ry="9" fill="#18211D"/>' +
-    '<path d="M104 214q16 14 32 0" fill="none" stroke="#18211D" stroke-width="5" stroke-linecap="round"/>' +
-    '<circle cx="82" cy="212" r="9" fill="#FF9680"/><circle cx="158" cy="212" r="9" fill="#FF9680"/>' +
-    '<circle cx="120" cy="142" r="5" fill="#19B374"/></svg></div>';
+    '<ellipse cx="120" cy="344" rx="78" ry="10" fill="#101614" opacity=".14"/>' +
+    '<path d="M90 50C90 32 96 17 106 10Q120 5 134 10C144 17 150 32 150 50Z" fill="#1B2622"/>' +
+    '<rect x="72" y="42" width="96" height="82" rx="26" fill="#FFEBD0" fill-opacity=".72" stroke="#fff" stroke-opacity=".8" stroke-width="2"/><rect x="88" y="62" width="64" height="44" rx="15" fill="#FFB648"/>' +
+    '<rect x="62" y="118" width="116" height="16" rx="8" fill="#DCD8CF"/>' +
+    '<rect x="58" y="128" width="124" height="212" rx="36" fill="#FF6A4D"/><rect x="68" y="146" width="8" height="150" rx="4" fill="#fff" opacity=".22"/>' +
+    '<rect x="74" y="156" width="92" height="116" rx="13" fill="#0D1512"/>' +
+    '<ellipse cx="101" cy="196" rx="6.5" ry="11.5" fill="#9CF5CF"/><ellipse cx="139" cy="196" rx="6.5" ry="11.5" fill="#9CF5CF"/>' +
+    '<path d="M102 228q18 17 36 0" fill="none" stroke="#9CF5CF" stroke-width="5" stroke-linecap="round"/>' +
+    '<ellipse cx="88" cy="226" rx="8" ry="5" fill="#FF6A4D" opacity=".55"/><ellipse cx="152" cy="226" rx="8" ry="5" fill="#FF6A4D" opacity=".55"/>' +
+    '<circle cx="120" cy="304" r="16" fill="#FFF6E9"/><circle cx="120" cy="304" r="22" fill="none" stroke="#FFF6E9" stroke-width="4"/></svg></div>';
 
   function init(root, opts) {
     opts = opts || {};

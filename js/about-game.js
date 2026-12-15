@@ -25,7 +25,6 @@
       sticker: '체험판 · 목표 {n}일', mood: '기분: {m}', defeated: '쓰러짐',
       stages: ['자신만만', '조금 긴장', '걱정', '겁먹음', '어지러움', '부서지기 직전'],
       shapes: { dbox: '일회용 박스', dpen: '일회용 펜', pod: '팟', podmod: '팟 모드', boxmod: '박스 모드', pen: '펜 키트', tube: '튜브 모드' },
-      shapesLong: { dbox: '일회용 박스형', dpen: '일회용 펜형', pod: '팟 시스템', podmod: '팟 모드 (스크린형)', boxmod: '박스 모드 + 탱크', pen: '베이프 펜 키트', tube: '튜브 모드' },
       colours: { Black: '검정', Pearl: '펄 화이트', Ruby: '루비 레드', Coral: '코랄', Tangerine: '귤색', Sunny: '선샤인 옐로', Leaf: '리프 그린', Mint: '민트', Aqua: '아쿠아', Blue: '파랑', Violet: '바이올렛', 'Hot Pink': '핫핑크' },
       flavors: { strawberry: '딸기', blueberry: '블루베리', 'blue-razz': '블루 라즈', mango: '망고', guava: '구아바', peach: '복숭아', 'green-apple': '청사과', melon: '수박', grape: '포도', lemon: '레몬', lychee: '리치', 'passion-fruit': '패션프루트', pineapple: '파인애플', 'strawberry-banana': '딸기 바나나', kiwi: '키위', mint: '민트' },
       ice: '아이스', flavour: '맛',
@@ -53,7 +52,6 @@
       sticker: 'Demo · {n}-day goal', mood: 'Mood: {m}', defeated: 'defeated',
       stages: ['confident', 'a little nervous', 'worried', 'scared', 'dizzy', 'about to break'],
       shapes: { dbox: 'Disposable', dpen: 'Disp. pen', pod: 'Pod', podmod: 'Pod mod', boxmod: 'Box mod', pen: 'Pen kit', tube: 'Tube mod' },
-      shapesLong: { dbox: 'Disposable (box)', dpen: 'Disposable (pen)', pod: 'Pod system', podmod: 'Pod mod (screen)', boxmod: 'Box mod + tank', pen: 'Vape pen kit', tube: 'Tube mod' },
       colours: { Black: 'Black', Pearl: 'Pearl', Ruby: 'Ruby', Coral: 'Coral', Tangerine: 'Tangerine', Sunny: 'Sunny', Leaf: 'Leaf', Mint: 'Mint', Aqua: 'Aqua', Blue: 'Blue', Violet: 'Violet', 'Hot Pink': 'Hot pink' },
       flavors: null,                       // English names come straight from the art file
       ice: 'Ice', flavour: 'Flavour',
@@ -142,7 +140,7 @@
     const w = tx();
     el.sticker.textContent = fmt(w.sticker, { n: GOAL });
     el.mood.textContent = fmt(w.mood, { m: S.done ? w.defeated : w.stages[stageNow()] });
-    el.tag.innerHTML = '<b></b><span></span>'; el.tag.firstChild.textContent = nameOf(); el.tag.lastChild.textContent = w.shapesLong[S.design];
+    el.tag.innerHTML = '<b></b>'; el.tag.firstChild.textContent = nameOf();
     el.rand.textContent = w.rand;
     el.reset.textContent = w.reset;
     const last = S.day >= GOAL - 1;
@@ -162,7 +160,7 @@
     // shape + colour pickers
     const nm = $('g-name'); if (nm) { nm.placeholder = w.namePh; nm.setAttribute('aria-label', w.name); }
     el.shapes.setAttribute('aria-label', w.shape); el.sw.setAttribute('aria-label', w.colour); el.fl.setAttribute('aria-label', w.flavour);
-    el.shapes.querySelectorAll('[data-design]').forEach((b) => { b.lastChild.textContent = w.shapes[b.dataset.design]; b.setAttribute('aria-checked', String(b.dataset.design === S.design)); });
+    el.shapes.querySelectorAll('[data-design]').forEach((b) => { b.setAttribute('aria-label', w.shapes[b.dataset.design]); b.setAttribute('aria-checked', String(b.dataset.design === S.design)); });
     el.sw.querySelectorAll('[data-color]').forEach((b) => { b.setAttribute('aria-checked', String(b.dataset.color.toLowerCase() === S.color.toLowerCase())); const cn = w.colours[b.dataset.cn] || b.dataset.cn; b.title = cn; b.setAttribute('aria-label', cn); });
     el.fl.querySelectorAll('[data-flavor]').forEach((b) => { const n = flavName(b.dataset.flavor, false); b.title = n; b.setAttribute('aria-label', n); b.setAttribute('aria-checked', String(b.dataset.flavor === S.flavor)); });
     el.flName.textContent = w.flavour + ' · ' + flavName(S.flavor, S.ice);
@@ -182,7 +180,7 @@
   function thumbs() {
     el.shapes.querySelectorAll('[data-design]').forEach((b) => {
       b.firstChild.innerHTML = A.svg({ design: b.dataset.design, color: S.color, accent: S.accent, pattern: S.pattern, flavor: S.flavor, ice: S.ice, flavorLabel: flavName(S.flavor, S.ice), dmg: 0, shadow: false, bottle: false, label: '-' });
-      const sv = b.firstChild.firstElementChild;                  // the button already has a text label, so the little picture is decoration
+      const sv = b.firstChild.firstElementChild;                  // the button carries the (screen-reader) name, so the little picture is decoration
       if (sv) { sv.setAttribute('aria-hidden', 'true'); sv.removeAttribute('aria-label'); sv.removeAttribute('role'); }
     });
   }
@@ -203,7 +201,7 @@
     // shapes
     A.DESIGNS.forEach((d) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'g-shape'; b.dataset.design = d.id; b.setAttribute('role', 'radio');
-      b.innerHTML = '<span class="thumb"></span><span class="lbl"></span>'; el.shapes.appendChild(b);
+      b.innerHTML = '<span class="thumb"></span>'; el.shapes.appendChild(b);
     });
     // colours: a hand-picked dozen from the app's 56
     COLOURS.forEach((n) => {

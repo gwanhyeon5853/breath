@@ -40,7 +40,7 @@
     const thumb = (id) => A.svg(look({ design: id, dmg: 0, bottle: false, shadow: false, label: '' }));
 
     const swatches = (list, key, label, solidOnly) => html`<div class="vs-swatches" role="radiogroup" aria-label="${label}">${list.map((c) => html`<button type="button" class="vs-sw" role="radio" style="--c:${c.hex}" aria-checked="${u.tf(same(d[key], c.hex) && (!solidOnly || !d.color2))}" aria-label="${c.name}" title="${c.name}" data-${key}="${c.hex}"></button>`)}</div>`;
-    const tile = (x) => html`<button type="button" class="vs-tile" role="radio" aria-checked="${u.tf(d.design === x.id)}" data-design="${x.id}"><span class="vs-thumb" data-t="${x.id}">${raw(thumb(x.id))}</span><b>${x.label}</b><small>${x.blurb}</small></button>`;
+    const tile = (x) => html`<button type="button" class="vs-tile" role="radio" aria-checked="${u.tf(d.design === x.id)}" data-design="${x.id}" aria-label="${B.t(x.label)}"><span class="vs-thumb" data-t="${x.id}">${raw(thumb(x.id))}</span></button>`;
     const flavorChips = () => html`${A.FLAVORS.filter((f) => f.g === fgroup).map((x) => html`<button type="button" class="chip vs-fchip" role="radio" aria-pressed="${u.tf(d.flavor === x.id)}" data-flavor="${x.id}"><span class="vs-fi">${raw(A.fruit(x.id, 22))}</span>${x.label}</button>`)}`.s;
 
     function summaryLine() {
@@ -80,7 +80,7 @@
 
           <section class="card vs-sec rise" style="--d:2"><h2>2 · Pick your vape</h2>
             <p class="muted small">Pick the type that looks most like the one you use.</p>
-            <div id="vs-designs" role="radiogroup" aria-label="Type of vape">${A.DESIGN_GROUPS.map((g) => html`<div class="vs-group"><div class="vs-gh"><b>${g.label}</b><span>${g.note}</span></div><div class="vs-designs">${A.DESIGNS.filter((x) => x.group === g.id).map(tile)}</div></div>`)}</div>
+            <div id="vs-designs" role="radiogroup" aria-label="Type of vape"><div class="vs-designs">${A.DESIGNS.map(tile)}</div></div>
           </section>
 
           <section class="card vs-sec rise" style="--d:3"><h2>3 · Colours</h2>
@@ -137,7 +137,7 @@
     const drawThumbs = () => u.$$('.vs-thumb', root).forEach((el) => { el.innerHTML = thumb(el.dataset.t); });
     const meta = () => {
       const des = A.designOf(d.design), fl = A.flavorOf(d.flavor);
-      u.$('#vs-meta', root).textContent = `${B.t(des.label)} · ${flName()}`;
+      u.$('#vs-meta', root).textContent = flName();
       u.$('#vs-bhint', root).textContent = B.t(des.refill ? 'Refillable — comes with an e-liquid bottle.' : 'Pre-filled — no bottle needed.');
       u.$('#vs-flname', root).textContent = flName();
       u.$('#vs-trait', root).textContent = B.t('Personality: {t}', { t: B.t(fl.trait) });

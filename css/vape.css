@@ -140,17 +140,11 @@
 .vs-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .vs-sec h2 { font-size: 20px; margin-bottom: 6px; }
 .vs-sec > .muted.small { margin-bottom: 12px; }
-.vs-group + .vs-group { margin-top: 16px; }
-.vs-gh { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 12px 0 8px; }
-.vs-gh b { font-size: 14px; letter-spacing: -.01em; }
-.vs-gh span { font-size: 12.5px; color: var(--muted-2); }
-.vs-designs { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
-.vs-tile { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 10px 6px 10px; border: 1.5px solid var(--line-2); border-radius: 16px; background: #fff; text-align: center; transition: border-color .2s, box-shadow .2s, background .2s, transform .2s var(--ease); }
+.vs-designs { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.vs-tile { display: grid; justify-items: center; align-content: center; padding: 12px 6px 8px; border: 1.5px solid var(--line-2); border-radius: 16px; background: #fff; text-align: center; transition: border-color .2s, box-shadow .2s, background .2s, transform .2s var(--ease); }
 .vs-tile:hover { border-color: var(--ink); transform: translateY(-2px); }
 .vs-tile[aria-checked="true"] { border-color: var(--accent-ink); box-shadow: 0 0 0 3px rgba(25, 179, 116, .32); background: #F3FAF5; }
-.vs-thumb { display: block; width: 92px; height: 122px; margin-bottom: 4px; }
-.vs-tile b { font-size: 13.5px; line-height: 1.25; }
-.vs-tile small { font-size: 11.5px; line-height: 1.3; color: var(--muted-2); }
+.vs-thumb { display: block; width: 92px; height: 122px; }
 .vs-swatches { display: grid; grid-template-columns: repeat(8, minmax(0, 36px)); gap: 9px; margin-top: 8px; }
 .vs-sw { width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--line-2); transition: transform .15s var(--ease), box-shadow .15s; }
 .vs-sw-g { background: linear-gradient(165deg, var(--c), var(--c2)); }
@@ -198,7 +192,6 @@
 @media (max-width: 560px) {
   .vs-designs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .vs-thumb { width: 84px; height: 112px; }
-  .vs-tile small { display: none; }
   .vs-swatches { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
   .vs-ice-t small { font-size: 12px; }
 }
