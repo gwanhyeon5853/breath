@@ -24,6 +24,7 @@
 
   function page(root) {
     const p = B.store.p(); const usr = B.store.user();
+    const seg = B.ui.seg(root, 'settings', [['me', 'Profile'], ['alerts', 'Reminders & coach'], ['data', 'Privacy & data']]);     // phones: three short screens
     const acct = !!usr.remote;                       // a server account (not a guest or a browser-only demo account)
     const view = () => {
       const q = B.plan.QUESTIONS;
@@ -32,8 +33,9 @@
       root.innerHTML = html`
       <div class="wrap wrap-narrow-lg">
         ${B.ui.header('Settings & Privacy', 'You’re in control of your data.')}
+        ${seg.bar()}
 
-        <section class="card set rise" style="--d:1"><h2>${icon('user')} Profile</h2>
+        <section class="card set rise" data-seg="me" style="--d:1"><h2>${icon('user')} Profile</h2>
           ${usr.guest ? html`<p class="muted small">You’re exploring as a guest. Everything is stored on this device only.</p>` : ''}
           ${acct ? html`<p class="muted small">Your account is saved on BREATH’s server, so you can log in from any device. Your chats with the coach stay on this device.</p>` : ''}
           <div class="field"><label for="nm">Name or nickname</label><div class="inline-in"><input class="input" id="nm" maxlength="40" value="${usr.name}" style="max-width:320px"><button class="btn btn-outline btn-sm" id="nm-save">Save</button></div></div>
@@ -43,11 +45,11 @@
             <span class="hint">Used only to add extra care in the coach and community. BREATH is for ages 14 and older for now.</span></div>
         </section>
 
-        <section class="card set rise" style="--d:1"><h2>${icon('globe')} Language</h2>
+        <section class="card set rise" data-seg="me" style="--d:1"><h2>${icon('globe')} Language</h2>
           <div class="set-row"><div><b>Display language</b><p class="muted small">Changes the whole app. The coach answers in the language you write in.</p></div>${B.i18n.switcher()}</div>
         </section>
 
-        <section class="card set rise" style="--d:2"><h2>${icon('sprout')} Your plan</h2>
+        <section class="card set rise" data-seg="me" style="--d:2"><h2>${icon('sprout')} Your plan</h2>
           <dl class="kv">
             <div><dt>Why you’re here</dt><dd>${p.answers.why ? lab(0, p.answers.why) : 'Skipped'}</dd></div>
             <div><dt>Urge triggers</dt><dd>${(p.answers.triggers || []).length ? p.answers.triggers.map((t) => C().labelOf(C().TRIGGERS, t)).join(', ') : 'Skipped'}</dd></div>
@@ -56,12 +58,12 @@
           <div class="row"><a class="btn btn-outline btn-sm" href="#/onboarding?redo=1">Retake the questions</a><button class="btn btn-outline btn-sm" id="journey">${icon('flag')} Journey & goal</button></div>
         </section>
 
-        <section class="card set rise" style="--d:3"><h2>${icon('calendar-check')} Reminders</h2>
+        <section class="card set rise" data-seg="alerts" style="--d:3"><h2>${icon('calendar-check')} Reminders</h2>
           <div class="set-row"><div><b>Daily check-in reminder</b><p class="muted small">Shows a reminder on your dashboard after this time if you haven’t checked in. No notifications or tracking.</p></div><button class="toggle" id="rem" role="switch" aria-checked="${u.tf(p.settings.reminderOn)}" aria-label="Daily check-in reminder"></button></div>
           <div class="field" id="rem-time" ${p.settings.reminderOn ? '' : 'hidden'}><label for="rt">Remind me after</label><input class="input" type="time" id="rt" value="${p.settings.reminderTime}" style="max-width:160px"></div>
         </section>
 
-        <section class="card set rise" style="--d:4"><h2>${icon('chat')} AI coach & personalisation</h2>
+        <section class="card set rise" data-seg="alerts" style="--d:4"><h2>${icon('chat')} AI coach & personalisation</h2>
           <div class="set-row"><div><b>Use my answers and records to personalise the coach</b><p class="muted small">Triggers, support style, journey totals${usr.guest ? '' : ' and your name'}. Never used for advertising.</p></div><button class="toggle" id="pers" role="switch" aria-checked="${u.tf(p.settings.aiPersonalize)}" aria-label="Personalise the coach"></button></div>
           <div class="mode ${connected ? 'on' : ''}">
             <span class="tag ${connected ? 'tag-ok' : 'tag-demo'}">${connected ? 'AI connected' : 'Demo mode'}</span>
@@ -69,7 +71,7 @@
           </div>
         </section>
 
-        <section class="card set rise" style="--d:5"><h2>${icon('shield')} Privacy & data</h2>
+        <section class="card set rise" data-seg="data" style="--d:5"><h2>${icon('shield')} Privacy & data</h2>
           <p class="muted small">BREATH keeps the minimum it needs. We never ask for your birth date, school, address or phone number.</p>
           <ul class="stored">${(acct ? STORED_ACCT : STORED).map(([t, d]) => html`<li><b>${t}</b><span class="muted small">${d}</span></li>`)}</ul>
           <div class="row" style="margin-top:6px"><button class="btn btn-outline btn-sm" id="export">${icon('download')} Download my data</button><a class="btn btn-ghost btn-sm" href="#/privacy">Read the privacy policy</a></div>
@@ -79,17 +81,18 @@
           <div class="set-row danger"><div><b>Delete my account and all data</b><p class="muted small">${acct ? 'Permanent. Removes everything BREATH holds about you — on the server and on this device.' : 'Permanent. Removes everything BREATH holds about you on this device.'}</p></div><button class="btn btn-dark btn-sm" id="delete">${icon('trash')} Delete</button></div>
         </section>
 
-        <section class="card set rise" style="--d:6"><h2>${icon('mail')} Feedback & contact</h2>
+        <section class="card set rise" data-seg="data" style="--d:6"><h2>${icon('mail')} Feedback & contact</h2>
           <div class="set-row"><div><b>Tell the developer what you think</b><p class="muted small">Feedback, feature requests, bug reports or questions — each button opens your email app with a short template. Please don’t include health details or personal information. This is not an emergency line: if you are in crisis, call 1388 (youth) or 119.</p>${B.ui.contactLinks()}<p class="xs muted"><a class="link" href="mailto:${B.cfg.contactEmail}">${B.cfg.contactEmail}</a></p></div></div>
           <div class="set-row"><div><b>Made by</b>${B.ui.credits()}</div></div>
         </section>
 
-        ${acct ? '' : html`<section class="card set rise" style="--d:6"><h2>${icon('sparkles')} Demo tools</h2>
+        ${acct ? '' : html`<section class="card set rise" data-seg="data" style="--d:6"><h2>${icon('sparkles')} Demo tools</h2>
           <div class="set-row"><div><b>Load three weeks of sample data</b><p class="muted small">Fills the app with example check-ins and SOS sessions so you can see charts, the calendar and insights. Replaces your current journey data.</p></div><button class="btn btn-outline btn-sm" id="seed">Load sample</button></div>
         </section>`}
 
-        <div class="set-foot rise" style="--d:7"><button class="btn btn-outline" id="logout">${icon('logout')} Log out</button><p class="xs muted">BREATH · ${B.store.remote() ? 'early version' : 'demo build'} · offers general information and self-help tools, not medical advice.</p></div>
+        <div class="set-foot rise" data-seg="data" style="--d:7"><button class="btn btn-outline" id="logout">${icon('logout')} Log out</button><p class="xs muted">BREATH · ${B.store.remote() ? 'early version' : 'demo build'} · offers general information and self-help tools, not medical advice.</p></div>
       </div>`.s;
+      seg.apply();
     };
     view();
 
@@ -122,6 +125,7 @@
       }
     });
     root.addEventListener('change', (e) => { if (e.target.id === 'rt') { p.settings.reminderTime = e.target.value || '20:00'; B.store.save(); u.toast('Reminder time saved.'); } });
+    return () => seg.destroy();
   }
 
   B.route('/settings', { layout: 'app', title: 'Settings & Privacy', auth: true, needsOnboarding: true, page });

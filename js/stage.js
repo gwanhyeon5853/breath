@@ -53,13 +53,25 @@
 
   function build(T) {
     const M = (color, o) => new T.MeshPhysicalMaterial(Object.assign({ color, roughness: 0.3, metalness: 0, clearcoat: 0.9, clearcoatRoughness: 0.12, envMapIntensity: 1 }, o || {}));
-    const tex = (stops) => {
-      const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-      const r = g.createRadialGradient(128, 128, 0, 128, 128, 128); stops.forEach((s) => r.addColorStop(s[0], s[1]));
-      g.fillStyle = r; g.fillRect(0, 0, 256, 256); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
-    };
-    const glowTex = tex([[0, 'rgba(255,255,255,1)'], [0.4, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']]);
-    const shadowTex = tex([[0, 'rgba(0,0,0,.55)'], [0.55, 'rgba(0,0,0,.18)'], [1, 'rgba(0,0,0,0)']]);
+    /* the soft glow behind the object and the soft shadow under it are computed in the shader, NOT drawn into a 2D canvas and used as an
+       alpha-gradient texture: phones un-premultiply those low-alpha texels with a little random error, which shows up as coloured speckle
+       ("purple grains") across the whole backdrop. Here the colour is one constant and only the alpha falls off, so every channel stays valid. */
+    const soft = (hex, peak, power, opacity) => new T.ShaderMaterial({
+      uniforms: { uColor: { value: new T.Color(hex) }, uOpacity: { value: opacity }, uPeak: { value: peak }, uPow: { value: power } },
+      transparent: true, depthWrite: false, toneMapped: false,
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: [
+        'uniform vec3 uColor; uniform float uOpacity, uPeak, uPow; varying vec2 vUv;',
+        'void main() {',
+        '  float r = length(vUv - 0.5) * 2.0;',
+        '  float a = uPeak * pow(1.0 - smoothstep(0.0, 1.0, r), uPow) * uOpacity;',
+        '  float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);',      // one tiny noise value added to alpha only: a long soft fade never bands, and it cannot tint
+        '  a = (a > 0.0015) ? clamp(a + (n - 0.5) / 255.0, 0.0, 1.0) : 0.0;',
+        '  gl_FragColor = vec4(uColor, a);',
+        '  #include <colorspace_fragment>',
+        '}'
+      ].join('\n')
+    });
     const col = {}; Object.keys(HEX).forEach((k) => { col[k] = new T.Color(HEX[k]); });
     const IDQ = new T.Quaternion(), Qa = new T.Quaternion(), Qb = new T.Quaternion(), EU = new T.Euler(), V = new T.Vector3(), C = new T.Color(), C2 = new T.Color();
     const box = (w, h, d, r, s) => new T.RoundedBoxGeometry(w, h, d, s || 7, r);
@@ -262,8 +274,8 @@
       });
     };
 
-    const glow = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: glowTex, color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false })); glow.position.z = -3; glow.renderOrder = -2;
-    const shadow = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: shadowTex, color: 0x20241f, transparent: true, opacity: 0.16, depthWrite: false })); shadow.position.z = -0.6; shadow.renderOrder = -1;
+    const glow = new T.Mesh(new T.PlaneGeometry(1, 1), soft(0xffffff, 1, 1.6, 0.8)); glow.position.z = -3; glow.renderOrder = -2;
+    const shadow = new T.Mesh(new T.PlaneGeometry(1, 1), soft(0x20241f, 0.55, 1.3, 0.16)); shadow.position.z = -0.6; shadow.renderOrder = -1;
     group.add(glow, shadow);
 
     /* e: { t, na, nb, pa, pb, b, hideA, hideB, reduced } — shape A, shape B, how far along (0..1); hide = that end is "no shape" */
@@ -289,8 +301,8 @@
       const fz = rw > 0.001 ? (rwA * e.pa + rwB * e.pb) / rw : 0;
       /* backdrop: a soft glow behind, a soft shadow under */
       const fa = e.hideA ? 0 : 1, fb = e.hideB ? 0 : 1, vis = ((1 - bb) * fa + bb * fb) * sstep(0, 0.7, en);
-      glow.material.color.setHex(A.gc).lerp(C.setHex(Bq.gc), bb); glow.material.opacity = 0.8 * vis; glow.scale.setScalar(lerp(A.gs, Bq.gs, bb));
-      const gw = lerp(A.gw, Bq.gw, bb); shadow.position.y = lerp(A.gy, Bq.gy, bb); shadow.scale.set(gw, gw * 0.22, 1); shadow.material.opacity = 0.16 * vis * lerp(A.sh, Bq.sh, bb) * (1 - 0.9 * sstep(0.3, 1, fz) * rw);
+      glow.material.uniforms.uColor.value.setHex(A.gc).lerp(C.setHex(Bq.gc), bb); glow.material.uniforms.uOpacity.value = 0.8 * vis; glow.scale.setScalar(lerp(A.gs, Bq.gs, bb));
+      const gw = lerp(A.gw, Bq.gw, bb); shadow.position.y = lerp(A.gy, Bq.gy, bb); shadow.scale.set(gw, gw * 0.22, 1); shadow.material.uniforms.uOpacity.value = 0.16 * vis * lerp(A.sh, Bq.sh, bb) * (1 - 0.9 * sstep(0.3, 1, fz) * rw);
     }
 
     return { group, update, layouts: actors };
@@ -307,7 +319,12 @@
     let alive = true, raf = 0, ro = null;
     const listeners = [];
     const on = (t, ev, fn, o) => { t.addEventListener(ev, fn, o); listeners.push([t, ev, fn, o]); };
-    const api = { destroy() { alive = false; cancelAnimationFrame(raf); listeners.forEach(([t, ev, fn, o]) => t.removeEventListener(ev, fn, o)); if (ro) ro.disconnect(); host.remove(); if (api.renderer) { api.renderer.dispose(); api.renderer.forceContextLoss && api.renderer.forceContextLoss(); } root.classList.remove('has-gl'); }, ready: null };
+    const api = { destroy() { alive = false; cancelAnimationFrame(raf); listeners.forEach(([t, ev, fn, o]) => t.removeEventListener(ev, fn, o)); if (ro) ro.disconnect(); host.remove(); if (api.renderer) {                                   // wait for the shader pre-compile to finish first: disposing under it throws "isReady" inside three.js
+        const r = api.renderer; let done = false;
+        const fin = () => { if (done) return; done = true; try { r.dispose(); r.forceContextLoss && r.forceContextLoss(); } catch (e) { /* already gone */ } };
+        if (api.pre && api.pre.then) { api.pre.then(fin, fin); setTimeout(fin, 3000); } else fin();
+      }
+      root.classList.remove('has-gl'); }, ready: null };
 
     /* the opening film (js/intro.js) can ask the stage to hold back: nothing is drawn until entry() — then the first object builds itself from its pieces */
     let holdEntry = false, entryT0 = 0;
@@ -334,7 +351,7 @@
 
       const field = build(T), LY = field.layouts, holder = new T.Group(); holder.add(field.group); scene.add(holder);
       root.classList.add('has-gl');
-      try { const pre = renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera)); pre.catch(() => {}); } catch (e) { /* the first frame compiles them instead */ }
+      try { const pre = renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera)); pre.catch(() => {}); api.pre = pre; } catch (e) { /* the first frame compiles them instead */ }
 
       let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 800 ? 1.6 : 2);
       function resize() {
@@ -364,7 +381,7 @@
           const w = lv ? [s.top + (s.leave[0] + 0.5) * vh, s.top + (s.leave[1] + 0.5) * vh] : nx.pseudo ? [e - 0.45 * vh, e + 0.1 * vh] : arrive(nx);       // data-leave="a,b": the object comes apart while the page scrolls a..b viewport-heights past the section's top
           const w0 = Math.max(w[0], prev), w1 = Math.max(w[1], w0 + 1); s.win = [w0, w1]; prev = w1;
         });
-        sheets = Array.prototype.slice.call(doc.querySelectorAll('.s-sheet'));
+        sheets = Array.prototype.slice.call(doc.querySelectorAll(mob ? '.s-sheet, .ft' : '.s-sheet'));     // phones: the phone-card sections are opaque too
         docH = Math.max(doc.documentElement.scrollHeight, doc.body ? doc.body.scrollHeight : 0);
         if (sp.length !== scenes.length) spos = -1;                           // the page was re-rendered → start from where the scroll is
       }

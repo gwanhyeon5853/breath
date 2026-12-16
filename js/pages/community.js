@@ -91,10 +91,15 @@
         <div class="tabs rise" style="--d:1" role="tablist" aria-label="Support sections">${TABS.map(([id, t, ic]) => html`<button role="tab" class="tab" id="tab-${id}" aria-selected="${u.tf(tab === id)}" data-tab="${id}">${icon(ic)}<span>${t}</span></button>`)}</div>
         <div class="tabpanel rise" style="--d:2" role="tabpanel" aria-labelledby="tab-${tab}">${body()}</div>
       </div>`.s;
+      if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) {      // phones: only the first block is open, the others fold up under their heading
+        u.$$('.res-sec', root).forEach((s, i) => { if (!s.querySelector('h2')) return; s.classList.add('fold'); if (i === 0) s.classList.add('open'); });
+      }
     }
     view();
 
     root.addEventListener('click', (e) => {
+      const fh = e.target.closest('.res-sec.fold h2');
+      if (fh && !e.target.closest('button, a')) { const sec = fh.closest('.res-sec'); sec.classList.toggle('open'); return; }
       const t = e.target.closest('[data-tab]');
       if (t) { tab = t.dataset.tab; history.replaceState(null, '', `#/community?tab=${tab}`); view(); return; }
       if (e.target.closest('#another')) { encIdx = (encIdx + 1) % C().ENCOURAGEMENTS.length; view(); return; }

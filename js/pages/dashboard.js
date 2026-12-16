@@ -17,10 +17,12 @@
     let sinceMsg = null;            // "since your last visit I've lost N HP"
     let seenChecked = false;
     let stopShatter = null, shattering = false;
+    const seg = B.ui.seg(root, 'home', [['today', 'Today'], ['journey', 'My journey']]);     // phones: two short screens instead of one very long page
     const timers = [];
     const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
 
     /* ---------- Today's checklist ---------- */
+    let planOpen = false;           // phones: false = only the first three ideas are shown
     const planInner = () => {
       const r = B.routine.view(p, usr);
       const vs = V.status(p);
@@ -31,17 +33,18 @@
           : html`<p class="plan-sub muted small">Suggested for you from your answers and recent check-ins — nothing to type first. Tap the circle when you’ve done one, and it clears from the list.</p>`}
         ${r.basis.length ? html`<div class="plan-basis"><span class="xs muted">Based on</span>${r.basis.map((b) => html`<span class="tag">${b}</span>`)}</div>` : html`<p class="xs muted plan-basis">Check in a few times and these suggestions get more personal.</p>`}
         <div class="bar plan-bar" role="progressbar" aria-labelledby="pt" aria-valuemin="0" aria-valuemax="${r.total}" aria-valuenow="${r.doneN}"><i style="width:${r.total ? Math.round((r.doneN / r.total) * 100) : 0}%"></i></div>
-        ${r.pending.length ? html`<ul class="plan-list">${r.pending.map((it) => html`
+        ${r.pending.length ? html`<ul class="plan-list${planOpen ? ' all' : ''}">${r.pending.map((it) => html`
           <li class="plan-item" data-id="${it.id}">
             <button class="plan-check" data-act="plan-done" data-id="${it.id}" aria-label="Mark as done" aria-describedby="pi-${it.id}">${icon('check')}</button>
             <div class="plan-main">
               <span class="plan-when">${it.whenLabel}</span>
-              <h3 id="pi-${it.id}">${it.title}</h3>
+              <h3 id="pi-${it.id}" data-act="plan-open" data-id="${it.id}">${it.title}</h3>
               <p class="muted">${it.body}</p>
               <div class="plan-meta"><span class="tag">${icon('clock')} about ${it.min} min</span>${it.go ? html`<button class="btn btn-soft btn-sm" data-act="plan-go" data-id="${it.id}">${it.goLabel}</button>` : ''}</div>
             </div>
             ${it.when === 'start' ? html`<span></span>` : html`<button class="plan-swap" data-act="plan-swap" data-id="${it.id}" aria-label="Show a different idea" title="Show a different idea">${icon('refresh')}</button>`}
-          </li>`)}</ul>`
+          </li>`)}</ul>
+          ${r.pending.length > 3 ? html`<button type="button" class="plan-toggle" data-act="plan-all" aria-expanded="${planOpen ? 'true' : 'false'}">${planOpen ? 'Show fewer' : B.t('Show all {n}', { n: r.pending.length })}</button>` : ''}`
           : html`<div class="plan-clear">${icon('sprout')}<b>All clear for today.</b><p class="muted small">That counts. If an urge shows up later, SOS is one tap away.</p></div>`}
         ${r.done.length ? html`<details class="plan-done"><summary>Done today <b>${r.done.length}</b></summary><ul>${r.done.map((it) => html`<li>${icon('check')}<span>${it.title}</span>${it.auto ? '' : html`<button class="btn btn-ghost btn-sm" data-act="plan-undo" data-id="${it.id}">Undo</button>`}</li>`)}</ul></details>` : ''}
         <div class="plan-foot">${r.canMore ? html`<button class="btn btn-outline btn-sm" data-act="plan-more">${icon('plus')} Add another idea</button>` : ''}<p class="xs muted">General wellbeing ideas, not medical advice.</p></div>`;
@@ -240,6 +243,7 @@
       const ins = B.stats.insights(p);
       const saved = B.stats.money(p);
       const hasVape = !!p.vape;
+      const phone = !!(window.matchMedia && window.matchMedia('(max-width: 760px)').matches);
       const showReminder = p.settings.reminderOn && !ci && new Date().toTimeString().slice(0, 5) >= (p.settings.reminderTime || '20:00');
       const enc = C().ENCOURAGEMENTS[u.hash(t) % C().ENCOURAGEMENTS.length];
       const fact = C().FACTS.length ? C().FACTS[Math.abs(u.diffDays('2026-01-01', t)) % C().FACTS.length] : null; // one per day
@@ -253,7 +257,7 @@
       if (st0) noteSeen(st0);
 
       root.innerHTML = html`
-      <div class="wrap">
+      <div class="wrap dash">
         <header class="dash-head rise">
           <div>
             <p class="muted small">${u.fmtLong(t)}</p>
@@ -261,25 +265,26 @@
             <p class="lead muted">Every small step matters.</p>
           </div>
         </header>
+        ${seg.bar()}
 
-        ${usr.ageGroup === 'under18' ? html`<div class="banner rise" style="--d:1">${icon('users')}<div><b>Does asking for help feel awkward?</b><span class="muted small"> — That’s really common. Here’s how to start quietly, and what to say when you’re ready.</span></div><a class="btn btn-sm btn-dark" href="#/teens">Teen guide</a></div>` : ''}
-        ${showReminder && !hasVape ? html`<div class="banner rise" style="--d:1">${icon('calendar-check')}<div><b>Time for your daily check-in</b><span class="muted small"> — it only takes thirty seconds.</span></div><a class="btn btn-sm btn-dark" href="#/checkin">Check in</a></div>` : ''}
+        ${usr.ageGroup === 'under18' ? html`<div class="banner rise" data-seg="today" style="--d:1">${icon('users')}<div><b>Does asking for help feel awkward?</b><span class="muted small"> — That’s really common. Here’s how to start quietly, and what to say when you’re ready.</span></div><a class="btn btn-sm btn-dark" href="#/teens">Teen guide</a></div>` : ''}
+        ${showReminder && !hasVape ? html`<div class="banner rise" data-seg="today" style="--d:1">${icon('calendar-check')}<div><b>Time for your daily check-in</b><span class="muted small"> — it only takes thirty seconds.</span></div><a class="btn btn-sm btn-dark" href="#/checkin">Check in</a></div>` : ''}
 
-        <section class="card vh rise ${hasVape ? '' : 'vh-none'}" style="--d:1" id="vh" aria-label="${hasVape ? 'Your vape character' : 'Meet your vape'}">${heroInner()}</section>
+        <section class="card vh rise ${hasVape ? '' : 'vh-none'}" data-seg="today" style="--d:1" id="vh" aria-label="${hasVape ? 'Your vape character' : 'Meet your vape'}">${heroInner()}</section>
 
         <div class="dash-grid">
           <div class="col">
-            <section class="card plan rise" style="--d:2" id="plan" aria-labelledby="pt">${planInner()}</section>
+            <section class="card plan rise" data-seg="today" style="--d:2" id="plan" aria-labelledby="pt">${planInner()}</section>
 
-            <a href="#/sos" class="sos-card rise" style="--d:2" aria-label="Craving SOS: I need support right now">
+            <a href="#/sos" class="sos-card rise" data-seg="today" style="--d:2" aria-label="Craving SOS: I need support right now">
               <span class="sos-pulse" aria-hidden="true"></span>
               <span class="sos-ic">${icon('buoy')}</span>
               <span class="sos-copy"><span class="sos-label">I NEED SUPPORT RIGHT NOW</span><span class="sos-sub">Guided breathing, urge timers and quick activities — one tap away.</span></span>
               <span class="sos-go">${icon('arrow-right')}</span>
             </a>
 
-            <section class="card journey rise" style="--d:3" aria-labelledby="jt">
-              <div class="journey-ring">${B.ui.ring({ pct: j.state === 'active' ? j.pct : 0, size: 210, stroke: 15, center, label: j.state === 'active' ? `${j.days} of ${j.target} days` : 'Journey not started' })}</div>
+            <section class="card journey rise" data-seg="journey" style="--d:3" aria-labelledby="jt">
+              <div class="journey-ring">${B.ui.ring({ pct: j.state === 'active' ? j.pct : 0, size: phone ? 150 : 210, stroke: phone ? 12 : 15, center, label: j.state === 'active' ? `${j.days} of ${j.target} days` : 'Journey not started' })}</div>
               <div class="journey-meta">
                 <h2 id="jt" class="card-title">Your journey</h2>
                 ${j.state === 'none' ? html`
@@ -303,7 +308,7 @@
               </div>
             </section>
 
-            ${hasVape ? '' : html`<section class="card ci rise" style="--d:4" aria-labelledby="cit">
+            ${hasVape ? '' : html`<section class="card ci rise" data-seg="today" style="--d:4" aria-labelledby="cit">
               <div class="ci-head"><h2 id="cit">How are you feeling today?</h2>${ci ? html`<span class="tag tag-ok">${icon('check')} Logged today</span>` : ''}</div>
               ${B.ui.moodButtons(ci && ci.mood)}
               <div class="ci-more" id="ci-more" ${ci && ci.mood ? '' : 'hidden'}>
@@ -317,7 +322,7 @@
           </div>
 
           <div class="col">
-            <section class="card rise" style="--d:3" aria-label="Quick access">
+            <section class="card quick-card rise" data-seg="today" style="--d:3" aria-label="Quick access">
               <div class="card-title">Quick access</div>
               <div class="quick">
                 <a href="#/coach" class="q-tile">${icon('chat')}<span>Talk to AI</span></a>
@@ -328,21 +333,22 @@
               </div>
             </section>
 
-            <section class="card card-soft rise" style="--d:4" aria-label="Insight">
+            <section class="card card-soft rise" data-seg="journey" style="--d:4" aria-label="Insight">
               ${ins.list.length ? html`<div class="insight-top">${icon(ins.list[0].icon)}<span class="card-title" style="color:var(--accent-ink)">Insight</span></div><p class="insight-text">${ins.list[0].text}</p><p class="xs" style="color:var(--accent-ink)">${ins.list[0].evidence}</p><a class="link small" href="#/journey">See all insights ${icon('arrow-right')}</a>`
                 : html`<div class="insight-top">${icon('sparkles')}<span class="card-title" style="color:var(--accent-ink)">Insights</span></div><p class="insight-text">${ins.total >= 3 ? 'Keep checking in — patterns will appear as you log cravings and what helps.' : `Check in ${ins.needed} more ${ins.needed === 1 ? 'time' : 'times'} and BREATH will start showing your patterns.`}</p><p class="xs" style="color:var(--accent-ink)">Insights only use what you record.</p>`}
             </section>
-            ${fact ? html`<section class="card fact-card rise" style="--d:5" aria-label="Did you know?">
+            ${fact ? html`<section class="card fact-card rise" data-seg="journey" style="--d:5" aria-label="Did you know?">
               <div class="insight-top">${icon('info')}<span class="card-title">Did you know?</span></div>
               <p class="fact-text">${fact.text}</p>
               <p class="xs muted">Source: ${fact.src}</p>
               <div class="fact-actions"><a class="link small" href="#/learn/${fact.article}">Read more ${icon('arrow-right')}</a><a class="link small" href="#/sos?activity=facts">Feeling an urge? Reality check ${icon('arrow-right')}</a></div>
             </section>` : ''}
-            <p class="enc rise" style="--d:6">“${enc}”</p>
+            <p class="enc rise" data-seg="journey" style="--d:6">“<span>${enc}</span>”</p>
           </div>
         </div>
       </div>`.s;
 
+      seg.apply();
       const el = root.querySelector('#vh');
       if (el && st0 && st0.defeated) el.classList.add('vh-victory-on');
       const bar = root.querySelector('#vh-bar-i');
@@ -386,6 +392,8 @@
         };
         if (li && !u.reduceMotion()) { li.classList.add('clearing'); later(finish, 340); } else finish();
       }
+      else if (act === 'plan-all') { planOpen = !planOpen; refreshPlan(false); const b = root.querySelector('.plan-toggle'); if (b) b.focus({ preventScroll: true }); }
+      else if (act === 'plan-open') { const li = a.closest('.plan-item'); if (li) li.classList.toggle('open'); }
       else if (act === 'plan-undo') { B.routine.undo(p, a.dataset.id); refreshPlan(); refreshHero({}); rememberSeen(V.status(p)); }
       else if (act === 'plan-swap') { B.routine.swap(p, usr, a.dataset.id); refreshPlan(); }
       else if (act === 'plan-more') { B.routine.more(p, usr); refreshPlan(); }
@@ -409,7 +417,7 @@
       }
     });
 
-    return () => { timers.forEach(clearTimeout); if (stopShatter) stopShatter(); };
+    return () => { timers.forEach(clearTimeout); if (stopShatter) stopShatter(); seg.destroy(); };
   }
 
   B.route('/dashboard', { layout: 'app', title: 'Home', auth: true, needsOnboarding: true, page });

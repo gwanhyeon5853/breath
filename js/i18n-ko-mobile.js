@@ -1,0 +1,17 @@
+/* BREATH — 한국어: 휴대폰용 앱 화면(여러 화면으로 나눈 페이지, 하단 고정 버튼 등)에 새로 들어간 글자.
+ * 영어 원문이 키예요. 변수({n})는 숫자만 받아요. */
+(function () {
+  const B = window.BREATH;
+  B.i18n.add('ko', {
+    "My journey": "내 여정",
+    "Show all {n}": "{n}개 모두 보기",
+    "Show fewer": "접기",
+    "Name & type": "이름·모양",
+    "Colours": "색상",
+    "Fight": "싸우는 방식",
+    "This week": "이번 주",
+    "Reminders & coach": "알림·코치",
+    "Show {n} more": "{n}개 더 보기",
+    "Show all {n} links": "링크 {n}개 모두 보기",
+  });
+})();

@@ -34,15 +34,18 @@
   function list(root, _params, query) {
     const p = B.store.p();
     let cat = query.cat || 'all', q = '', onlySaved = false;
+    let shown = 8;                                      // phones: eight articles at a time (the list is long)
+    const phone = () => !!(window.matchMedia && window.matchMedia('(max-width: 760px)').matches);
     const draw = () => {
       const items = C().ARTICLES.filter((a) => (cat === 'all' || a.cat === cat) && (!onlySaved || p.saved.includes(a.id)) && (!q || (a.title + ' ' + a.summary + ' ' + B.t(a.title) + ' ' + B.t(a.summary)).toLowerCase().includes(q)));
-      u.$('#grid', root).innerHTML = items.length ? items.map((a) => html`
+      const vis = phone() ? items.slice(0, shown) : items, left = items.length - vis.length;
+      u.$('#grid', root).innerHTML = items.length ? vis.map((a) => html`
         <article class="art-card">
           <a href="#/learn/${a.id}" class="art-link" aria-label="${a.title}"></a>
           <div class="art-top"><span class="tag">${catOf(a.cat).title}</span><button class="bm ${p.saved.includes(a.id) ? 'on' : ''}" data-bm="${a.id}" aria-label="${p.saved.includes(a.id) ? 'Remove bookmark' : 'Save for later'}" aria-pressed="${u.tf(p.saved.includes(a.id))}">${icon('bookmark')}</button></div>
           <h3>${a.title}</h3><p class="muted">${a.summary}</p>
           <div class="art-foot xs muted">${icon('clock')} ${a.min} min read</div>
-        </article>`).join('') : html`<div class="empty-wide">${B.ui.empty('search', 'Nothing here yet', onlySaved ? 'Tap the bookmark on any article to save it.' : 'Try a different search or category.')}</div>`.s;
+        </article>`).join('') + (left > 0 ? html`<button type="button" class="btn btn-outline btn-block art-more" data-more>${B.t('Show {n} more', { n: Math.min(8, left) })}</button>`.s : '') : html`<div class="empty-wide">${B.ui.empty('search', 'Nothing here yet', onlySaved ? 'Tap the bookmark on any article to save it.' : 'Try a different search or category.')}</div>`.s;
       u.$$('#cats [data-cat]', root).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
       u.$('#links', root).hidden = !((cat === 'all' || cat === 'body') && !q && !onlySaved);
     };
@@ -61,7 +64,7 @@
       <section class="links-sec rise" style="--d:4" id="links" aria-labelledby="links-h">
         <h2 id="links-h">Watch, read and check for yourself</h2>
         <p class="muted small">Videos, news and reports from health agencies and media. Each card opens the original page on another site in a new tab — BREATH doesn’t copy or host them, and we have no control over their content. Last checked ${u.fmtDate(B.cfg.linksCheckedOn, { year: 'numeric', month: 'short', day: 'numeric' })}; a page may have moved since.</p>
-        <div class="link-grid">
+        <div class="link-grid" id="lg">
           ${C().LINKS.map((l) => html`<a class="link-card" href="${l.url}" target="_blank" rel="noopener noreferrer">
             <div class="link-top"><span class="tag">${icon(LINK_TYPE[l.type].ic)} ${LINK_TYPE[l.type].label}</span><span class="xs muted">${l.lang === 'ko' ? 'In Korean' : 'In English'}</span></div>
             <h3>${l.title}</h3>
@@ -70,14 +73,17 @@
             <span class="link-go xs">Opens another site ${icon('external')}</span>
           </a>`)}
         </div>
+        ${C().LINKS.length > 3 ? html`<button type="button" class="btn btn-outline btn-block links-more" id="lmore">${B.t('Show all {n} links', { n: C().LINKS.length })}</button>` : ''}
       </section>
       <p class="xs muted learn-note">${icon('info')} General information, not medical advice. Where research is still developing, we say so. Please talk to a health professional about your own situation.</p>
     </div>`.s;
     draw();
-    u.$('#s', root).addEventListener('input', u.debounce((e) => { q = e.target.value.trim().toLowerCase(); draw(); }, 120));
-    u.$('#saved', root).addEventListener('click', (e) => { onlySaved = !onlySaved; e.currentTarget.setAttribute('aria-pressed', String(onlySaved)); draw(); });
-    u.$('#cats', root).addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; draw(); } });
+    u.$('#s', root).addEventListener('input', u.debounce((e) => { q = e.target.value.trim().toLowerCase(); shown = 8; draw(); }, 120));
+    u.$('#saved', root).addEventListener('click', (e) => { onlySaved = !onlySaved; shown = 8; e.currentTarget.setAttribute('aria-pressed', String(onlySaved)); draw(); });
+    const lm = u.$('#lmore', root); if (lm) lm.addEventListener('click', () => { u.$('#lg', root).classList.add('all'); lm.remove(); });
+    u.$('#cats', root).addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; shown = 8; draw(); } });
     u.$('#grid', root).addEventListener('click', (e) => {
+      if (e.target.closest('[data-more]')) { shown += 8; draw(); return; }
       const b = e.target.closest('[data-bm]'); if (!b) return;
       e.preventDefault(); const id = b.dataset.bm; const i = p.saved.indexOf(id);
       i >= 0 ? p.saved.splice(i, 1) : p.saved.push(id); B.store.save();

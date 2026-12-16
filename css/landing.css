@@ -92,6 +92,7 @@ html[lang="ko"] .site .s-breath { letter-spacing: .03em; text-transform: none; f
 /* ---------- features on phones: a swipe row of WHOLE phones (never cropped), the caption of the one in the middle underneath ---------- */
 .feat-m { display: none; }
 @media (max-width: 900px) {
+  .ft { position: relative; z-index: 3; background: var(--paper); }      /* opaque: the 3D stage never shows through the phone cards or their captions */
   .ft.s-sticky { height: auto; }
   .ft .s-pin { position: static; height: auto; display: block; overflow: visible; }
   .ft .s-pin > .s-wrap { display: none; }

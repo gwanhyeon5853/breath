@@ -11,6 +11,7 @@
   function page(root, _p, query) {
     const p = B.store.p();
     let month = u.today().slice(0, 7); let sel = u.today();
+    const seg = B.ui.seg(root, 'journey', [['week', 'This week'], ['cal', 'Calendar'], ['ach', 'Achievements']]);     // phones: three short screens
     const label = (list, id) => C().labelOf(list, id);
 
     const inStretch = (key) => (p.attempts || []).some((a) => key >= a.start && key <= (a.end ? u.addDays(a.end, -1) : u.today()));
@@ -62,7 +63,9 @@
       <div class="wrap">
         ${B.ui.header('My Journey', 'Your own records, patterns and progress — nothing else.', html`<button class="btn btn-outline btn-sm" id="edit">${icon('pencil')} Journey & goal</button><button class="btn btn-ghost btn-sm" id="restart">${icon('undo')} Start again</button>`)}
 
-        <div class="stats rise" style="--d:1">
+        ${seg.bar()}
+
+        <div class="stats rise" data-seg="week" style="--d:1">
           ${B.ui.stat('Vape-free days', j.state === 'active' ? j.days : '—', j.state === 'active' ? `Goal: ${j.target} days` : j.state === 'upcoming' ? `Starts in ${j.daysToStart} d` : 'Not started', 'leaf')}
           ${B.ui.stat('Longest stretch', u.plural(j.longest, 'day'), j.restarts ? `${u.plural(j.restarts, 'fresh start')}` : 'So far', 'mountain')}
           ${B.ui.stat('Check-ins', Object.keys(p.checkins).length, `${B.stats.checkinRun(p)} in a row`, 'calendar-check')}
@@ -71,7 +74,7 @@
         </div>
 
         <div class="jgrid">
-          <div class="col">
+          <div class="col" data-seg="week">
             <section class="card rise" style="--d:2" aria-labelledby="wp"><div class="card-title" id="wp">Weekly progress</div>
               ${B.ui.weekBars(wk.days)}
               <div class="legend"><span><i style="background:var(--m-great)"></i>Great</span><span><i style="background:var(--m-good)"></i>Good</span><span><i style="background:var(--m-okay)"></i>Okay</span><span><i style="background:var(--m-hard)"></i>Difficult</span><span><i class="ld"></i>Craving</span></div>
@@ -96,7 +99,7 @@
             </section>
           </div>
 
-          <div class="col">
+          <div class="col" data-seg="cal">
             <section class="card rise" style="--d:2" aria-labelledby="cal">
               <div class="cal-head"><button class="icon-btn" id="pm" aria-label="Previous month">${icon('chevron-left')}</button><h2 id="cal">${monthLabel}</h2><button class="icon-btn" id="nm" aria-label="Next month" ${month >= u.today().slice(0, 7) ? 'disabled' : ''}>${icon('chevron-right')}</button></div>
               <div class="cal-dow" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6].map((i) => html`<span>${new Date(2023, 0, 1 + i).toLocaleDateString(B.i18n.locale(), { weekday: 'narrow' })}</span>`)}</div>
@@ -111,13 +114,14 @@
           </div>
         </div>
 
-        <section class="rise" style="--d:2;margin-top:28px" aria-labelledby="ach"><div class="sec-row"><h2 id="ach">Achievements</h2><span class="muted small">${earned} of ${B.stats.BADGES.length} earned</span></div>
+        <section class="rise" data-seg="ach" style="--d:2;margin-top:28px" aria-labelledby="ach"><div class="sec-row"><h2 id="ach">Achievements</h2><span class="muted small">${earned} of ${B.stats.BADGES.length} earned</span></div>
           <div class="badges">${B.stats.BADGES.map((b) => B.ui.badgeCard(b, p.badges[b.id]))}</div>
           <p class="xs muted" style="margin-top:12px">Badges are never taken away — not even if you start again.</p></section>
 
-        ${(p.resets || []).length ? html`<section class="card card-soft rise" style="margin-top:28px"><div class="card-title" style="color:var(--accent-ink)">Fresh starts</div><p>${B.t('You’ve started again {times}. Each one is part of the story — and every stretch taught you something.', { times: u.plural(p.resets.length, 'time') })}</p><ul class="resets">${p.resets.slice().reverse().map((r) => html`<li><b>${u.fmtDate(r.at, { month: 'short', day: 'numeric', year: 'numeric' })}</b>${r.prevDays ? ' · ' + B.t('after {days}', { days: u.plural(r.prevDays, 'day') }) : ''}${r.note ? html` — <i>“${r.note}”</i>` : ''}</li>`)}</ul></section>` : ''}
+        ${(p.resets || []).length ? html`<section class="card card-soft rise" data-seg="ach" style="margin-top:28px"><div class="card-title" style="color:var(--accent-ink)">Fresh starts</div><p>${B.t('You’ve started again {times}. Each one is part of the story — and every stretch taught you something.', { times: u.plural(p.resets.length, 'time') })}</p><ul class="resets">${p.resets.slice().reverse().map((r) => html`<li><b>${u.fmtDate(r.at, { month: 'short', day: 'numeric', year: 'numeric' })}</b>${r.prevDays ? ' · ' + B.t('after {days}', { days: u.plural(r.prevDays, 'day') }) : ''}${r.note ? html` — <i>“${r.note}”</i>` : ''}</li>`)}</ul></section>` : ''}
       </div>`.s;
 
+      seg.apply();
       u.$('#edit', root).addEventListener('click', () => B.flows.editJourney(view));
       u.$('#restart', root).addEventListener('click', () => B.flows.restart(view));
       u.$('#pm', root).addEventListener('click', () => { const d = u.parseKey(month + '-01'); d.setMonth(d.getMonth() - 1); month = u.dateKey(d).slice(0, 7); view(); });
@@ -130,6 +134,7 @@
     }
     view();
     if (query.restart) setTimeout(() => B.flows.restart(view), 250);
+    return () => seg.destroy();
   }
 
   B.route('/journey', { layout: 'app', title: 'My Journey', auth: true, needsOnboarding: true, page });

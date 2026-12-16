@@ -249,6 +249,10 @@ html[lang="ko"] .site .s-foot-h { text-transform: none; letter-spacing: .02em; f
   .s-brand b { font-size: 17px; }
   .s-lang button { padding: 6px 10px; }
   .s-scene { align-items: flex-end; }
+  /* the 3D object lives in the top band only: it fades out where the text sheets begin, and every block of words (sheets, pinned sheets,
+     the phone-card sections) is opaque and sits ABOVE the canvas — so a piece of the object can never be drawn across the text */
+  .s-stage { -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--st) - 12px), transparent calc(var(--st) + 16px)); mask-image: linear-gradient(to bottom, #000 calc(var(--st) - 12px), transparent calc(var(--st) + 16px)); }
+  .s-pin { z-index: 2; }
   .s-wrap { display: block; padding: calc(var(--hh) + 20px) var(--pad) 40px; }
   /* the text sits on a rounded sheet that slides up over the 3D stage */
   .s-scene > .s-wrap { padding: var(--st) 0 0; }

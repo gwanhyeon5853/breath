@@ -31,6 +31,7 @@
     const goalOptions = next ? [30, 60, 90, 180, 365].filter((g) => g > (oldStatus ? oldStatus.target : 0)) : [];
     let nextGoal = goalOptions[0] || ((oldStatus ? oldStatus.target : 30) * 2);
     let preview = 0, timers = [], stop = null;
+    const seg = B.ui.seg(root, 'vape', [['type', 'Name & type'], ['color', 'Colours'], ['flavor', 'Flavour'], ['fight', 'Fight']]);     // phones: four short screens, the preview stays on top
     const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
     const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 
@@ -49,7 +50,7 @@
     }
 
     root.innerHTML = html`
-    <div class="wrap vs">
+    <div class="wrap vs${first ? ' vs-first' : ''}">
       <header class="page-head rise">
         <div>
           ${first ? html`<span class="pill pill-dot">One last step</span>` : ''}
@@ -59,12 +60,15 @@
             : 'Change how your vape looks or how you want to fight it. It’s still the same character.'}</p>
         </div>
       </header>
+      ${seg.bar()}
 
       <div class="vs-grid">
         <aside class="vs-stage card rise" style="--d:1" aria-label="Preview">
-          <div class="vs-view" id="vs-view">${raw(A.svg(opts({ anim: true })))}</div>
-          <div class="vs-id"><b id="vs-nm" data-i18n-skip>${d.name || 'Puff'}</b><span id="vs-meta"></span><span class="vs-bhint" id="vs-bhint"></span></div>
-          <div class="vs-fight">
+          <div class="vs-hold">
+            <div class="vs-view" id="vs-view">${raw(A.svg(opts({ anim: true })))}</div>
+            <div class="vs-id"><b id="vs-nm" data-i18n-skip>${d.name || 'Puff'}</b><span id="vs-meta"></span><span class="vs-bhint" id="vs-bhint"></span></div>
+          </div>
+          <div class="vs-fight" data-seg="fight">
             <label for="vs-dmg">Preview the fight <span class="muted">— how it looks as the days pass</span></label>
             <input type="range" id="vs-dmg" min="0" max="97" value="0" aria-valuetext="Fresh">
             <div class="vs-range"><span>Brand new</span><span>Almost broken</span></div>
@@ -73,17 +77,17 @@
         </aside>
 
         <div class="vs-form">
-          <section class="card vs-sec rise" style="--d:1"><h2>1 · Name it</h2>
+          <section class="card vs-sec rise" data-seg="type" style="--d:1"><h2>1 · Name it</h2>
             <p class="muted small">Give it a name you’ll enjoy beating. Skip it and it’s “Puff”.</p>
             <input class="input" id="vn" maxlength="20" placeholder="Puff" value="${d.name}" autocomplete="off" aria-label="Name">
           </section>
 
-          <section class="card vs-sec rise" style="--d:2"><h2>2 · Pick your vape</h2>
+          <section class="card vs-sec rise" data-seg="type" style="--d:2"><h2>2 · Pick your vape</h2>
             <p class="muted small">Pick the type that looks most like the one you use.</p>
             <div id="vs-designs" role="radiogroup" aria-label="Type of vape"><div class="vs-designs">${A.DESIGNS.map(tile)}</div></div>
           </section>
 
-          <section class="card vs-sec rise" style="--d:3"><h2>3 · Colours</h2>
+          <section class="card vs-sec rise" data-seg="color" style="--d:3"><h2>3 · Colours</h2>
             <div class="label">Body</div>
             <div id="vs-body">${swatches(A.PALETTE, 'color', 'Body colour', true)}</div>
             <div class="label" style="margin-top:16px">Two-tone</div>
@@ -96,7 +100,7 @@
             <div class="chips" role="radiogroup" aria-label="Pattern" id="vs-pat">${A.PATTERNS.map((x) => html`<button type="button" class="chip" role="radio" aria-pressed="${u.tf(d.pattern === x.id)}" data-pattern="${x.id}">${x.label}</button>`)}</div>
           </section>
 
-          <section class="card vs-sec rise" style="--d:4"><h2>4 · Flavour</h2>
+          <section class="card vs-sec rise" data-seg="flavor" style="--d:4"><h2>4 · Flavour</h2>
             <p class="muted small">Just for looks — it sets the colour of the liquid and, on the refillable types, the e-liquid bottle next to your vape. It also gives your character a personality.</p>
             <div class="vs-tabs" role="tablist" aria-label="Flavour type" id="vs-ftabs">${A.FLAVOR_GROUPS.map((g) => html`<button type="button" class="vs-tab" role="tab" aria-selected="${u.tf(fgroup === g.id)}" data-fg="${g.id}">${g.label}</button>`)}</div>
             <div class="chips vs-flavors" role="radiogroup" aria-label="Flavour" id="vs-fl">${raw(flavorChips())}</div>
@@ -104,7 +108,7 @@
             <div class="vs-pick"><span class="vs-flname" id="vs-flname"></span><span class="vs-trait small" id="vs-trait"></span></div>
           </section>
 
-          <section class="card vs-sec rise" style="--d:5"><h2>5 · How you’ll fight it</h2>
+          <section class="card vs-sec rise" data-seg="fight" style="--d:5"><h2>5 · How you’ll fight it</h2>
             ${next ? html`
               <div class="label">Your next goal</div>
               <div class="chips" id="vs-goal" role="radiogroup" aria-label="Goal in days">${goalOptions.map((g) => html`<button type="button" class="chip" role="radio" data-g="${g}" aria-pressed="${u.tf(nextGoal === g)}">${g} days</button>`)}</div>
@@ -130,6 +134,8 @@
         </div>
       </div>
     </div>`.s;
+
+    seg.apply();
 
     /* ---------- live updates ---------- */
     const view = u.$('#vs-view', root);
@@ -213,7 +219,7 @@
       B.go('#/dashboard');
     }
 
-    return () => { timers.forEach(clearTimeout); if (stop) stop(); };
+    return () => { timers.forEach(clearTimeout); if (stop) stop(); seg.destroy(); };
   }
 
   B.route('/vape', { layout: 'app', title: 'My Vape', auth: true, needsOnboarding: true, page });

@@ -56,3 +56,172 @@
   .auth-back { z-index: 2; left: 18px; top: 22px; }
   .auth-main > .lang { top: 20px; right: 18px; }
 }
+
+/* ==========================================================================
+   App-style phone layout (≤ 760px) — the logged-in app should feel like ONE app, not a long web page:
+   short "screens" inside a page (chips, js/ui.js → B.ui.seg), the main buttons near the top, compact cards.
+   Nothing here applies on a computer; the desktop layout is untouched.
+   ========================================================================== */
+.seg-bar { display: none; }
+.seg-off { display: none !important; }
+.plan-toggle { display: none; }
+@media (max-width: 760px) {
+  /* --- the chip row that switches between the screens of one page --- */
+  .seg-bar { display: flex; gap: 6px; position: sticky; top: var(--mtop-h, 56px); z-index: 25; margin: 0 -18px 14px; padding: 8px 18px; background: rgba(244, 240, 232, .94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); overflow-x: auto; scrollbar-width: none; }
+  .seg-bar::-webkit-scrollbar { display: none; }
+  .seg-b { flex: 1 0 auto; height: 42px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted-2); font: 650 14.5px/1 var(--font); white-space: nowrap; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .15s; }
+  .seg-b:active { transform: scale(.97); }
+  .seg-b.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .seg-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* --- Home --- */
+  .dash-head { margin-bottom: 2px; }
+  .dash-head h1 { font-size: 23px; margin: 0; }
+  .dash-head .lead, .dash-head .muted.small { display: none; }
+  /* one flat column, so the help buttons can sit ABOVE the character: quick icons, SOS, then the character, then the checklist */
+  .wrap.dash { display: flex; flex-direction: column; gap: 12px; }
+  .wrap.dash > * { margin: 0; }
+  .wrap.dash > .dash-head { order: 0; }
+  .wrap.dash > .seg-bar { order: 1; margin: 0 -18px; }
+  .wrap.dash > .banner { order: 2; }
+  .wrap.dash .dash-grid { display: contents; }
+  .wrap.dash .quick-card { order: 3; }
+  .wrap.dash .sos-card { order: 4; }
+  .wrap.dash > .vh { order: 5; }
+  .wrap.dash .plan { order: 6; }
+  .wrap.dash .ci { order: 7; }
+  .wrap.dash .journey { order: 8; }
+  .wrap.dash .dash-grid .card-soft, .wrap.dash .fact-card, .wrap.dash .enc { order: 9; }
+
+  /* the character: picture on the left, day count + HP beside it, the rest underneath */
+  .vh:not(.vh-none):not(.vh-victory-on) { grid-template-columns: 104px minmax(0, 1fr); gap: 8px 14px; align-items: start; padding: 14px; margin-bottom: 12px; border-radius: 22px; }
+  .vh:not(.vh-none):not(.vh-victory-on) > .vh-main { display: contents; }
+  .vh:not(.vh-none):not(.vh-victory-on) > .vh-stage { grid-column: 1; grid-row: 1 / span 3; min-height: 0; padding: 0; gap: 6px; align-self: start; border-radius: 18px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-char { max-width: 104px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-tag { padding: 3px 10px; font-size: 12px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-tag span { display: none; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-top { grid-column: 2; grid-row: 1; align-self: end; gap: 0 10px; flex-wrap: wrap; align-content: end; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-dday { font-size: 40px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-dtext { flex-basis: 100%; order: 3; margin-top: 2px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-dtext b { font-size: 14px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-dtext span { font-size: 12.5px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-edit { margin-left: auto; align-self: flex-start; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-hp { grid-column: 2; grid-row: 2; align-self: start; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-stats { grid-column: 2; grid-row: 3; align-self: end; gap: 6px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-bubble, .vh:not(.vh-none):not(.vh-victory-on) .vh-how { grid-column: 1 / -1; }
+  .vh .vh-cheer { font-size: 19px; }
+  .vh .vh-line { font-size: 15px; }
+  .vh .vh-sub { font-size: 13.5px; margin-top: 6px; }
+  .vh .vh-chips { margin-top: 8px; }
+  .vh .vh-qt { font-size: 15px; margin-bottom: 8px; }
+  .vh .vh-q { margin-top: 10px; padding-top: 10px; }
+  .vh-stats li { padding: 6px 7px; border-radius: 12px; gap: 1px; }
+  .vh-sv { font-size: 18px; }
+  .vh-sl { font-size: 10.5px; line-height: 1.2; letter-spacing: -.02em; }
+  .vh .vh-bubble > .vh-sub { display: none; }
+  .vh .vh-chips .chip, .vh .vh-q .chip { height: 36px; padding: 0 13px; font-size: 14px; }
+  .vh .vh-chips, .vh .vh-q .chips { gap: 6px; }
+
+  /* quick access = a row of four round icons right under the character; SOS has its own bar below it */
+  .quick-card { padding: 0; background: none; border: 0; }
+  .quick-card .card-title { display: none; }
+  .quick-card .quick { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .quick-card .q-tile { grid-template-columns: none; justify-items: center; align-content: start; text-align: center; gap: 7px; padding: 12px 4px 10px; font-size: 12.5px; line-height: 1.25; border-radius: 18px; background: var(--surface); border-color: var(--line); }
+  .quick-card .q-tile .i { box-sizing: content-box; width: 22px; height: 22px; padding: 10px; border-radius: 50%; background: var(--accent-2); }
+  .quick-card .q-tile small { display: none; }
+  .quick-card .q-tile.q-wide { grid-column: auto; }
+  .quick-card .q-tile:nth-child(2) { display: none; }
+
+  /* SOS: a slim bar, always one glance away */
+  .sos-card { padding: 11px 14px; gap: 12px; border-radius: 20px; }
+  .sos-ic { width: 42px; height: 42px; }
+  .sos-ic .i { width: 21px; height: 21px; }
+  .sos-pulse { left: 14px; width: 42px; height: 42px; margin-top: -21px; }
+  .sos-label { font-size: 14.5px; letter-spacing: .02em; }
+  .sos-sub { display: none; }
+  .sos-go { display: grid; width: 32px; height: 32px; }
+
+  /* today's checklist: three ideas at a time, a tap on a title opens its details */
+  .plan { padding: 16px 16px 14px; border-radius: 22px; }
+  .plan-title { font-size: 19px; }
+  .plan-sub, .plan-basis { display: none; }
+  .plan-bar { margin-top: 8px; }
+  .plan-list { margin-top: 4px; }
+  .plan-list:not(.all) .plan-item:nth-child(n + 4) { display: none; }
+  .plan-item { grid-template-columns: 34px minmax(0, 1fr) 34px; align-items: center; gap: 10px; padding: 11px 0; }
+  .plan-check { width: 34px; height: 34px; margin: 0; }
+  .plan-when { margin-bottom: 1px; font-size: 10.5px; }
+  .plan-main h3 { margin: 0; font-size: 15.5px; line-height: 1.3; cursor: pointer; }
+  .plan-main > p { display: none; margin: 6px 0 0; font-size: 13.5px; }
+  .plan-item.open .plan-main > p { display: block; }
+  .plan-meta { gap: 6px; margin-top: 5px; }
+  .plan-meta .btn { height: 32px; padding: 0 12px; font-size: 13px; }
+  .plan-toggle { display: flex; align-items: center; justify-content: center; width: 100%; height: 42px; margin-top: 6px; border-radius: 14px; border: 1px dashed var(--line-2); background: transparent; color: var(--muted-2); font: 650 14px/1 var(--font); cursor: pointer; }
+  .plan-toggle[aria-expanded="true"] { border-style: solid; }
+  .plan-foot { margin-top: 10px; padding-top: 10px; }
+  .journey { padding: 18px 16px; gap: 14px; }
+  .journey .ring-num { font-size: 42px; }
+  .journey .ring-cap { font-size: 12.5px; margin-top: 3px; }
+}
+
+/* ---------- the other app pages, phone edition ---------- */
+@media (max-width: 760px) {
+  :root { --mtop-h: 65px; --seg-h: 58px; }
+  .page-head { margin-bottom: 12px; }
+  .page-head h1 { font-size: 26px; }
+  .page-head p.muted { font-size: 14px; }
+
+  /* My Journey / Settings: the chip row sits right under the title */
+  .wrap > .seg-bar { margin-bottom: 14px; }
+  .stats { gap: 8px; margin-bottom: 14px; }
+  .jgrid { gap: 14px; }
+  .jgrid .col { display: grid; gap: 14px; }
+  .set { padding: 18px 16px; }
+
+  /* My Vape: the preview stays on top while you choose, the save bar stays at the bottom */
+  .vs:not(.vs-first) .page-head p { display: none; }
+  .vs-grid { gap: 0; }
+  .vs-stage { display: contents; }
+  .vs-hold { position: sticky; top: calc(var(--mtop-h) + var(--seg-h) - 2px); z-index: 22; display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 4px 14px; margin: 0 -18px 14px; padding: 8px 18px; background: linear-gradient(#E6F2EA, rgba(244, 240, 232, .96)); border-bottom: 1px solid var(--line); }
+  .vs-hold .vs-view { max-width: 84px; }
+  .vs-hold .vs-id { justify-items: start; text-align: left; }
+  .vs-hold .vs-id b { font-size: 18px; }
+  .vs-hold .vs-id span { font-size: 13px; }
+  .vs-hold .vs-bhint { display: none; }
+  .vs-fight { margin-bottom: 14px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+  .vs-form { gap: 14px; }
+  .vs-save { position: sticky; bottom: calc(92px + var(--safe-b)); z-index: 20; flex-wrap: nowrap; gap: 8px; padding: 10px; border-radius: 22px; background: rgba(244, 240, 232, .94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 10px 30px -14px rgba(14, 26, 22, .45); }
+  .vs-save .btn-lg { flex: 1; min-width: 0; height: 52px; padding: 0 18px; }
+
+  /* Daily check-in: the save button stays within reach */
+  .ci-actions { position: sticky; bottom: calc(92px + var(--safe-b)); z-index: 20; display: grid; gap: 6px; padding: 10px; border-radius: 22px; background: rgba(244, 240, 232, .94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 10px 30px -14px rgba(14, 26, 22, .45); }
+  .ci-actions .btn-lg { width: 100%; height: 52px; }
+  .ci-actions .muted { text-align: center; }
+  .card.q { padding: 18px 16px; }
+  .card.q h2 { font-size: 18px; margin-bottom: 10px; }
+
+  /* Learn: short rows, eight at a time */
+  .learn-tools { margin-bottom: 10px; gap: 8px; flex-wrap: nowrap; }
+  .search { min-width: 0; }
+  .learn-tools .chip { flex: none; }
+  .cats { margin-bottom: 4px; padding-bottom: 10px; }
+  .cat { padding: 9px 14px; border-radius: 14px; font-size: 14px; }
+  .art-grid { gap: 10px; }
+  .art-card { padding: 14px 16px; gap: 6px; border-radius: 18px; }
+  .art-card h3 { font-size: 17px; }
+  .art-card p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; line-height: 1.45; }
+  .art-more { height: 46px; }
+  .link-grid:not(.all) .link-card:nth-child(n + 4) { display: none; }
+  .links-sec .links-more { margin-top: 12px; height: 46px; }
+
+  /* Help: only the first block is open; the others fold up under their heading */
+  .res-sec.fold { padding: 0; }
+  .res-sec.fold:not(.card) { border-bottom: 1px solid var(--line-2); }
+  .res-sec.fold.card { padding: 0 16px; }
+  .res-sec.fold > :first-child { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; margin: 0; cursor: pointer; }
+  .res-sec.fold h2 { display: flex; align-items: center; justify-content: space-between; flex: 1; gap: 10px; margin: 0; padding: 14px 0; font-size: 17px; cursor: pointer; }
+  .res-sec.fold h2::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border-right: 2px solid var(--muted-2); border-bottom: 2px solid var(--muted-2); transform: rotate(45deg); transition: transform .25s var(--ease); }
+  .res-sec.fold.open h2::after { transform: rotate(-135deg); }
+  .res-sec.fold:not(.open) > :not(:first-child) { display: none; }
+  .res-sec.fold.open { padding-bottom: 14px; }
+}

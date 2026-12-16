@@ -95,5 +95,50 @@
     </ul>`;
   }
 
-  B.ui = { ring, moodButtons, header, empty, weekBars, moodStrip, stat, badgeCard, mailto, contactLinks, credits };
+  /* ---------- phone "screens inside a page" ----------
+     On a phone a long page becomes a few short screens: a sticky row of chips (.seg-bar) and sections tagged data-seg="id" (several ids may be
+     space-separated). Only the chosen group is shown. On wider screens nothing is hidden and the bar is not shown (css/mobile.css).
+       const seg = B.ui.seg(root, 'home', [['today', 'Today'], ['journey', 'My journey']]);     // once per page visit
+       ... ${seg.bar()} in the template, data-seg="today" on the sections ...;  seg.apply() after every render;  seg.destroy() in the page's clean-up */
+  const segMQ = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
+  function seg(root, key, tabs, def) {
+    const KEY = 'breath.seg.' + key;
+    let cur = def || tabs[0][0];
+    try { const s = sessionStorage.getItem(KEY); if (s && tabs.some((t) => t[0] === s)) cur = s; } catch (e) { /* private mode */ }
+    const phone = () => !!(segMQ && segMQ.matches);
+    function apply() {
+      const on = phone();
+      root.querySelectorAll('[data-seg]').forEach((el) => el.classList.toggle('seg-off', on && el.dataset.seg.split(' ').indexOf(cur) < 0));
+      if (on) {                                  // the sticky bars stack under each other: tell the CSS how tall the ones above are
+        const mt = document.querySelector('.mtop'), bar = root.querySelector('.seg-bar'), st = document.documentElement.style;
+        if (mt) st.setProperty('--mtop-h', mt.offsetHeight + 'px'); if (bar) st.setProperty('--seg-h', bar.offsetHeight + 'px');
+      }
+      root.querySelectorAll('[data-seg-go]').forEach((b) => { const sel = b.dataset.segGo === cur; b.setAttribute('aria-selected', sel ? 'true' : 'false'); b.classList.toggle('on', sel); b.tabIndex = sel ? 0 : -1; });
+    }
+    function go(id, keepScroll) {
+      if (id === cur) return; cur = id;
+      try { sessionStorage.setItem(KEY, id); } catch (e) { /* private mode */ }
+      apply();
+      if (keepScroll) return;
+      const bar = root.querySelector('.seg-bar'); if (!bar) return;
+      const mt = document.querySelector('.mtop'), top = (mt ? mt.offsetHeight : 0) + 4, y = bar.getBoundingClientRect().top + (window.scrollY || 0) - top;
+      if ((window.scrollY || 0) > y) window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
+    }
+    const onClick = (e) => { const b = e.target.closest('[data-seg-go]'); if (b && root.contains(b)) go(b.dataset.segGo); };
+    const onKey = (e) => {
+      const b = e.target.closest('[data-seg-go]'); if (!b || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      const ids = tabs.map((t) => t[0]), i = ids.indexOf(b.dataset.segGo), n = ids[(i + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length];
+      go(n, true); const nb = root.querySelector('[data-seg-go="' + n + '"]'); if (nb) nb.focus();
+    };
+    const onMQ = () => apply();
+    root.addEventListener('click', onClick); root.addEventListener('keydown', onKey);
+    if (segMQ) { if (segMQ.addEventListener) segMQ.addEventListener('change', onMQ); else if (segMQ.addListener) segMQ.addListener(onMQ); }
+    return {
+      bar: () => html`<div class="seg-bar" role="tablist" aria-label="Sections">${tabs.map((t) => html`<button type="button" class="seg-b${t[0] === cur ? ' on' : ''}" role="tab" data-seg-go="${t[0]}" aria-selected="${t[0] === cur ? 'true' : 'false'}" tabindex="${t[0] === cur ? '0' : '-1'}">${t[1]}</button>`)}</div>`,
+      apply, go, get current() { return cur; },
+      destroy() { root.removeEventListener('click', onClick); root.removeEventListener('keydown', onKey); if (segMQ) { if (segMQ.removeEventListener) segMQ.removeEventListener('change', onMQ); else if (segMQ.removeListener) segMQ.removeListener(onMQ); } },
+    };
+  }
+
+  B.ui = { ring, moodButtons, header, empty, weekBars, moodStrip, stat, badgeCard, mailto, contactLinks, credits, seg };
 })();
