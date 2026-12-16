@@ -34,7 +34,7 @@
   function list(root, _params, query) {
     const p = B.store.p();
     let cat = query.cat || 'all', q = '', onlySaved = false;
-    let shown = 8;                                      // phones: eight articles at a time (the list is long)
+    let shown = 5;                                      // phones: five articles at a time (the list is long)
     const phone = () => !!(window.matchMedia && window.matchMedia('(max-width: 760px)').matches);
     const draw = () => {
       const items = C().ARTICLES.filter((a) => (cat === 'all' || a.cat === cat) && (!onlySaved || p.saved.includes(a.id)) && (!q || (a.title + ' ' + a.summary + ' ' + B.t(a.title) + ' ' + B.t(a.summary)).toLowerCase().includes(q)));
@@ -45,7 +45,7 @@
           <div class="art-top"><span class="tag">${catOf(a.cat).title}</span><button class="bm ${p.saved.includes(a.id) ? 'on' : ''}" data-bm="${a.id}" aria-label="${p.saved.includes(a.id) ? 'Remove bookmark' : 'Save for later'}" aria-pressed="${u.tf(p.saved.includes(a.id))}">${icon('bookmark')}</button></div>
           <h3>${a.title}</h3><p class="muted">${a.summary}</p>
           <div class="art-foot xs muted">${icon('clock')} ${a.min} min read</div>
-        </article>`).join('') + (left > 0 ? html`<button type="button" class="btn btn-outline btn-block art-more" data-more>${B.t('Show {n} more', { n: Math.min(8, left) })}</button>`.s : '') : html`<div class="empty-wide">${B.ui.empty('search', 'Nothing here yet', onlySaved ? 'Tap the bookmark on any article to save it.' : 'Try a different search or category.')}</div>`.s;
+        </article>`).join('') + (left > 0 ? html`<button type="button" class="btn btn-outline btn-block art-more" data-more>${B.t('Show {n} more', { n: Math.min(5, left) })}</button>`.s : '') : html`<div class="empty-wide">${B.ui.empty('search', 'Nothing here yet', onlySaved ? 'Tap the bookmark on any article to save it.' : 'Try a different search or category.')}</div>`.s;
       u.$$('#cats [data-cat]', root).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
       u.$('#links', root).hidden = !((cat === 'all' || cat === 'body') && !q && !onlySaved);
     };
@@ -78,12 +78,12 @@
       <p class="xs muted learn-note">${icon('info')} General information, not medical advice. Where research is still developing, we say so. Please talk to a health professional about your own situation.</p>
     </div>`.s;
     draw();
-    u.$('#s', root).addEventListener('input', u.debounce((e) => { q = e.target.value.trim().toLowerCase(); shown = 8; draw(); }, 120));
-    u.$('#saved', root).addEventListener('click', (e) => { onlySaved = !onlySaved; shown = 8; e.currentTarget.setAttribute('aria-pressed', String(onlySaved)); draw(); });
+    u.$('#s', root).addEventListener('input', u.debounce((e) => { q = e.target.value.trim().toLowerCase(); shown = 5; draw(); }, 120));
+    u.$('#saved', root).addEventListener('click', (e) => { onlySaved = !onlySaved; shown = 5; e.currentTarget.setAttribute('aria-pressed', String(onlySaved)); draw(); });
     const lm = u.$('#lmore', root); if (lm) lm.addEventListener('click', () => { u.$('#lg', root).classList.add('all'); lm.remove(); });
-    u.$('#cats', root).addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; shown = 8; draw(); } });
+    u.$('#cats', root).addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; shown = 5; draw(); } });
     u.$('#grid', root).addEventListener('click', (e) => {
-      if (e.target.closest('[data-more]')) { shown += 8; draw(); return; }
+      if (e.target.closest('[data-more]')) { shown += 5; draw(); return; }
       const b = e.target.closest('[data-bm]'); if (!b) return;
       e.preventDefault(); const id = b.dataset.bm; const i = p.saved.indexOf(id);
       i >= 0 ? p.saved.splice(i, 1) : p.saved.push(id); B.store.save();

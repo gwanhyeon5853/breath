@@ -345,6 +345,8 @@
                 <a href="#/journey" class="q-tile">${icon('mountain')}<span>My Progress</span></a>
                 <a href="#/checkin" class="q-tile">${icon('calendar-check')}<span>Daily Check-in</span></a>
                 <a href="#/play" class="q-tile q-wide">${icon('gamepad')}<span>Mini games</span><small>One-minute quizzes, flip cards and more</small></a>
+                <a href="#/vape" class="q-tile q-m">${icon('vape')}<span>My Vape</span></a>
+                <a href="#/learn" class="q-tile q-m">${icon('book')}<span>Learn & Discover</span></a>
               </div>
             </section>
 

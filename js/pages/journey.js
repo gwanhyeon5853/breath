@@ -11,6 +11,8 @@
   function page(root, _p, query) {
     const p = B.store.p();
     let month = u.today().slice(0, 7); let sel = u.today();
+    const foldOpen = {};      // phones: long lists show 3 rows and a "Show all" button
+    const foldBtn = (id, n) => (n > 3 ? html`<button type="button" class="fold-toggle" data-fold="${id}" data-n="${n}" aria-expanded="${foldOpen[id] ? 'true' : 'false'}">${foldOpen[id] ? B.t('Show fewer') : B.t('Show all {n}', { n })}</button>` : '');
     const seg = B.ui.seg(root, 'journey', [['week', 'This week'], ['cal', 'Calendar'], ['ach', 'Achievements']]);     // phones: three short screens
     const label = (list, id) => C().labelOf(list, id);
 
@@ -89,12 +91,12 @@
             <section class="card rise" style="--d:3" aria-labelledby="mh"><div class="card-title" id="mh">Mood history · last 30 days</div>${B.ui.moodStrip(m30)}<p class="xs muted" style="margin-top:10px">Each dot is a day. Empty dots are days without a check-in.</p></section>
 
             <section class="card rise" style="--d:4" aria-labelledby="pi"><div class="card-title" id="pi">Progress insights</div>
-              ${ins.list.length ? html`<div class="ins-list">${ins.list.map((i) => html`<div class="ins"><div class="ins-ic">${icon(i.icon)}</div><div><b>${i.title}</b><p>${i.text}</p><span class="xs muted">${i.evidence}</span></div></div>`)}</div><p class="xs muted" style="margin-top:14px">${icon('shield')} Insights are calculated only from what you’ve recorded, on this device.</p>`
+              ${ins.list.length ? html`<div class="ins-list fold${foldOpen.ins ? ' fold-open' : ''}">${ins.list.map((i) => html`<div class="ins"><div class="ins-ic">${icon(i.icon)}</div><div><b>${i.title}</b><p>${i.text}</p><span class="xs muted">${i.evidence}</span></div></div>`)}</div>${foldBtn('ins', ins.list.length)}<p class="xs muted" style="margin-top:14px">${icon('shield')} Insights are calculated only from what you’ve recorded, on this device.</p>`
                 : B.ui.empty('sparkles', 'Your patterns will show up here', ins.total >= 3 ? 'Keep logging cravings and what helped — insights need a few more details.' : `Log ${ins.needed} more ${ins.needed === 1 ? 'check-in' : 'check-ins'} to unlock your first insights.`, html`<a class="btn btn-primary btn-sm" href="#/checkin">Check in now</a>`)}
             </section>
 
             <section class="card rise" style="--d:5" aria-labelledby="ca"><div class="card-title" id="ca">Recent activity</div>
-              ${recent.length ? html`<ul class="act-list">${recent.map((r) => r.kind === 'sos' ? html`<li>${icon('buoy')}<div><b>${SUPPORT_LABEL[r.s.support] || 'SOS session'}</b><span class="xs muted">${B.t('{feeling} · urge {n1} → {n2}', { feeling: B.t(label(C().SOS_FEELINGS, r.s.feeling)), n1: r.s.intensityBefore, n2: r.s.intensityAfter })}</span></div><time class="xs muted">${u.fmtDate(u.dateKey(new Date(r.at)))}</time></li>` : html`<li>${icon(r.act.icon)}<div><b>${r.act.title}</b><span class="xs muted">Daily action</span></div><time class="xs muted">${u.fmtDate(u.dateKey(new Date(r.at)))}</time></li>`)}</ul>`
+              ${recent.length ? html`<ul class="act-list fold${foldOpen.act ? ' fold-open' : ''}">${recent.map((r) => r.kind === 'sos' ? html`<li>${icon('buoy')}<div><b>${SUPPORT_LABEL[r.s.support] || 'SOS session'}</b><span class="xs muted">${B.t('{feeling} · urge {n1} → {n2}', { feeling: B.t(label(C().SOS_FEELINGS, r.s.feeling)), n1: r.s.intensityBefore, n2: r.s.intensityAfter })}</span></div><time class="xs muted">${u.fmtDate(u.dateKey(new Date(r.at)))}</time></li>` : html`<li>${icon(r.act.icon)}<div><b>${r.act.title}</b><span class="xs muted">Daily action</span></div><time class="xs muted">${u.fmtDate(u.dateKey(new Date(r.at)))}</time></li>`)}</ul>${foldBtn('act', recent.length)}`
                 : html`<p class="muted small">Completed SOS sessions and daily actions will appear here.</p>`}
             </section>
           </div>
@@ -123,6 +125,12 @@
 
       seg.apply();
       u.$('#edit', root).addEventListener('click', () => B.flows.editJourney(view));
+      root.querySelectorAll('[data-fold]').forEach((b) => b.addEventListener('click', () => {
+        const id = b.dataset.fold; foldOpen[id] = !foldOpen[id];
+        const list = b.previousElementSibling; if (list) list.classList.toggle('fold-open', !!foldOpen[id]);
+        b.setAttribute('aria-expanded', foldOpen[id] ? 'true' : 'false');
+        b.textContent = foldOpen[id] ? B.t('Show fewer') : B.t('Show all {n}', { n: b.dataset.n });
+      }));
       u.$('#restart', root).addEventListener('click', () => B.flows.restart(view));
       u.$('#pm', root).addEventListener('click', () => { const d = u.parseKey(month + '-01'); d.setMonth(d.getMonth() - 1); month = u.dateKey(d).slice(0, 7); view(); });
       u.$('#nm', root).addEventListener('click', () => { const d = u.parseKey(month + '-01'); d.setMonth(d.getMonth() + 1); month = u.dateKey(d).slice(0, 7); view(); });

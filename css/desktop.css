@@ -40,6 +40,7 @@
   .quick-card .q-tile small { display: none; }
   .quick-card .q-tile.q-wide { grid-column: auto; }
   .quick-card .q-tile:nth-child(2) { display: none; }
+  .quick-card .q-tile.q-m { display: none; }      /* My Vape / Learn: only on phones (the side menu has them here) */
 
   /* SOS: a slim dark bar, always one glance away */
   .sos-card { padding: 14px 20px; gap: 14px; border-radius: 20px; }
