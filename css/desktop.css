@@ -51,22 +51,24 @@
   .sos-go { display: grid; width: 34px; height: 34px; }
 
   /* the character: picture on the left, day count + HP + numbers beside it, what it says underneath */
-  .vh:not(.vh-none):not(.vh-victory-on) { grid-template-columns: 150px minmax(0, 1fr); gap: 10px 22px; align-items: start; padding: 20px 22px 20px; border-radius: 26px; }
+  .vh { --vc: 190px; }      /* width of the character column: the character is the star of the Home screen */
+  .vh:not(.vh-none):not(.vh-victory-on) { grid-template-columns: var(--vc) minmax(0, 1fr); gap: 10px 22px; grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr) auto auto; align-items: start; padding: 20px 22px 20px; border-radius: 26px; }
   .vh:not(.vh-none):not(.vh-victory-on) > .vh-main { display: contents; }
-  .vh:not(.vh-none):not(.vh-victory-on) > .vh-stage { grid-column: 1; grid-row: 1 / span 3; min-height: 0; padding: 0; gap: 8px; align-self: start; border-radius: 20px; }
-  .vh:not(.vh-none):not(.vh-victory-on) .vh-char { max-width: 150px; }
+  .vh:not(.vh-none):not(.vh-victory-on) > .vh-stage { grid-column: 1; grid-row: 1 / span 5; min-height: 0; padding: 0; gap: 8px; align-self: start; border-radius: 20px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-char { max-width: var(--vc); }
   .vh:not(.vh-none):not(.vh-victory-on) .vh-tag { padding: 4px 12px; font-size: 12.5px; }
   .vh:not(.vh-none):not(.vh-victory-on) .vh-tag span { display: none; }
-  .vh:not(.vh-none):not(.vh-victory-on) .vh-top { grid-column: 2; grid-row: 1; align-self: end; gap: 0 12px; flex-wrap: wrap; align-content: end; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-top { grid-column: 2; grid-row: 2; align-self: end; gap: 0 12px; flex-wrap: wrap; align-content: end; }
   .vh:not(.vh-none):not(.vh-victory-on) .vh-dday { font-size: 50px; }
   .vh:not(.vh-none):not(.vh-victory-on) .vh-dtext { flex-basis: 100%; order: 3; margin-top: 2px; }
   .vh:not(.vh-none):not(.vh-victory-on) .vh-dtext b { font-size: 15px; }
   .vh:not(.vh-none):not(.vh-victory-on) .vh-dtext span { font-size: 13px; }
   .vh:not(.vh-none):not(.vh-victory-on) .vh-edit { margin-left: auto; align-self: flex-start; }
-  .vh:not(.vh-none):not(.vh-victory-on) .vh-hp { grid-column: 2; grid-row: 2; align-self: start; }
-  .vh:not(.vh-none):not(.vh-victory-on) .vh-stats { grid-column: 2; grid-row: 3; align-self: end; gap: 8px; }
-  .vh:not(.vh-none):not(.vh-victory-on) .vh-bubble, .vh:not(.vh-none):not(.vh-victory-on) .vh-how { grid-column: 1 / -1; }
-  .vh:not(.vh-none):not(.vh-victory-on) .vh-bubble::before { left: 60px; top: -9px; border-left: 1.5px solid var(--line-2); border-top: 1.5px solid var(--line-2); border-bottom: 0; transform: rotate(45deg); border-radius: 4px 0 0 0; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-hp { grid-column: 2; grid-row: 3; align-self: start; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-stats { grid-column: 2; grid-row: 4; align-self: start; gap: 8px; margin-top: 4px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-bubble { grid-column: 1 / -1; grid-row: 6; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-how { grid-column: 1 / -1; grid-row: 7; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-bubble::before { left: calc(var(--vc) / 2 - 6px); top: -9px; border-left: 1.5px solid var(--line-2); border-top: 1.5px solid var(--line-2); border-bottom: 0; transform: rotate(45deg); border-radius: 4px 0 0 0; }
   .vh .vh-cheer { font-size: 20px; }
   .vh .vh-line { font-size: 15.5px; }
   .vh .vh-bubble > .vh-sub { display: none; }
@@ -124,6 +126,7 @@
 /* ---------- Home on a wide screen (≥ 1160px): two columns, everything important in the first screen ---------- */
 @media (min-width: 1160px) {
   .wrap.dash { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .vh { --vc: 220px; }
   .wrap.dash > .dash-head { grid-column: 1; align-self: end; }
   .wrap.dash > .seg-bar { grid-column: 2; justify-self: end; align-self: end; }
   .wrap.dash > .banner { grid-column: 1 / -1; }
@@ -147,10 +150,9 @@
   .sos-card { padding: 10px 18px; }
   .sos-ic { width: 40px; height: 40px; }
   .sos-pulse { width: 40px; height: 40px; margin-top: -20px; }
-  .vh:not(.vh-none):not(.vh-victory-on) { grid-template-columns: 118px minmax(0, 1fr); gap: 8px 18px; padding: 14px 18px 14px; }
-  .vh:not(.vh-none):not(.vh-victory-on) .vh-char { max-width: 118px; }
+  .vh, .vh:not(.vh-none):not(.vh-victory-on) { --vc: 150px; }
+  .vh:not(.vh-none):not(.vh-victory-on) { gap: 8px 18px; padding: 14px 18px 14px; }
   .vh:not(.vh-none):not(.vh-victory-on) .vh-dday { font-size: 40px; }
-  .vh:not(.vh-none):not(.vh-victory-on) .vh-bubble::before { left: 48px; }
   .vh .vh-bubble { padding: 12px 16px 14px; }
   .vh .vh-cheer { font-size: 18px; margin-bottom: 2px; }
   .vh .vh-line { font-size: 14.5px; line-height: 1.45; }
