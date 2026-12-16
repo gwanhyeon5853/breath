@@ -139,17 +139,30 @@
       const done = () => { z.el.remove(); if (z.from && z.from.isConnected) z.from.focus({ preventScroll: true }); };
       if (quick || reduced()) done(); else { z.el.classList.add('out'); setTimeout(done, 190); }
     }
-    on(root, 'click', (e) => {
-      const b = e.target.closest && e.target.closest('[data-zoom]'); if (!b || zoom) return;
-      const el = document.createElement('div'); el.className = 'fm-zoom'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', b.getAttribute('aria-label') || '');
-      const img = document.createElement('img'); img.src = b.getAttribute('data-zoom'); img.alt = ''; img.decoding = 'async';
+    function openZoom(src, label, from, tall) {                       // tall = on a computer: the screen at full length, scrollable
+      if (zoom) return;
+      const el = document.createElement('div'); el.className = 'fm-zoom' + (tall ? ' tall' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', label || '');
+      const img = document.createElement('img'); img.src = src; img.alt = ''; img.decoding = 'async';
       const x = document.createElement('button'); x.type = 'button'; x.className = 'fm-zoom-x'; x.setAttribute('aria-label', 'Close'); x.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-      const cap = document.createElement('p'); cap.className = 'fm-zoom-cap'; cap.textContent = b.getAttribute('aria-label') || '';
-      el.appendChild(img); el.appendChild(cap); el.appendChild(x);
-      const key = (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); closeZoom(); } else if (ev.key === 'Tab') { ev.preventDefault(); x.focus(); } };
+      const cap = document.createElement('p'); cap.className = 'fm-zoom-cap'; cap.textContent = label || '';
+      let body = null;
+      if (tall) { body = document.createElement('div'); body.className = 'fm-zoom-body'; body.tabIndex = 0; body.setAttribute('aria-label', label || ''); body.appendChild(cap); body.appendChild(img); el.appendChild(body); }
+      else { el.appendChild(img); el.appendChild(cap); }
+      el.appendChild(x);
+      const key = (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); closeZoom(); } else if (ev.key === 'Tab') { ev.preventDefault(); (body && document.activeElement === x ? body : x).focus({ preventScroll: true }); } };
       document.addEventListener('keydown', key, true);
-      el.addEventListener('click', () => closeZoom());
-      zoom = { el, key, from: b }; html.classList.add('fm-lock'); document.body.appendChild(el); x.focus({ preventScroll: true });
+      el.addEventListener('click', (ev) => { if (!tall || ev.target === el || ev.target === body || (ev.target.closest && ev.target.closest('.fm-zoom-x'))) closeZoom(); });
+      zoom = { el, key, from }; html.classList.add('fm-lock'); document.body.appendChild(el); (body || x).focus({ preventScroll: true });
+    }
+    on(root, 'click', (e) => {
+      const t = e.target; if (!t.closest || zoom) return;
+      const b = t.closest('[data-zoom]');
+      if (b) { openZoom(b.getAttribute('data-zoom'), b.getAttribute('aria-label') || '', b, false); return; }
+      const live = t.closest('[data-zoom-live]');                       // the big pinned phone: the screen that is showing right now
+      if (live) {
+        const st = stickies.find((s) => s.sec.contains(live)), i = st ? Math.max(0, st.idx) : -1, im = st && st.imgs[i], li = st && st.items[i], ti = li && li.querySelector('b');
+        if (im) openZoom(im.currentSrc || im.src, ti ? ti.textContent : '', live, true);
+      }
     });
     cleanups.push(() => closeZoom(true));
 

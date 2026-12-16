@@ -162,9 +162,10 @@
                 ${steps(FEATURES)}
               </div>
               <div class="s-visual">
-                <div class="s-phone"><div class="screen">
+                <div class="s-phone" data-zoom-live><div class="screen">
                   ${FEATURES.map((f, i) => html`<img src="${shot(f.shot)}" alt="" width="585" height="1266" loading="lazy" class="${i === 0 ? 'on' : ''}">`)}
                 </div></div>
+                <div class="s-zoom-pos"><button type="button" class="s-zoom" data-zoom-live aria-haspopup="dialog" aria-label="Enlarge this screen">${raw(ZOOM)}</button></div>
               </div>
             </div>
           </div>

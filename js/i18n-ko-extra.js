@@ -232,6 +232,7 @@
     "Practising when you don’t need it makes it much easier when you do.": "필요하지 않을 때 연습해 두면 정말 필요할 때 훨씬 쉬워져요.",
     "Think of one person you could tell — when you’re ready": "말할 수 있는 사람 한 명 떠올려 보기 — 준비가 됐을 때",
     "No pressure and no deadline. The teen guide has sentences you can copy and use.": "서두르지 않아도 되고 기한도 없어요. 청소년 가이드에 복사해서 쓸 수 있는 문장이 있어요.",
+    "Enlarge this screen": "이 화면 크게 보기",
     "Keep it out of the bedroom tonight": "오늘 밤엔 침실에서 멀리 두기",
     "Out of sight and out of reach — in another room or a bag. Night-time urges are easier to skip when it takes effort to get it.": "눈에 안 보이고 손이 안 닿게 다른 방이나 가방에 두세요. 꺼내는 데 수고가 들면 밤에 오는 충동을 넘기기가 더 쉬워요.",
   });

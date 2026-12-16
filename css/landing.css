@@ -134,7 +134,27 @@ html[lang="ko"] .site .s-breath { letter-spacing: .03em; text-transform: none; f
 .fm-zoom-cap { margin-top: 14px; color: rgba(255, 255, 255, .86); font: 650 15px/1.3 var(--font); letter-spacing: -.01em; text-align: center; }
 .fm-zoom-x { position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); right: 12px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, .16); color: #fff; cursor: pointer; }
 .fm-zoom-x:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
-html.fm-lock { overflow: hidden; }
+html.fm-lock { overflow: hidden; scrollbar-gutter: stable; }
+/* on a computer the viewer shows the screen FULL LENGTH and lets you scroll it (the big phone on the page can run off the bottom of a low window) */
+.fm-zoom.tall { display: block; padding: 0; overflow: hidden; }
+.fm-zoom-body { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; overflow-y: auto; overscroll-behavior: contain; padding: 76px 20px 64px; outline: none; }
+.fm-zoom.tall img { flex: none; width: min(100%, 500px); max-width: none; max-height: none; cursor: default; }
+.fm-zoom.tall .fm-zoom-cap { margin: 0 0 18px; font-size: 17px; }
+.fm-zoom.tall .fm-zoom-x { top: 18px; right: 24px; z-index: 2; }
+
+/* ---------- features on a computer: a BIG phone ----------
+   As wide as its column and the window height allow (about 22% of its height may run off the bottom of a low window — the pinned section simply clips it;
+   the round button / a click on the phone opens the whole screen, full length). It never goes under the top bar. */
+@media (min-width: 901px) {
+  #features .s-visual { --w: min(88%, 460px, calc((100svh - var(--hh) - 16px) * .5923)); height: calc(100svh - var(--hh) - 44px); place-items: start center; }
+  #features .s-phone { width: var(--w); max-width: none; cursor: zoom-in; }
+  /* the round button hangs off the phone's lower-right edge: an invisible box with the phone's own size (so "100%" = the phone's height) keeps it
+     76px above the phone's bottom edge on a tall window, and never lower than 20px above the bottom of a low one */
+  #features .s-zoom-pos { position: absolute; z-index: 3; left: 50%; top: 0; width: var(--w); aspect-ratio: 390 / 844; transform: translateX(-50%); pointer-events: none; }
+  #features .s-zoom { position: absolute; right: -20px; top: min(calc(100% - 76px), calc(100svh - var(--hh) - 110px)); pointer-events: auto; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: #fff; box-shadow: 0 12px 28px -8px rgba(16, 22, 20, .55), 0 0 0 1.5px rgba(255, 255, 255, .16) inset; cursor: pointer; transition: transform .25s var(--ease), background .2s; }
+  #features .s-zoom:hover { transform: scale(1.08); background: var(--green-ink); }
+  #features .s-zoom:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+}
 @keyframes zIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes zOut { to { opacity: 0; } }
 
