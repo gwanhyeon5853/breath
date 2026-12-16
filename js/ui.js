@@ -96,16 +96,16 @@
   }
 
   /* ---------- phone "screens inside a page" ----------
-     On a phone a long page becomes a few short screens: a sticky row of chips (.seg-bar) and sections tagged data-seg="id" (several ids may be
-     space-separated). Only the chosen group is shown. On wider screens nothing is hidden and the bar is not shown (css/mobile.css).
+     On a phone or a computer a long page becomes a few short screens: a sticky row of chips (.seg-bar) and sections tagged data-seg="id" (several ids may be
+     space-separated). Only the chosen group is shown. The chip bar is styled in css/mobile.css (phones) and css/desktop.css (tablets and computers).
        const seg = B.ui.seg(root, 'home', [['today', 'Today'], ['journey', 'My journey']]);     // once per page visit
        ... ${seg.bar()} in the template, data-seg="today" on the sections ...;  seg.apply() after every render;  seg.destroy() in the page's clean-up */
-  const segMQ = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
+  const segMQ = null;      // the screens are used at every width now (phone, tablet, computer); only the CSS differs (css/mobile.css, css/desktop.css)
   function seg(root, key, tabs, def) {
     const KEY = 'breath.seg.' + key;
     let cur = def || tabs[0][0];
     try { const s = sessionStorage.getItem(KEY); if (s && tabs.some((t) => t[0] === s)) cur = s; } catch (e) { /* private mode */ }
-    const phone = () => !!(segMQ && segMQ.matches);
+    const phone = () => true;
     function apply() {
       const on = phone();
       root.querySelectorAll('[data-seg]').forEach((el) => el.classList.toggle('seg-off', on && el.dataset.seg.split(' ').indexOf(cur) < 0));

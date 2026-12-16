@@ -1,0 +1,177 @@
+/* BREATH — the logged-in app on a computer (≥ 761px: tablets and computers), built the way the phone version is built:
+   one app, short "screens" (chips → js/ui.js B.ui.seg), the main buttons first, compact cards, little scrolling.
+   Only the app pages are touched (the front page / intro page have their own css). Loaded after mobile.css. */
+
+@media (min-width: 761px) {
+  /* ---------- the chip row that switches between the screens of one page ---------- */
+  .seg-bar { display: flex; flex-wrap: wrap; gap: 8px; width: max-content; max-width: 100%; margin: 0 0 20px; padding: 0; }
+  .seg-b { height: 42px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted-2); font: 650 14.5px/1 var(--font); white-space: nowrap; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .15s; }
+  .seg-b:hover { border-color: var(--ink); color: var(--ink); }
+  .seg-b:active { transform: scale(.97); }
+  .seg-b.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .seg-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .page-head { margin-bottom: 18px; }
+
+  /* ---------- Home: one flat grid, the help buttons first, the character and today's checklist side by side ---------- */
+  .wrap.dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 20px; align-items: stretch; padding-top: 30px; }
+  .wrap.dash > * { margin: 0; }
+  .wrap.dash .dash-grid, .wrap.dash .dash-grid > .col { display: contents; }
+  .wrap.dash .quick-card, .wrap.dash .sos-card, .wrap.dash .plan, .wrap.dash .ci, .wrap.dash .journey, .wrap.dash .card-soft, .wrap.dash .fact-card, .wrap.dash .enc { margin: 0; }
+  .wrap.dash > .dash-head { order: 0; margin: 0; }
+  .wrap.dash > .seg-bar { order: 1; margin: 0; }
+  .wrap.dash > .banner { order: 2; }
+  .wrap.dash .quick-card { order: 3; }
+  .wrap.dash .sos-card { order: 4; }
+  .wrap.dash > .vh { order: 5; }
+  .wrap.dash .plan { order: 6; }
+  .wrap.dash .ci { order: 7; }
+  .wrap.dash .journey { order: 8; }
+  .wrap.dash .card-soft, .wrap.dash .fact-card, .wrap.dash .enc { order: 9; }
+  .dash-head h1 { font-size: clamp(28px, 2.6vw, 34px); margin: 2px 0 0; }
+  .dash-head .lead { display: none; }
+  .dash-head .muted.small { margin: 0; }
+
+  /* quick access = a row of four round icons (SOS has its own bar next to it) */
+  .quick-card { padding: 0; background: none; border: 0; box-shadow: none; }
+  .quick-card .card-title { display: none; }
+  .quick-card .quick { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; height: 100%; }
+  .quick-card .q-tile { grid-template-columns: none; justify-items: center; align-content: center; text-align: center; gap: 8px; padding: 12px 6px 10px; font-size: 14px; line-height: 1.25; border-radius: 20px; background: var(--surface); border-color: var(--line); }
+  .quick-card .q-tile .i { box-sizing: content-box; width: 22px; height: 22px; padding: 10px; border-radius: 50%; background: var(--accent-2); }
+  .quick-card .q-tile small { display: none; }
+  .quick-card .q-tile.q-wide { grid-column: auto; }
+  .quick-card .q-tile:nth-child(2) { display: none; }
+
+  /* SOS: a slim dark bar, always one glance away */
+  .sos-card { padding: 14px 20px; gap: 14px; border-radius: 20px; }
+  .sos-ic { width: 46px; height: 46px; }
+  .sos-ic .i { width: 22px; height: 22px; }
+  .sos-pulse { left: 20px; width: 46px; height: 46px; margin-top: -23px; }
+  .sos-label { font-size: 15px; letter-spacing: .02em; }
+  .sos-sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; font-size: 12.5px; line-height: 1.4; }
+  .sos-go { display: grid; width: 34px; height: 34px; }
+
+  /* the character: picture on the left, day count + HP + numbers beside it, what it says underneath */
+  .vh:not(.vh-none):not(.vh-victory-on) { grid-template-columns: 150px minmax(0, 1fr); gap: 10px 22px; align-items: start; padding: 20px 22px 20px; border-radius: 26px; }
+  .vh:not(.vh-none):not(.vh-victory-on) > .vh-main { display: contents; }
+  .vh:not(.vh-none):not(.vh-victory-on) > .vh-stage { grid-column: 1; grid-row: 1 / span 3; min-height: 0; padding: 0; gap: 8px; align-self: start; border-radius: 20px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-char { max-width: 150px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-tag { padding: 4px 12px; font-size: 12.5px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-tag span { display: none; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-top { grid-column: 2; grid-row: 1; align-self: end; gap: 0 12px; flex-wrap: wrap; align-content: end; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-dday { font-size: 50px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-dtext { flex-basis: 100%; order: 3; margin-top: 2px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-dtext b { font-size: 15px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-dtext span { font-size: 13px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-edit { margin-left: auto; align-self: flex-start; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-hp { grid-column: 2; grid-row: 2; align-self: start; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-stats { grid-column: 2; grid-row: 3; align-self: end; gap: 8px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-bubble, .vh:not(.vh-none):not(.vh-victory-on) .vh-how { grid-column: 1 / -1; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-bubble::before { left: 60px; top: -9px; border-left: 1.5px solid var(--line-2); border-top: 1.5px solid var(--line-2); border-bottom: 0; transform: rotate(45deg); border-radius: 4px 0 0 0; }
+  .vh .vh-cheer { font-size: 20px; }
+  .vh .vh-line { font-size: 15.5px; }
+  .vh .vh-bubble > .vh-sub { display: none; }
+  .vh .vh-chips { margin-top: 10px; }
+  .vh .vh-qt { font-size: 15.5px; margin-bottom: 8px; }
+  .vh .vh-q { margin-top: 12px; padding-top: 12px; }
+  .vh .vh-chips .chip, .vh .vh-q .chip { height: 38px; padding: 0 15px; font-size: 14.5px; }
+  .vh .vh-chips, .vh .vh-q .chips { gap: 8px; }
+  .vh-stats li { padding: 7px 10px; border-radius: 13px; gap: 1px; }
+  .vh-sv { font-size: 20px; }
+  .vh-sl { font-size: 11.5px; line-height: 1.2; }
+
+  /* today's checklist: three ideas at a time, a click on a title opens its details */
+  .plan { display: flex; flex-direction: column; padding: 20px 22px 16px; border-radius: 26px; }
+  .plan-title { font-size: 20px; }
+  .plan-sub, .plan-basis { display: none; }
+  .plan-bar { margin-top: 8px; }
+  .plan-list { margin-top: 4px; }
+  .plan-list:not(.all) .plan-item:nth-child(n + 4) { display: none; }
+  .plan-item { grid-template-columns: 34px minmax(0, 1fr) 34px; align-items: center; gap: 12px; padding: 12px 0; }
+  .plan-check { width: 34px; height: 34px; margin: 0; }
+  .plan-when { margin-bottom: 1px; font-size: 11px; }
+  .plan-main h3 { margin: 0; font-size: 16px; line-height: 1.3; cursor: pointer; }
+  .plan-main > p { display: none; margin: 6px 0 0; font-size: 14px; }
+  .plan-item.open .plan-main > p { display: block; }
+  .plan-meta { gap: 6px; margin-top: 6px; }
+  .plan-meta .btn { height: 32px; padding: 0 12px; font-size: 13px; }
+  .plan-toggle { display: flex; align-items: center; justify-content: center; width: 100%; height: 42px; margin-top: 6px; border-radius: 14px; border: 1px dashed var(--line-2); background: transparent; color: var(--muted-2); font: 650 14px/1 var(--font); cursor: pointer; transition: border-color .2s, color .2s; }
+  .plan-toggle:hover { border-color: var(--ink); color: var(--ink); }
+  .plan-toggle[aria-expanded="true"] { border-style: solid; }
+  .plan-foot { margin-top: auto; padding-top: 10px; }
+  .plan-list + .plan-toggle + .plan-done, .plan-done { margin-top: 10px; }
+  .journey { padding: 24px 26px; gap: 26px; }
+
+  /* ---------- My Journey: stats on top, then the cards in two columns inside each tab ---------- */
+  .jgrid { display: block; }
+  .jgrid > .col { align-items: start; }
+  .jgrid > .col[data-seg="week"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .jgrid > .col[data-seg="week"] > :nth-child(1) { grid-column: 1; grid-row: 1; }
+  .jgrid > .col[data-seg="week"] > :nth-child(2) { grid-column: 1; grid-row: 2; }
+  .jgrid > .col[data-seg="week"] > :nth-child(4) { grid-column: 1; grid-row: 3; }
+  .jgrid > .col[data-seg="week"] > :nth-child(3) { grid-column: 2; grid-row: 1 / span 3; }
+  .jgrid > .col[data-seg="cal"] { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+  .jgrid > .col[data-seg="cal"] > :nth-child(1) { grid-column: 1; grid-row: 1 / span 2; }
+  .jgrid > .col[data-seg="cal"] > :nth-child(2) { grid-column: 2; grid-row: 1; }
+  .wrap > section[data-seg="ach"] { margin-top: 0 !important; }
+  .wrap > section[data-seg="ach"] + section[data-seg="ach"] { margin-top: 20px !important; }
+
+  /* ---------- My vape: the preview stays on the left, one group of choices at a time on the right ---------- */
+  .vs-save { position: sticky; bottom: calc(92px + var(--safe-b, 0px)); z-index: 5; padding: 12px 14px; border-radius: 22px; background: rgba(244, 240, 232, .94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--line); box-shadow: 0 10px 30px -14px rgba(14, 26, 22, .45); }
+  .vs-hold { display: grid; justify-items: center; gap: 14px; width: 100%; }
+}
+@media (min-width: 901px) { .vs-save { bottom: 18px; } }
+
+/* ---------- Home on a wide screen (≥ 1160px): two columns, everything important in the first screen ---------- */
+@media (min-width: 1160px) {
+  .wrap.dash { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .wrap.dash > .dash-head { grid-column: 1; align-self: end; }
+  .wrap.dash > .seg-bar { grid-column: 2; justify-self: end; align-self: end; }
+  .wrap.dash > .banner { grid-column: 1 / -1; }
+  .wrap.dash .quick-card { grid-column: 1; }
+  .wrap.dash .sos-card { grid-column: 2; }
+  .wrap.dash > .vh { grid-column: 1; }
+  .wrap.dash .plan { grid-column: 2; }
+  .wrap.dash .ci { grid-column: 1 / -1; }
+  .wrap.dash .journey { grid-column: 1; grid-row: span 2; }
+  .wrap.dash .card-soft, .wrap.dash .fact-card { grid-column: 2; }
+  .wrap.dash .enc { grid-column: 1 / -1; }
+}
+
+/* ---------- low laptop screens (height ≤ 800px): a little tighter so the character's question is still in the first screen ---------- */
+@media (min-width: 761px) and (max-height: 800px) {
+  .wrap.dash { padding-top: 18px; gap: 12px 18px; }
+  .dash-head h1 { font-size: 28px; }
+  .seg-b { height: 38px; padding: 0 18px; }
+  .quick-card .q-tile { gap: 4px; padding: 7px 6px 6px; font-size: 13.5px; }
+  .quick-card .q-tile .i { padding: 7px; }
+  .sos-card { padding: 10px 18px; }
+  .sos-ic { width: 40px; height: 40px; }
+  .sos-pulse { width: 40px; height: 40px; margin-top: -20px; }
+  .vh:not(.vh-none):not(.vh-victory-on) { grid-template-columns: 118px minmax(0, 1fr); gap: 8px 18px; padding: 14px 18px 14px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-char { max-width: 118px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-dday { font-size: 40px; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-bubble::before { left: 48px; }
+  .vh .vh-bubble { padding: 12px 16px 14px; }
+  .vh .vh-cheer { font-size: 18px; margin-bottom: 2px; }
+  .vh .vh-line { font-size: 14.5px; line-height: 1.45; }
+  .vh .vh-q { margin-top: 8px; padding-top: 8px; }
+  .vh .vh-qt { font-size: 14.5px; margin-bottom: 6px; }
+  .vh .vh-chips .chip, .vh .vh-q .chip { height: 34px; padding: 0 13px; font-size: 14px; }
+  .vh .vh-chips, .vh .vh-q .chips { gap: 6px; }
+  .vh-stats li { padding: 5px 9px; }
+  .vh-sv { font-size: 18px; }
+  .plan { padding: 14px 18px 12px; }
+  .plan-title { font-size: 18px; }
+  .plan-item { padding: 9px 0; }
+  .plan-item:not(.open) .plan-meta .tag { display: none; }
+  .plan-toggle { height: 38px; }
+}
+
+/* ---------- My vape on a tablet: keep the preview beside the choices instead of above them ---------- */
+@media (min-width: 761px) and (max-width: 980px) {
+  .vs-grid { grid-template-columns: minmax(200px, 240px) minmax(0, 1fr); gap: 18px; }
+  .vs-stage { position: sticky; top: 84px; padding: 16px 14px; }
+  .vs-view { max-width: 190px; }
+  .vs-bhint { display: none; }
+  .vs-swatches { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
+}
