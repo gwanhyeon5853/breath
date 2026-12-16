@@ -13,7 +13,7 @@
   .page-head { margin-bottom: 18px; }
 
   /* ---------- Home: one flat grid, the help buttons first, the character and today's checklist side by side ---------- */
-  .wrap.dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 20px; align-items: stretch; padding-top: 30px; }
+  .wrap.dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 20px; align-items: stretch; padding-top: 30px; padding-bottom: 28px; }
   .wrap.dash > * { margin: 0; }
   .wrap.dash .dash-grid, .wrap.dash .dash-grid > .col { display: contents; }
   .wrap.dash .quick-card, .wrap.dash .sos-card, .wrap.dash .plan, .wrap.dash .ci, .wrap.dash .journey, .wrap.dash .card-soft, .wrap.dash .fact-card, .wrap.dash .enc { margin: 0; }
@@ -125,7 +125,7 @@
 
 /* ---------- Home on a wide screen (≥ 1160px): two columns, everything important in the first screen ---------- */
 @media (min-width: 1160px) {
-  .wrap.dash { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .wrap.dash { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); --need-w: 1120; --need-h: 866; }   /* natural size → js/pages/dashboard.js scales the Home up on big windows */
   .vh { --vc: 220px; }
   .wrap.dash > .dash-head { grid-column: 1; align-self: end; }
   .wrap.dash > .seg-bar { grid-column: 2; justify-self: end; align-self: end; }
@@ -140,9 +140,24 @@
   .wrap.dash .enc { grid-column: 1 / -1; }
 }
 
+/* ---------- very wide windows (≥ 1700px): the character gets the whole left side of its card and everything it says sits beside it,
+   so the card is wide instead of tall and the Home can scale up a lot without scrolling (js/pages/dashboard.js) ---------- */
+@media (min-width: 1700px) {
+  .wrap.dash { max-width: 1440px; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); --need-w: 1440; --need-h: 822; }
+  .vh { --vc: 290px; }
+  .vh:not(.vh-none):not(.vh-victory-on) { grid-template-rows: auto auto auto auto auto; align-content: start; gap: 12px 28px; padding: 26px 28px; }
+  .vh:not(.vh-none):not(.vh-victory-on) > .vh-stage { grid-row: 1 / span 5; align-self: stretch; align-content: center; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-top { grid-row: 1; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-hp { grid-row: 2; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-stats { grid-row: 3; margin-top: 0; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-bubble { grid-column: 2; grid-row: 4; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-how { grid-column: 2; grid-row: 5; }
+  .vh:not(.vh-none):not(.vh-victory-on) .vh-bubble::before { left: -9px; top: 30px; border-top: 0; border-left: 1.5px solid var(--line-2); border-bottom: 1.5px solid var(--line-2); border-radius: 0 0 0 4px; }
+}
+
 /* ---------- low laptop screens (height ≤ 800px): a little tighter so the character's question is still in the first screen ---------- */
 @media (min-width: 761px) and (max-height: 800px) {
-  .wrap.dash { padding-top: 18px; gap: 12px 18px; }
+  .wrap.dash { padding-top: 18px; gap: 12px 18px; --need-h: 690; }
   .dash-head h1 { font-size: 28px; }
   .seg-b { height: 38px; padding: 0 18px; }
   .quick-card .q-tile { gap: 4px; padding: 7px 6px 6px; font-size: 13.5px; }

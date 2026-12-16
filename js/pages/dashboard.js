@@ -18,6 +18,21 @@
     let seenChecked = false;
     let stopShatter = null, shattering = false;
     const seg = B.ui.seg(root, 'home', [['today', 'Today'], ['journey', 'My journey']]);     // phones: two short screens instead of one very long page
+    /* computers: on a big window the whole Home scales up (CSS `zoom`) so the character and the buttons fill the space instead of sitting in
+       a narrow column. The layout's natural size is --need-w / --need-h in css/desktop.css; the scale never goes below 1 and never makes it scroll. */
+    let fitRaf = 0;
+    const fitHome = () => {
+      const w = root.querySelector('.wrap.dash'); if (!w) return;
+      let z = 1;
+      if (window.matchMedia && window.matchMedia('(min-width: 1160px)').matches) {
+        w.style.zoom = '';
+        const cs = getComputedStyle(w), nw = parseFloat(cs.getPropertyValue('--need-w')) || 0, nh = parseFloat(cs.getPropertyValue('--need-h')) || 0;
+        if (nw && nh) z = Math.max(1, Math.min(1.8, root.clientWidth / nw, window.innerHeight / nh));
+      }
+      w.style.zoom = z > 1.02 ? String(Math.round(z * 100) / 100) : '';
+    };
+    const onFit = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitHome); };
+    window.addEventListener('resize', onFit);
     const timers = [];
     const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
 
@@ -349,6 +364,7 @@
       </div>`.s;
 
       seg.apply();
+      fitHome();
       const el = root.querySelector('#vh');
       if (el && st0 && st0.defeated) el.classList.add('vh-victory-on');
       const bar = root.querySelector('#vh-bar-i');
@@ -417,7 +433,7 @@
       }
     });
 
-    return () => { timers.forEach(clearTimeout); if (stopShatter) stopShatter(); seg.destroy(); };
+    return () => { timers.forEach(clearTimeout); if (stopShatter) stopShatter(); seg.destroy(); window.removeEventListener('resize', onFit); cancelAnimationFrame(fitRaf); };
   }
 
   B.route('/dashboard', { layout: 'app', title: 'Home', auth: true, needsOnboarding: true, page });
