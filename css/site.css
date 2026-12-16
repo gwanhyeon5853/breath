@@ -137,7 +137,7 @@ html[lang="ko"] .site .s-cue { text-transform: none; letter-spacing: .04em; font
 /* ---------- sticky steps (one item lights up at a time; the picture changes with it) ---------- */
 .s-sticky { position: relative; height: calc(100svh + var(--n, 4) * 56svh); }
 .s-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; overflow: hidden; }
-.s-pin .s-wrap { padding-bottom: 56px; }
+.s-pin .s-wrap { padding-top: calc(var(--hh) + 16px); padding-bottom: 28px; }
 .s-steps { margin-top: 34px; border-top: 1.5px solid var(--fg); }
 .s-steps li { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 8px; padding: 17px 0; border-bottom: 1px solid var(--rule); opacity: .34; transition: opacity .45s var(--ease); cursor: default; }
 .s-steps li.on { opacity: 1; }
@@ -147,6 +147,24 @@ html[lang="ko"] .site .s-cue { text-transform: none; letter-spacing: .04em; font
 html[lang="ko"] .site .s-steps b { letter-spacing: -.02em; }
 .s-steps .d { grid-column: 2; max-height: 0; opacity: 0; overflow: hidden; font-size: 15.5px; line-height: 1.65; color: var(--fg-2); transition: max-height .55s var(--ease), opacity .45s var(--ease), margin .45s var(--ease); }
 .s-steps li.on .d { max-height: 9em; opacity: 1; margin-top: 8px; }
+/* desktop: a row opens by growing its own height (no dead zone), its text follows a beat later, the active row's rule fills as you scroll through it,
+   and js/site.js keeps the whole list the same height whichever row is open — so the heading and the phone never shift */
+@media (min-width: 901px) {
+  .s-steps li { position: relative; grid-template-rows: auto 0fr; transition: opacity .5s var(--ease), grid-template-rows .7s var(--ease); }
+  .s-steps li.on { grid-template-rows: auto 1fr; }
+  .s-steps li:not(.on) { cursor: pointer; }
+  .s-steps li:not(.on):hover { opacity: .62; }
+  .s-steps b { padding-bottom: 0; transition: padding-bottom .7s var(--ease); }
+  .s-steps li.on b { padding-bottom: 8px; }
+  .s-steps .d { max-height: none; min-height: 0; transform: translateY(8px); transition: opacity .3s var(--ease), transform .5s var(--ease); }
+  .s-steps li.on .d { max-height: none; margin-top: 0; transform: none; transition: opacity .55s var(--ease) .16s, transform .7s var(--ease) .12s; }
+  .s-steps li::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--green-ink); transform: scaleX(var(--sp, 0)); transform-origin: 0 50%; opacity: 0; transition: opacity .4s var(--ease); pointer-events: none; }
+  .s-dark .s-steps li::after { background: var(--mint); }
+  .s-steps li.on::after { opacity: 1; }
+  .s-steps.s-measure, .s-steps.s-measure * { transition: none !important; }
+  /* a soft glow behind the phone so it has some presence */
+  .s-visual::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: min(135%, 700px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(169, 235, 203, .46), rgba(169, 235, 203, .15) 58%, rgba(169, 235, 203, 0)); pointer-events: none; }
+}
 .s-visual { position: relative; z-index: 2; grid-column: 8 / span 5; display: grid; place-items: center; min-width: 0; }
 .s-visual.l { grid-column: 1 / span 5; grid-row: 1; }
 
@@ -154,16 +172,16 @@ html[lang="ko"] .site .s-steps b { letter-spacing: -.02em; }
 .s-prog { display: none; }
 
 /* ---------- phone frame with real app screens ---------- */
-.s-phone { position: relative; width: min(var(--pw, 340px), calc((100svh - 190px) * .462)); max-width: 100%; aspect-ratio: 390 / 844; border-radius: 15% / 7%; background: #0C110F; padding: 3.2%; box-shadow: 0 60px 90px -50px rgba(16, 22, 20, .6), 0 0 0 1.5px rgba(255, 255, 255, .1) inset; transform: perspective(1500px) rotateY(-9deg) rotateX(2deg); transition: transform .8s var(--ease); }
-.s-phone:hover { transform: perspective(1500px) rotateY(-3deg) rotateX(1deg); }
+.s-phone { --ty: calc(-11deg + var(--tp, 0) * 6deg); position: relative; width: min(var(--pw, 400px), calc((100svh - var(--hh) - 48px) * .462)); max-width: 100%; aspect-ratio: 390 / 844; border-radius: 15% / 7%; background: #0C110F; padding: 3.2%; box-shadow: 0 60px 90px -50px rgba(16, 22, 20, .6), 0 0 0 1.5px rgba(255, 255, 255, .1) inset; transform: perspective(1500px) rotateY(var(--ty)) rotateX(2deg); transition: transform .35s var(--ease); }
+.s-phone:hover { transform: perspective(1500px) rotateY(calc(var(--ty) + 7deg)) rotateX(1deg); transition-duration: .8s; }
 .s-phone .screen { position: relative; width: 100%; height: 100%; border-radius: 12% / 5.6%; overflow: hidden; background: var(--paper); }
-.s-phone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transform: scale(1.025); transition: opacity .6s var(--ease), transform .9s var(--ease); }
-.s-phone img.on { opacity: 1; transform: none; }
+.s-phone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transform: scale(1.025); transition: opacity .38s var(--ease), transform .9s var(--ease); }
+.s-phone img.on { opacity: 1; transform: none; transition: opacity .65s var(--ease) .1s, transform 1s var(--ease); }
 .s-phone::after { content: ""; position: absolute; top: 2.3%; left: 50%; width: 25%; height: 2.5%; border-radius: 99px; background: #000; transform: translateX(-50%); }
 .s-phone-cap { position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%); font: 600 12px/1 var(--mono); letter-spacing: .12em; color: var(--fg-3); white-space: nowrap; }
 
 /* ---------- reveal ---------- */
-.s-js [data-r] { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--i, 0) * 75ms); }
+.s-js [data-r] { opacity: 0; transform: translateY(24px); transition: opacity .8s var(--ease), transform .85s var(--ease); transition-delay: calc(var(--i, 0) * 65ms); }
 .s-js [data-r].in { opacity: 1; transform: none; }
 
 /* ---------- section rail (desktop) ---------- */
@@ -208,12 +226,11 @@ html[lang="ko"] .site .s-foot-h { text-transform: none; letter-spacing: .02em; f
 
 /* ---------- low laptop screens (1366×768, 1280×720): tighten the pinned panels so a long list never runs under the header ---------- */
 @media (min-width: 901px) and (max-height: 820px) {
-  .s-sticky .s-h2 { font-size: clamp(30px, 3.9vw, 56px); }
-  .s-sticky .s-eyebrow { margin-bottom: 16px; }
-  .s-steps { margin-top: 22px; }
-  .s-steps li { padding: 12px 0; }
-  .s-steps li.on .d { margin-top: 5px; }
-  .s-pin .s-wrap { padding-top: calc(var(--hh) + 16px); padding-bottom: 28px; }
+  .s-sticky .s-h2 { font-size: clamp(28px, min(3.9vw, 7svh), 56px); }
+  .s-sticky .s-eyebrow { margin-bottom: 14px; }
+  .s-steps { margin-top: 20px; }
+  .s-steps li { padding: 11px 0; }
+  .s-steps li.on b { padding-bottom: 5px; }
 }
 
 /* ---------- small screens ---------- */
@@ -317,5 +334,6 @@ html[lang="ko"] .site .s-foot-h { text-transform: none; letter-spacing: .02em; f
   html.has-site { scroll-behavior: auto; }
   .s-js [data-r] { opacity: 1; transform: none; transition: none; }
   .s-cue::after { animation: none; }
-  .s-steps .d, .s-steps li, .s-phone, .s-phone img { transition: none; }
+  .s-steps .d, .s-steps li, .s-steps b, .s-steps li::after, .s-phone, .s-phone img { transition: none; }
+  .s-phone { --ty: -9deg; }
 }

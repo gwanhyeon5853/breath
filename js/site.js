@@ -49,7 +49,7 @@
     const rs = qsa('[data-r]', root);
     if (reduced() || !('IntersectionObserver' in window)) rs.forEach((e) => e.classList.add('in'));
     else {
-      const io = new IntersectionObserver((es) => { es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+      const io = new IntersectionObserver((es) => { es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { threshold: 0.06, rootMargin: '0px 0px 9% 0px' });
       rs.forEach((e) => io.observe(e)); cleanups.push(() => io.disconnect());
     }
 
@@ -57,7 +57,7 @@
     const head = root.querySelector('.s-head');
     /* ---- sticky step lists ---- */
     const stickies = qsa('.s-sticky', root).map((sec) => {
-      const items = qsa('.s-steps li', sec), imgs = qsa('.s-phone img', sec);
+      const items = qsa('.s-steps li', sec), imgs = qsa('.s-phone img', sec), phone = qsa('.s-phone', sec)[0] || null;
       if (items.length) sec.style.setProperty('--n', items.length);   // sections without a list keep the --n they declare
       let prog = null;
       if (items.length > 1 && items[0].parentNode.classList.contains('solo-m')) {   // phones show one item at a time + a progress bar
@@ -69,12 +69,39 @@
         const top = sec.getBoundingClientRect().top + scrollY, span = sec.offsetHeight - innerHeight;
         scrollTo({ top: top + ((i + 0.5) / items.length) * span, behavior: reduced() ? 'auto' : 'smooth' });
       }));
-      return { sec, items, imgs, prog, idx: -1 };
+      return { sec, items, imgs, phone, prog, idx: -1 };
     });
+
+    /* desktop: keep each list the same height whichever row is open (the tallest case), so the heading above it and the phone beside it
+       never shift while rows open and close. Measured with transitions off, then restored. Phones (one item at a time) are left alone. */
+    const desk = window.matchMedia ? window.matchMedia('(min-width: 901px)') : { matches: true };
+    function holdHeight(s) {
+      const ol = s.items[0] && s.items[0].parentNode; if (!ol) return;
+      ol.style.minHeight = '';
+      if (!desk.matches || s.items.length < 2) return;
+      const keep = s.items.findIndex((li) => li.classList.contains('on'));
+      ol.classList.add('s-measure');
+      let mx = 0;
+      s.items.forEach((_, i) => { s.items.forEach((li, j) => li.classList.toggle('on', j === i)); mx = Math.max(mx, ol.getBoundingClientRect().height); });
+      s.items.forEach((li, j) => li.classList.toggle('on', j === keep));
+      void ol.offsetHeight;                                                   // settle the restored state while transitions are still off
+      ol.style.minHeight = Math.ceil(mx) + 'px'; ol.classList.remove('s-measure');
+    }
+    const holdAll = () => stickies.forEach(holdHeight);
+    let holdT = 0;
+    on(window, 'resize', () => { clearTimeout(holdT); holdT = setTimeout(holdAll, 140); });
+    cleanups.push(() => { clearTimeout(holdT); stickies.forEach((s) => { const ol = s.items[0] && s.items[0].parentNode; if (ol) ol.style.minHeight = ''; }); });
+    requestAnimationFrame(holdAll);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (stickies.length) holdAll(); }, () => {});
     function stepUpdate() {
       stickies.forEach((s) => {
         const r = s.sec.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight);
-        const p = clamp(-r.top / span, 0, 1), idx = clamp(Math.floor(p * s.items.length), 0, s.items.length - 1);
+        const n = s.items.length; if (!n) return;
+        const p = clamp(-r.top / span, 0, 1), t = p * n;
+        let idx = s.idx < 0 ? clamp(Math.floor(t), 0, n - 1) : s.idx;
+        if (t < idx - 0.07 || t >= idx + 1.07) idx = clamp(Math.floor(t), 0, n - 1);          // a little slack at each edge: a hand resting on a boundary does not make it flicker
+        if (s.phone) s.phone.style.setProperty('--tp', p.toFixed(3));                          // the phone turns a few degrees toward you as the tour goes on
+        s.items[idx].style.setProperty('--sp', clamp(t - idx, 0, 1).toFixed(3));              // how far through the open row you are (the thin line under it)
         if (idx === s.idx) return; s.idx = idx;
         s.items.forEach((li, i) => li.classList.toggle('on', i === idx));
         s.imgs.forEach((im, i) => im.classList.toggle('on', i === idx));
