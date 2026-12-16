@@ -384,7 +384,7 @@
       const v = p.vape, fl = A.flavorOf(v.flavor);
       B.ui.spotlight({
         svg: () => (st.defeated ? A.pile(V.artOpts(p, st, {})) : A.svg(V.artOpts(p, st, { anim: true }))),
-        name: st.name, sub: A.flavorName(fl, v.ice, B.t), tint: v.color,
+        name: st.name, sub: A.flavorName(fl, v.ice, B.t), tint: v.color, vape3d: st.defeated ? null : () => V.artOpts(p, st, {}),
         chips: st.defeated ? [] : [st.dday, 'HP ' + st.hp + ' / ' + st.max], flat: !!st.defeated,
       });
     }

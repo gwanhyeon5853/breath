@@ -17,5 +17,6 @@
     "See my vape up close": "내 vape 크게 보기",
     "Tap to make it bounce": "눌러서 통통 튀게 하기",
     "Tap it, tilt it — just for fun.": "눌러 보고 기울여 보세요. 그냥 재미로 만든 기능이에요.",
+    "Drag to spin it, tap it for a trick.": "끌어서 돌려 보고, 눌러서 묘기를 부려 보세요.",
   });
 })();

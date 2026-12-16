@@ -547,7 +547,8 @@
       let fill, stroke = k.edge, sw = 3, extra = '';
       if (p.k === 'body') {
         if (k.clear) s += innards(k, p);
-        fill = k.c2 ? `url(#${u}g2)` : `url(#${u}g)`;
+        fill = k.c2 ? `url(#${u}g2)` : k.o.flat3d ? k.c : `url(#${u}g)`;            // flat3d: no baked edge line or side shading — the 3D lighting does that
+        if (k.o.flat3d) { stroke = 'none'; sw = 0; }
         if (k.clear) extra = ' fill-opacity=".5"';
       } else if (p.k === 'tip') fill = `url(#${u}t)`;
       else if (p.k === 'cap') { fill = `url(#${u}c)`; stroke = '#69737A'; sw = 2.4; }
@@ -556,19 +557,18 @@
       else if (p.k === 'pod') { fill = mix(k.c, '#ffffff', 0.35); extra = ' fill-opacity=".34"'; stroke = 'rgba(255,255,255,.8)'; sw = 2.2; glassHi += `<rect x="${p.x + 7}" y="${p.y + 10}" width="4" height="${f1(p.h - 30)}" rx="2" fill="#fff" opacity=".4"/>`; }
       else fill = k.tipC;
       s += `<path d="${path}" fill="${fill}"${extra} stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
-      if (p.k === 'body' && k.c2) s += `<path d="${path}" fill="url(#${u}gh)"/>`;
+      if (p.k === 'body' && k.c2 && !k.o.flat3d) s += `<path d="${path}" fill="url(#${u}gh)"/>`;
     });
     const bp = pathOf(d.body);
     if (k.pattern === 'brushed') s += `<path d="${bp}" fill="url(#${u}p)"/><path d="${bp}" fill="url(#${u}bs)"/>`;
     else if (k.pattern !== 'none' && k.pattern !== 'clear') s += `<path d="${bp}" fill="url(#${u}p)"/>`;
-    s += `<path d="${bp}" fill="url(#${u}v)"/>`;
-    s += `<g clip-path="url(#${u}b)"><g fill="#fff" opacity="${k.clear ? 0.4 : 0.26}">${d.gloss}</g>${d.details(a, k)}</g>`;
+    if (!k.o.flat3d) s += `<path d="${bp}" fill="url(#${u}v)"/>`;
+    s += `<g clip-path="url(#${u}b)">${k.o.flat3d ? '' : `<g fill="#fff" opacity="${k.clear ? 0.4 : 0.26}">${d.gloss}</g>`}${d.details(a, k)}</g>`;
     s += windowSvg(k) + glassHi;
     if (d.led) s += `<circle class="vc-led" cx="${d.led[0]}" cy="${d.led[1]}" r="3.6" fill="#FFF2A8" opacity="${f1(0.25 + 0.75 * k.hp)}" stroke="rgba(0,0,0,.25)" stroke-width="1"/>`;
-    s += `<g clip-path="url(#${u}s)">${cracksSvg(boxOf(d.body), k.dmg, k.fresh0, k.fresh1)}</g>`;
-    if (k.clear) { const [fx, fy, es, sc] = d.face; s += `<rect x="${f1(fx - es - 24 * sc)}" y="${f1(fy - 24 * sc)}" width="${f1((es + 24 * sc) * 2)}" height="${f1(50 * sc)}" rx="${f1(18 * sc)}" fill="#fff" opacity=".4"/>`; }
-    s += faceSvg(k.stage, d.face, k.ink, d.narrow && true);
-    if (k.stage >= 3) s += bandageSvg(d.bandage);
+    if (!k.o.faceless) s += `<g clip-path="url(#${u}s)">${cracksSvg(boxOf(d.body), k.dmg, k.fresh0, k.fresh1)}</g>`;
+    if (k.clear && !k.o.faceless) { const [fx, fy, es, sc] = d.face; s += `<rect x="${f1(fx - es - 24 * sc)}" y="${f1(fy - 24 * sc)}" width="${f1((es + 24 * sc) * 2)}" height="${f1(50 * sc)}" rx="${f1(18 * sc)}" fill="#fff" opacity=".4"/>`; }
+    if (!k.o.faceless) { s += faceSvg(k.stage, d.face, k.ink, d.narrow && true); if (k.stage >= 3) s += bandageSvg(d.bandage); }
     return s;
   }
 
@@ -637,6 +637,22 @@
     };
   }
 
+  /* the flat picture that is wrapped onto the 3D model (js/vape3d.js): no bites cut out (they become dark craters instead), no animation */
+  function flat3dChips(k) {
+    if (k.stage < 4) return '';
+    const polys = k.d.notch.slice(0, k.stage >= 5 ? 3 : 2).map((n) => `<polygon points="${notchPoly(n)}" fill="#0F1614" opacity=".92"/>`).join('');
+    return `<g clip-path="url(#${k.u}s)">${polys}</g>`;
+  }
+  /* everything js/vape3d.js needs to build the same vape in 3D: the same parts, colours and liquid level as the flat drawing */
+  function model(o = {}) {
+    const k = ctx(o), fr = frame(k, o), d = k.d;
+    return {
+      design: normDesign(o.design), parts: d.parts, body: d.body, refill: !!d.refill, narrow: !!d.narrow, bottle: k.bottle, bx: d.bx, face: d.face, win: d.win, winStyle: d.winStyle, coil: d.coil || 0,
+      color: k.c, color2: k.c2, accent: k.a, tip: k.tipC, liquid: k.liquid, flavor: k.fl, ice: k.ice, clear: k.clear, dark: k.dark, hp: k.hp, stage: k.stage, dmg: k.dmg,
+      vx: fr.vx, W, H, GROUND,
+    };
+  }
+
   function svg(o = {}) {
     const k = ctx(o); const fr = frame(k, o);
     const cls = ['vc', 'vc-s' + k.stage, o.anim ? 'vc-anim' : '', o.hit ? 'vc-hit' : ''].filter(Boolean).join(' ');
@@ -644,7 +660,7 @@
       <defs>${defsOf(k)}</defs>
       ${o.shadow === false ? '' : `<ellipse class="vc-shadow" cx="${f1(fr.shCx)}" cy="${GROUND + 2}" rx="${f1(fr.shRx)}" ry="7" fill="rgba(23,36,33,.16)"/>`}
       ${k.bottle ? bottleWrap(k, false) : ''}
-      <g class="vc-bob"><g class="vc-char" mask="url(#${k.u}m)">${innerOf(k)}</g>${o.anim ? mistSvg(k) : ''}${o.anim && k.stage >= 4 ? crumbleSvg(k) : ''}</g>
+      <g class="vc-bob"><g class="vc-char"${o.flat3d ? '' : ` mask="url(#${k.u}m)"`}>${innerOf(k)}</g>${o.flat3d ? flat3dChips(k) : ''}${o.anim ? mistSvg(k) : ''}${o.anim && k.stage >= 4 ? crumbleSvg(k) : ''}</g>
     </svg>`;
   }
 
@@ -778,7 +794,7 @@
 
   B.vapeArt = {
     DESIGNS, DESIGN_GROUPS, PALETTE, GRADIENTS, ACCENTS, PATTERNS, FLAVORS, FLAVOR_GROUPS,
-    flavorOf, flavorName, fruit, designOf, normDesign, svg, pile, shatter, confetti,
+    flavorOf, flavorName, fruit, designOf, normDesign, svg, model, pile, shatter, confetti,
     stageOf, crackCount, STAGE_LABELS, CRACK_COUNT: CRACKS.length, shade, mix, lum,
   };
 })();

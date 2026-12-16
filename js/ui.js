@@ -145,7 +145,7 @@
      A full-screen stage with the character big in the middle. Just for fun: it tilts towards the pointer / your finger, and a tap makes it bounce
      (with a few sparkles). Closes with the X, a tap outside the character, or Esc. `svg` is called once, so every opening draws a fresh copy. */
   let spotOpen = null;
-  function spotlight({ svg, name = '', sub = '', chips = [], tint = '#19B374', flat = false } = {}) {
+  function spotlight({ svg, name = '', sub = '', chips = [], tint = '#19B374', flat = false, vape3d = null } = {}) {
     if (spotOpen) return spotOpen;
     const calm = u.reduceMotion();
     const last = document.activeElement;
@@ -168,16 +168,17 @@
     document.body.appendChild(el);
     const prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
     const tilt = el.querySelector('.spot-tilt'), ch = el.querySelector('.spot-char'), stage = el.querySelector('.spot-stage'), hint = el.querySelector('.spot-hint');
-    let closed = false;
+    let closed = false, three = null;
+    const glow = el.querySelector('.spot-glow');
     const close = () => {
-      if (closed) return; closed = true; spotOpen = null;
+      if (closed) return; closed = true; spotOpen = null; if (three) { three.destroy(); three = null; }
       document.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', close);
       document.body.style.overflow = prevOverflow;
       const done = () => { el.remove(); if (last && last.focus) try { last.focus({ preventScroll: true }); } catch (e) { /* noop */ } };
       if (calm) done(); else { el.classList.add('out'); setTimeout(done, 200); }
     };
     const aim = (e) => {                                   // tilt towards the pointer (mouse hover, or a finger held down)
-      if (calm || (e.pointerType !== 'mouse' && !e.buttons && e.pressure === 0)) return;
+      if (three || calm || (e.pointerType !== 'mouse' && !e.buttons && e.pressure === 0)) return;
       const r = stage.getBoundingClientRect(); if (!r.width) return;
       const nx = u.clamp((e.clientX - (r.left + r.width / 2)) / (r.width * .7), -1, 1), ny = u.clamp((e.clientY - (r.top + r.height / 2)) / (r.height * .7), -1, 1);
       tilt.style.setProperty('--ry', (nx * 16).toFixed(1) + 'deg'); tilt.style.setProperty('--rx', (-ny * 11).toFixed(1) + 'deg');
@@ -185,6 +186,7 @@
     const rest = () => { tilt.style.setProperty('--ry', '0deg'); tilt.style.setProperty('--rx', '0deg'); };
     const bump = () => {
       if (hint) hint.classList.add('gone');
+      if (three) { three.tap(); return; }
       if (calm) return;
       ch.classList.remove('bump'); void ch.offsetWidth; ch.classList.add('bump');
       const cols = ['#FFFFFF', '#19B374', '#FF6A4D', '#FFD166', 'var(--tint)'];
@@ -205,6 +207,7 @@
     ch.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bump(); } });
     el.addEventListener('click', (e) => {
       if (e.target.closest('[data-close]')) return close();
+      if (e.target.closest('.spot-3d')) return;                // the 3D view handles its own taps (a tap beside the vape asks it to close)
       if (e.target.closest('.spot-char')) return bump();
       if (!e.target.closest('.spot-cap')) close();       // a tap on the empty area closes it
     });
@@ -214,6 +217,23 @@
     requestAnimationFrame(() => el.classList.add('on'));
     setTimeout(() => { const x = el.querySelector('.spot-x'); if (x) x.focus({ preventScroll: true }); }, 60);
     spotOpen = { close, el };
+    /* real 3D (js/vape3d.js): loads on demand; the flat picture stays if the device can't do it */
+    if (vape3d && B.vape3d && B.vape3d.available()) {
+      setTimeout(() => {
+        if (closed) return;
+        let o3; try { o3 = vape3d(); } catch (e) { return; }
+        B.vape3d.mount({
+          host: stage, opts: o3, tint, calm, isAlive: () => !closed, onMiss: close,
+          onPulse: () => { if (glow) { glow.classList.remove('pulse'); void glow.offsetWidth; glow.classList.add('pulse'); } },
+        }).then((api) => {
+          if (!api) return;
+          if (closed) { api.destroy(); return; }
+          three = api; el.classList.add('is3d');
+          if (hint) { hint.textContent = B.t('Drag to spin it, tap it for a trick.'); hint.classList.remove('gone'); }
+          api.intro();
+        }).catch(() => { /* keep the flat picture */ });
+      }, 260);
+    }
     return spotOpen;
   }
 

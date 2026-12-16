@@ -142,7 +142,7 @@
     const zoomBadge = '<span class="vh-zoom" aria-hidden="true">' + icon('expand') + '</span>';
     const drawPreview = (o) => { if (stop) { stop(); stop = null; } view.innerHTML = A.svg(opts(Object.assign({ anim: true }, o))) + zoomBadge; };
     /* tap the preview → it comes up big on its own stage (just for fun) */
-    const zoomIt = () => B.ui.spotlight({ svg: () => A.svg(opts({ anim: true })), name: u.$('#vs-nm', root).textContent, sub: flName(), tint: d.color });
+    const zoomIt = () => B.ui.spotlight({ svg: () => A.svg(opts({ anim: true })), name: u.$('#vs-nm', root).textContent, sub: flName(), tint: d.color, vape3d: () => opts({}) });
     view.addEventListener('click', zoomIt);
     view.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoomIt(); } });
     const drawThumbs = () => u.$$('.vs-thumb', root).forEach((el) => { el.innerHTML = thumb(el.dataset.t); });

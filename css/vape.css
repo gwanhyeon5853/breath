@@ -246,3 +246,12 @@
   .spot-stage { transform: none; }
   .spot-char.bump, .spot-sp { animation: none; }
 }
+
+/* ----- the same view in real 3D (js/vape3d.js draws it on a canvas over the flat picture, which fades out) ----- */
+.spot-3d { position: absolute; left: 50%; top: 50%; width: 142%; height: 142%; transform: translate(-50%, -50%); touch-action: none; cursor: grab; opacity: 0; transition: opacity .3s ease; z-index: 2; outline: none; }
+.spot-3d:active { cursor: grabbing; }
+.spot.is3d .spot-3d { opacity: 1; }
+.spot.is3d .spot-char svg, .spot.is3d .spot-floor { opacity: 0; transition: opacity .25s ease; }
+.spot-glow.pulse { animation: spot-pulse .8s ease-out; }
+@keyframes spot-pulse { 0% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 28% { transform: translate(-50%, -50%) scale(1.22); opacity: 1; filter: brightness(1.6); } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .spot-glow.pulse { animation: none; } }
