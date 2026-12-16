@@ -92,9 +92,9 @@ html[lang="ko"] .site .s-breath { letter-spacing: .03em; text-transform: none; f
 /* ---------- features on phones: a swipe row of WHOLE phones (never cropped), the caption of the one in the middle underneath ---------- */
 .feat-m { display: none; }
 @media (max-width: 900px) {
-  #features.s-sticky { height: auto; }
-  #features .s-pin { position: static; height: auto; display: block; overflow: visible; }
-  #features .s-pin > .s-wrap { display: none; }
+  .ft.s-sticky { height: auto; }
+  .ft .s-pin { position: static; height: auto; display: block; overflow: visible; }
+  .ft .s-pin > .s-wrap { display: none; }
   /* --fph: the phone's height — as tall as fits between the top bar and the floating dock together with its caption */
   .feat-m { --fph: clamp(330px, calc(100svh - 322px), 640px); --fpw: calc(var(--fph) * .462); --fgap: 14px; display: block; position: relative; z-index: 2; padding: calc(var(--hh) + 30px) 0 calc(54px + env(safe-area-inset-bottom, 0px)); }
   .fm-head { padding: 0 var(--pad); }
@@ -146,15 +146,21 @@ html.fm-lock { overflow: hidden; scrollbar-gutter: stable; }
    As wide as its column and the window height allow (about 22% of its height may run off the bottom of a low window — the pinned section simply clips it;
    the round button / a click on the phone opens the whole screen, full length). It never goes under the top bar. */
 @media (min-width: 901px) {
-  #features .s-visual { --w: min(88%, 460px, calc((100svh - var(--hh) - 16px) * .5923)); height: calc(100svh - var(--hh) - 44px); place-items: start center; }
-  #features .s-phone { width: var(--w); max-width: none; cursor: zoom-in; }
+  .ft .s-visual { --w: min(88%, 460px, calc((100svh - var(--hh) - 16px) * .5923)); height: calc(100svh - var(--hh) - 44px); place-items: start center; }
+  .ft .s-phone { width: var(--w); max-width: none; cursor: zoom-in; }
   /* the round button hangs off the phone's lower-right edge: an invisible box with the phone's own size (so "100%" = the phone's height) keeps it
      76px above the phone's bottom edge on a tall window, and never lower than 20px above the bottom of a low one */
-  #features .s-zoom-pos { position: absolute; z-index: 3; left: 50%; top: 0; width: var(--w); aspect-ratio: 390 / 844; transform: translateX(-50%); pointer-events: none; }
-  #features .s-zoom { position: absolute; right: -20px; top: min(calc(100% - 76px), calc(100svh - var(--hh) - 110px)); pointer-events: auto; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: #fff; box-shadow: 0 12px 28px -8px rgba(16, 22, 20, .55), 0 0 0 1.5px rgba(255, 255, 255, .16) inset; cursor: pointer; transition: transform .25s var(--ease), background .2s; }
-  #features .s-zoom:hover { transform: scale(1.08); background: var(--green-ink); }
-  #features .s-zoom:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  .ft .s-zoom-pos { position: absolute; z-index: 3; left: 50%; top: 0; width: var(--w); aspect-ratio: 390 / 844; transform: translateX(-50%); pointer-events: none; }
+  .ft .s-zoom { position: absolute; right: -20px; top: min(calc(100% - 76px), calc(100svh - var(--hh) - 110px)); pointer-events: auto; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); color: #fff; box-shadow: 0 12px 28px -8px rgba(16, 22, 20, .55), 0 0 0 1.5px rgba(255, 255, 255, .16) inset; cursor: pointer; transition: transform .25s var(--ease), background .2s; }
+  .ft .s-zoom:hover { transform: scale(1.08); background: var(--green-ink); }
+  .ft .s-zoom:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  /* the second tour ("More to explore") is the mirror image: phone on the left turned toward the list, list on the right (one column spare for the dots at the edge) */
+  .ft-l .s-panel { grid-column: 6 / span 6; grid-row: 1; }
+  .ft-l .s-phone { --ty: calc(11deg - var(--tp, 0) * 6deg); }
+  .ft-l .s-phone:hover { transform: perspective(1500px) rotateY(calc(var(--ty) - 7deg)) rotateX(1deg); }
+  .ft-l .s-zoom { right: auto; left: -20px; }
 }
+@media (prefers-reduced-motion: reduce) { .ft-l .s-phone { --ty: 9deg; } }
 @keyframes zIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes zOut { to { opacity: 0; } }
 

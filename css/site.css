@@ -60,6 +60,13 @@ html[lang="ko"] .site { word-break: keep-all; overflow-wrap: break-word; }
 .s-nav { display: flex; gap: 4px; margin-left: 6px; }
 .s-nav a { position: relative; padding: 8px 13px; border-radius: 99px; font-size: 14.5px; font-weight: 550; color: var(--ink-2); transition: background .2s, color .2s; }
 .s-nav a:hover { background: rgba(16, 22, 20, .07); color: var(--ink); }
+.s-nav a { white-space: nowrap; }
+/* a small laptop window: the same bar, a little tighter, so the links never wrap onto two lines */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .s-head { gap: 12px; }
+  .s-nav { margin-left: 0; gap: 0; }
+  .s-nav a { padding: 8px 9px; font-size: 14px; }
+}
 .s-nav a.new::after { content: ""; position: absolute; right: 4px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--coral); }
 .s-head-r { margin-left: auto; display: flex; align-items: center; gap: 10px; }
 .s-lang { display: inline-flex; flex: none; padding: 3px; border-radius: 99px; background: rgba(16, 22, 20, .08); gap: 2px; }

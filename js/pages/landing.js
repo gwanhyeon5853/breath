@@ -26,8 +26,16 @@
     { t: 'Craving SOS', d: 'One tap for guided breathing, urge timers and quick activities when an urge hits.', shot: '07-sos' },
     { t: 'Progress Dashboard', d: 'Vape-free days, goals and mood in one clear, kind view.', shot: '01-home' },
     { t: 'Daily Check-in', d: 'Thirty seconds a day. No long journaling required.', shot: '08-checkin' },
-    { t: 'Personalized Journey', d: 'Milestones, badges and insights drawn only from your own records.', shot: '09-journey' },
-    { t: 'Expert Support', d: 'Direct links to free counseling, including 금연상담전화 1544-9030.', shot: '10-support' },
+    { t: 'Personalized Journey', d: 'A calendar, milestones, badges and insights drawn only from your own records.', shot: '09-journey' },
+    { t: 'Expert Support', d: 'Free counselors you can call (금연상담전화 1544-9030), plus your own reasons and a letter to your future self.', shot: '10-support' },
+  ];
+  // the rest of the app's menu: a second tour, so every tab of the app is on this page (same screens-in-a-phone idea)
+  const MORE = [
+    { t: 'Today’s checklist', d: 'A short list for today, made from your own answers. Tick one off and it moves to “done.” Small, doable, no pressure.', shot: '05-today' },
+    { t: 'My Vape', d: 'Turn the vape you’re leaving behind into a character. Every item you tick lands a hit — and on your goal day, it shatters.', shot: '04-vape' },
+    { t: 'Mini games', d: 'Five short rounds — flip cards, true or myth, match-ups and more. A minute or two each, and you learn something true every time.', shot: '11-play' },
+    { t: 'Learn & Discover', d: 'Short, plain-language reads on nicotine, cravings and withdrawal, with sources — plus videos and reports to check for yourself.', shot: '12-learn' },
+    { t: 'Settings & Privacy', d: 'See exactly what’s stored, set a check-in reminder, switch personalization off, and download or delete it all whenever you like.', shot: '13-settings' },
   ];
 
   /* The 3D stage outlives a re-render (language switch) but not the page: it is torn down only if the next page is not the landing. */
@@ -45,6 +53,48 @@
 
     const steps = (list) => html`<ol class="s-steps solo-m">${list.map((s, i) => html`<li class="${i === 0 ? 'on' : ''}"><span class="n">0${i + 1}</span><b>${s.t}</b><span class="d">${s.d}</span></li>`)}</ol>`;
 
+    /* a pinned phone tour: the list on one side, the real app screen in a big phone on the other (desktop); a swipe row of whole phones with captions (phones).
+       left = the phone on the left. Tapping the phone (or its round button) opens that screen at full length. */
+    const tour = (o) => html`
+        <section class="s-sticky ft${o.left ? ' ft-l' : ''}" id="${o.id}" data-stage="none" style="--n:${o.list.length}">
+          <div class="s-pin">
+            <div class="s-wrap">
+              <div class="s-panel${o.left ? '' : ' w'}">
+                <p class="s-eyebrow"><i>${o.num}</i><span>${o.eyebrow}</span></p>
+                <h2 class="s-h2">${o.h2}</h2>
+                ${steps(o.list)}
+              </div>
+              <div class="s-visual${o.left ? ' l' : ''}">
+                <div class="s-phone" data-zoom-live><div class="screen">
+                  ${o.list.map((f, i) => html`<img src="${shot(f.shot)}" alt="" width="585" height="1266" loading="lazy" class="${i === 0 ? 'on' : ''}">`)}
+                </div></div>
+                <div class="s-zoom-pos"><button type="button" class="s-zoom" data-zoom-live aria-haspopup="dialog" aria-label="Enlarge this screen">${raw(ZOOM)}</button></div>
+              </div>
+            </div>
+          </div>
+          <!-- phones: a pinned phone is too small to read, so the same features become a swipe row — each one a WHOLE phone, as big as the screen allows, with its caption underneath (tap a phone to see its screen at full size) -->
+          <div class="feat-m" data-swipe>
+            <div class="fm-head">
+              <p class="s-eyebrow"><i>${o.num}</i><span>${o.eyebrow}</span></p>
+              <h2 class="s-h2">${o.h2}</h2>
+            </div>
+            <div class="fm-stage">
+              <ul class="fm-track" role="list" tabindex="0" aria-label="${o.eyebrow}">
+                ${o.list.map((f, i) => html`<li class="fm-card">
+                  <button type="button" class="fm-phone" data-zoom="${shot(f.shot)}" aria-haspopup="dialog" aria-label="${f.t}">
+                    <span class="fm-screen"><img src="${shot(f.shot)}" alt="" width="585" height="1266" loading="lazy" decoding="async"></span>
+                    <span class="fm-mag" aria-hidden="true">${raw(ZOOM)}</span>
+                  </button>
+                </li>`)}
+              </ul>
+            </div>
+            <div class="fm-dots" aria-hidden="true">${o.list.map((f, i) => html`<button type="button" tabindex="-1" class="${i === 0 ? 'on' : ''}"></button>`)}</div>
+            <div class="fm-caps">
+              ${o.list.map((f, i) => html`<div class="fm-cap ${i === 0 ? 'on' : ''}"><span class="n">0${i + 1}</span><b>${f.t}</b><span class="d">${f.d}</span></div>`)}
+            </div>
+          </div>
+        </section>`;
+
     root.innerHTML = html`
     <div class="landing site">
       <header class="s-head" id="nav">
@@ -52,6 +102,7 @@
         <nav class="s-nav" aria-label="Main">
           <a href="#why" data-scroll="#why">Why BREATH</a>
           <a href="#how" data-scroll="#how">How it works</a>
+          <a href="#features" data-scroll="#features">Features</a>
           <a href="#support" data-scroll="#support">Support</a>
           <a href="#/teens">For teens</a>
         </nav>
@@ -67,6 +118,7 @@
         <a href="#why" data-scroll="#why" data-sec="why"><span>Why BREATH</span></a>
         <a href="#how" data-scroll="#how" data-sec="how"><span>How it works</span></a>
         <a href="#features" data-scroll="#features" data-sec="features"><span>Core features</span></a>
+        <a href="#more" data-scroll="#more" data-sec="more"><span>More to explore</span></a>
         <a href="#philosophy" data-scroll="#philosophy" data-sec="philosophy"><span>Our philosophy</span></a>
         <a href="#teens" data-scroll="#teens" data-sec="teens"><span>For teens</span></a>
         <a href="#support" data-scroll="#support" data-sec="support"><span>Support</span></a>
@@ -153,50 +205,16 @@
         </section>
 
         <!-- core features: the phone shows the real app screen for each one -->
-        <section class="s-sticky" id="features" data-stage="none" style="--n:6">
-          <div class="s-pin">
-            <div class="s-wrap">
-              <div class="s-panel w">
-                <p class="s-eyebrow"><i>04</i><span>Core features</span></p>
-                <h2 class="s-h2">Everything you need,<br>nothing you don’t.</h2>
-                ${steps(FEATURES)}
-              </div>
-              <div class="s-visual">
-                <div class="s-phone" data-zoom-live><div class="screen">
-                  ${FEATURES.map((f, i) => html`<img src="${shot(f.shot)}" alt="" width="585" height="1266" loading="lazy" class="${i === 0 ? 'on' : ''}">`)}
-                </div></div>
-                <div class="s-zoom-pos"><button type="button" class="s-zoom" data-zoom-live aria-haspopup="dialog" aria-label="Enlarge this screen">${raw(ZOOM)}</button></div>
-              </div>
-            </div>
-          </div>
-          <!-- phones: a pinned phone is too small to read, so the same six features become a swipe row — each one a WHOLE phone, as big as the screen allows, with its caption underneath (tap a phone to see its screen at full size) -->
-          <div class="feat-m" data-swipe>
-            <div class="fm-head">
-              <p class="s-eyebrow"><i>04</i><span>Core features</span></p>
-              <h2 class="s-h2">Everything you need,<br>nothing you don’t.</h2>
-            </div>
-            <div class="fm-stage">
-              <ul class="fm-track" role="list" tabindex="0" aria-label="Core features">
-                ${FEATURES.map((f, i) => html`<li class="fm-card">
-                  <button type="button" class="fm-phone" data-zoom="${shot(f.shot)}" aria-haspopup="dialog" aria-label="${f.t}">
-                    <span class="fm-screen"><img src="${shot(f.shot)}" alt="" width="585" height="1266" loading="lazy" decoding="async"></span>
-                    <span class="fm-mag" aria-hidden="true">${raw(ZOOM)}</span>
-                  </button>
-                </li>`)}
-              </ul>
-            </div>
-            <div class="fm-dots" aria-hidden="true">${FEATURES.map((f, i) => html`<button type="button" tabindex="-1" class="${i === 0 ? 'on' : ''}"></button>`)}</div>
-            <div class="fm-caps">
-              ${FEATURES.map((f, i) => html`<div class="fm-cap ${i === 0 ? 'on' : ''}"><span class="n">0${i + 1}</span><b>${f.t}</b><span class="d">${f.d}</span></div>`)}
-            </div>
-          </div>
-        </section>
+        ${tour({ id: 'features', num: '04', eyebrow: 'Core features', h2: html`Everything you need,<br>nothing you don’t.`, list: FEATURES })}
+
+        <!-- the rest of the app's menu (checklist, My Vape, mini games, learn, settings): a second tour, phone on the left -->
+        ${tour({ id: 'more', num: '05', eyebrow: 'More to explore', h2: html`And plenty more<br>to explore.`, list: MORE, left: true })}
 
         <!-- philosophy (dark) -->
         <section class="s-scene s-dark" id="philosophy" data-stage="ring:r">
           <div class="s-wrap">
             <div class="s-panel w">
-              <p class="s-eyebrow"><i>05</i><span>Our philosophy</span></p>
+              <p class="s-eyebrow"><i>06</i><span>Our philosophy</span></p>
               <h2 class="s-h2">No judgment. No pressure.<br><em>Just progress.</em></h2>
               <ul class="phil">
                 <li><h3 class="s-h3">We never shame.</h3><p>Vaping is common, and so is finding it hard to stop. You’ll never be scolded or scared into anything here.</p></li>
@@ -211,7 +229,7 @@
         <section class="s-scene" id="teens" data-stage="bubbles:r">
           <div class="s-wrap">
             <div class="s-panel w">
-              <p class="s-eyebrow"><i>06</i><span>For teens</span></p>
+              <p class="s-eyebrow"><i>07</i><span>For teens</span></p>
               <h2 class="s-h2 md">Want to quit, but too embarrassed to ask for help?</h2>
               <p class="s-lead">That feeling is more common than you’d think. You can start here, quietly — no real name, no school, no one watching. ${B.store.remote() ? 'Nobody at school, at home or among your friends can see what you do here.' : 'Nothing you do here leaves your device.'}</p>
               <div class="s-btns">
@@ -237,7 +255,7 @@
           <div class="s-box">
             <div class="s-help">
               <div>
-                <p class="s-eyebrow"><i>07</i><span>Support</span></p>
+                <p class="s-eyebrow"><i>08</i><span>Support</span></p>
                 <h2 class="s-h2 md">You don’t have to do this alone.</h2>
                 <p class="s-lead">BREATH is a self-help tool, not a replacement for professional care. Free, confidential counseling is available in Korea any time you want to talk to a person.</p>
               </div>

@@ -7,7 +7,8 @@ Run this whenever the app screens change, so the pictures on the intro pages do 
 3) run:                 python3 tools/make_app_shots.py [--site http://localhost:8077/index.html] [--port 9333]
 
 It signs up a throw-away demo guest in a clean browser profile, walks the first onboarding screens,
-seeds the demo data and saves 10 screens x 2 languages as 1.5x WebP (390x844 CSS px).
+seeds the demo data and saves 13 screens x 2 languages as 1.5x WebP (390x844 CSS px).
+Add  --only 11-play,12-learn  to redo just those pictures (the others stay as they are).
 Nothing is sent anywhere: the data only exists in that temporary browser profile.
 """
 import argparse, json, os, sys
@@ -17,13 +18,17 @@ from chrome_cdp import Chrome
 ap = argparse.ArgumentParser()
 ap.add_argument('--site', default='http://localhost:8077/index.html')
 ap.add_argument('--port', type=int, default=9333)
+ap.add_argument('--only', default='', help='comma-separated picture names to (re)make, e.g. 11-play,12-learn; default: all')
 ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'img', 'app'))
 a = ap.parse_args()
 SITE, OUT = a.site, os.path.abspath(a.out)
+ONLY = [x.strip() for x in a.only.split(',') if x.strip()]
 c = Chrome(a.port)
 DPR = 1.5
+SETTINGS_CARD = 5     # settings: scroll to the 6th card (Privacy & data): download, clear and delete are the point
 
 def snap(lang, name):
+    if ONLY and name not in ONLY: return
     c.eval("document.querySelectorAll('#toasts .toast').forEach(t=>t.remove());true")
     c.pump(0.2)
     c.shot('%s/%s/%s.webp' % (OUT, lang, name), fmt='webp', quality=80)
@@ -61,6 +66,9 @@ for lang in ('ko', 'en'):
     c.goto(SITE + '#/checkin', 1.4); snap(lang, '08-checkin')
     c.goto(SITE + '#/journey', 1.4); snap(lang, '09-journey')
     c.goto(SITE + '#/community', 1.4); snap(lang, '10-support')
+    c.goto(SITE + '#/play', 1.4); snap(lang, '11-play')
+    c.goto(SITE + '#/learn', 1.4); snap(lang, '12-learn')
+    c.goto(SITE + '#/settings', 1.4); c.eval("(()=>{const s=document.querySelectorAll('.set')[%d]; if(s) window.scrollTo(0, s.getBoundingClientRect().top + scrollY - 84); return true})()" % SETTINGS_CARD); c.pump(0.7); snap(lang, '13-settings')
     # 07 sos = the breathing exercise, a few seconds in
     c.goto(SITE + '#/sos', 1.2)
     c.eval("document.querySelector('.feel').click(); true"); c.pump(1.0)
