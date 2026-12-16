@@ -130,7 +130,7 @@
           : html`<b>No start date yet</b><span>${B.t('Goal: {n}', { n: dayWord(st.target) })}</span>`;
       return html`
         <div class="vh-stage">
-          <div class="vh-char" id="vh-char">${raw(A.svg(V.artOpts(p, st, { anim: true, hit: !!o.hit, fresh0: o.f0 || 0, fresh1: o.f1 || 0 })))}</div>
+          <div class="vh-char" id="vh-char" data-act="vape-zoom" role="button" tabindex="0" aria-label="See my vape up close">${raw(A.svg(V.artOpts(p, st, { anim: true, hit: !!o.hit, fresh0: o.f0 || 0, fresh1: o.f1 || 0 })))}<span class="vh-zoom" aria-hidden="true">${icon('expand')}</span></div>
           <div class="vh-tag"><b data-i18n-skip>${st.name}</b><span>${A.flavorName(fl, v.ice, B.t)}</span></div>
         </div>
         <div class="vh-main">
@@ -163,7 +163,7 @@
       const j = st.j; const saved = B.stats.money(p); const goal = st.v.shatteredGoal || st.target;
       return html`
         <div class="vh-stage vh-ko">
-          <div class="vh-char" id="vh-char">${raw(A.pile(V.artOpts(p, st, {})))}</div>
+          <div class="vh-char" id="vh-char" data-act="vape-zoom" role="button" tabindex="0" aria-label="See my vape up close">${raw(A.pile(V.artOpts(p, st, {})))}<span class="vh-zoom" aria-hidden="true">${icon('expand')}</span></div>
           <div class="vh-banner" aria-hidden="true">K.O.</div>
         </div>
         <div class="vh-main vh-victory">
@@ -377,6 +377,21 @@
     view();
     const rerender = () => view();
 
+    /* tap the character → it comes up big on its own stage (just for fun) */
+    function zoomVape() {
+      if (shattering) return;
+      const st = V.status(p); if (!st) return;
+      const v = p.vape, fl = A.flavorOf(v.flavor);
+      B.ui.spotlight({
+        svg: () => (st.defeated ? A.pile(V.artOpts(p, st, {})) : A.svg(V.artOpts(p, st, { anim: true }))),
+        name: st.name, sub: A.flavorName(fl, v.ice, B.t), tint: v.color,
+        chips: st.defeated ? [] : [st.dday, 'HP ' + st.hp + ' / ' + st.max], flat: !!st.defeated,
+      });
+    }
+    root.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.vh-char[data-act="vape-zoom"]')) { e.preventDefault(); zoomVape(); }
+    });
+
     root.addEventListener('click', (e) => {
       const m = e.target.closest('[data-mood]');
       if (m) {
@@ -417,6 +432,7 @@
       else if (act === 'plan-more') { B.routine.more(p, usr); refreshPlan(); }
       else if (act === 'plan-go') { const it = B.routine.find(a.dataset.id); if (it) runGo(it); }
       /* the character */
+      else if (act === 'vape-zoom') zoomVape();
       else if (act === 'vape-ans') {
         const r = V.answer(p, a.dataset.q, a.dataset.v);
         reaction = r; refreshHero({}); refreshPlan(false);

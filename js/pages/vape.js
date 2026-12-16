@@ -65,7 +65,7 @@
       <div class="vs-grid">
         <aside class="vs-stage card rise" style="--d:1" aria-label="Preview">
           <div class="vs-hold">
-            <div class="vs-view" id="vs-view">${raw(A.svg(opts({ anim: true })))}</div>
+            <div class="vs-view" id="vs-view" data-zoom role="button" tabindex="0" aria-label="See my vape up close">${raw(A.svg(opts({ anim: true })))}<span class="vh-zoom" aria-hidden="true">${icon('expand')}</span></div>
             <div class="vs-id"><b id="vs-nm" data-i18n-skip>${d.name || 'Puff'}</b><span id="vs-meta"></span><span class="vs-bhint" id="vs-bhint"></span></div>
           </div>
           <div class="vs-fight" data-seg="fight">
@@ -139,7 +139,12 @@
 
     /* ---------- live updates ---------- */
     const view = u.$('#vs-view', root);
-    const drawPreview = (o) => { if (stop) { stop(); stop = null; } view.innerHTML = A.svg(opts(Object.assign({ anim: true }, o))); };
+    const zoomBadge = '<span class="vh-zoom" aria-hidden="true">' + icon('expand') + '</span>';
+    const drawPreview = (o) => { if (stop) { stop(); stop = null; } view.innerHTML = A.svg(opts(Object.assign({ anim: true }, o))) + zoomBadge; };
+    /* tap the preview → it comes up big on its own stage (just for fun) */
+    const zoomIt = () => B.ui.spotlight({ svg: () => A.svg(opts({ anim: true })), name: u.$('#vs-nm', root).textContent, sub: flName(), tint: d.color });
+    view.addEventListener('click', zoomIt);
+    view.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoomIt(); } });
     const drawThumbs = () => u.$$('.vs-thumb', root).forEach((el) => { el.innerHTML = thumb(el.dataset.t); });
     const meta = () => {
       const des = A.designOf(d.design), fl = A.flavorOf(d.flavor);

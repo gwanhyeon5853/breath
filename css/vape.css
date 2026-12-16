@@ -196,3 +196,53 @@
   .vs-swatches { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
   .vs-ice-t small { font-size: 12px; }
 }
+
+/* ----- "up close" view of the character (tap the vape on Home or in the studio) — B.ui.spotlight in js/ui.js ----- */
+.vh-char[data-act="vape-zoom"], .vs-view[data-zoom] { cursor: zoom-in; -webkit-tap-highlight-color: transparent; border-radius: 18px; }
+.vh-char[data-act="vape-zoom"]:focus-visible, .vs-view[data-zoom]:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.vh-zoom { position: absolute; right: 8%; bottom: 6px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .92); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 6px 14px -8px rgba(14, 26, 22, .5); pointer-events: none; transition: transform .25s var(--ease); }
+.vh-zoom svg { width: 15px; height: 15px; }
+.vh-char[data-act="vape-zoom"]:hover .vh-zoom, .vs-view[data-zoom]:hover .vh-zoom { transform: scale(1.12); }
+
+.spot { position: fixed; inset: 0; z-index: 160; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; padding: max(18px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom)); background: rgba(14, 25, 22, .9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #fff; opacity: 0; transition: opacity .22s ease; touch-action: none; overscroll-behavior: contain; cursor: zoom-out; }
+.spot.on { opacity: 1; }
+.spot.out { opacity: 0; }
+.spot-x { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 3; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .12); color: #fff; cursor: pointer; }
+.spot-x:hover { background: rgba(255, 255, 255, .22); }
+.spot-x:focus-visible, .spot-char:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.spot-x svg { width: 22px; height: 22px; }
+.spot-glow { position: absolute; left: 50%; top: 42%; width: min(150vw, 1100px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 255, 255, .16), transparent); }
+@supports (background: color-mix(in srgb, red 50%, transparent)) {
+  .spot-glow { background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 46%, transparent), color-mix(in srgb, var(--tint) 14%, transparent) 55%, transparent); }
+}
+.spot-stage { position: relative; width: min(96vw, calc(72vh * .75), 640px); width: min(96vw, calc(72dvh * .75), 640px); aspect-ratio: 3 / 4; transform: scale(.7) translateY(30px); transition: transform .55s cubic-bezier(.2, 1.45, .4, 1); perspective: 900px; cursor: default; }
+.spot.on .spot-stage { transform: none; }
+.spot-flat .spot-tilt { inset: -26% 0 26% 0; }
+.spot-flat .spot-floor { bottom: 24%; }          /* the wrecked pile lies on the ground of a tall box: lift it to the middle */
+.spot-tilt { position: absolute; inset: 0; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform .28s cubic-bezier(.2, .8, .3, 1); will-change: transform; }
+.spot-char { position: absolute; inset: 0; cursor: pointer; border-radius: 24px; -webkit-tap-highlight-color: transparent; transform-origin: 50% 100%; filter: drop-shadow(0 22px 28px rgba(0, 0, 0, .35)); }
+.spot-char svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.spot-char.bump { animation: spot-bump .62s cubic-bezier(.3, .7, .3, 1); }
+@keyframes spot-bump {
+  0% { transform: scale(1, 1); }
+  18% { transform: scale(1.1, .88) translateY(4px); }
+  45% { transform: scale(.93, 1.09) translateY(-7%); }
+  70% { transform: scale(1.04, .97) translateY(0); }
+  100% { transform: scale(1, 1); }
+}
+.spot-floor { position: absolute; left: 14%; right: 14%; bottom: -2%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .22), transparent); pointer-events: none; }
+.spot-sp { position: absolute; left: 50%; top: 52%; width: var(--s, 8px); height: var(--s, 8px); margin: calc(var(--s, 8px) / -2) 0 0 calc(var(--s, 8px) / -2); background: var(--c, #fff); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); pointer-events: none; animation: spot-sp .85s cubic-bezier(.1, .7, .3, 1) forwards; }
+@keyframes spot-sp { 0% { transform: translate(0, 0) scale(.3) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.5) rotate(160deg); opacity: 0; } }
+.spot-cap { position: relative; z-index: 2; display: grid; justify-items: center; gap: 6px; padding-top: 10px; text-align: center; cursor: default; }
+.spot-name { font-size: clamp(26px, 4vw, 38px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spot-sub { font-size: 15.5px; color: rgba(255, 255, 255, .78); }
+.spot-chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.spot-chips i { font-style: normal; font-weight: 700; font-size: 14px; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .2); font-variant-numeric: tabular-nums; }
+.spot-hint { margin-top: 8px; font-size: 13px; color: rgba(255, 255, 255, .6); transition: opacity .4s ease; }
+.spot-hint.gone { opacity: 0; }
+@media (max-height: 660px) { .spot-stage { width: min(92vw, calc(58vh * .75), 620px); } .spot-hint { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .spot, .spot-stage, .spot-tilt { transition: none; }
+  .spot-stage { transform: none; }
+  .spot-char.bump, .spot-sp { animation: none; }
+}

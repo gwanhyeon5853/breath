@@ -13,5 +13,9 @@
     "Reminders & coach": "알림·코치",
     "Show {n} more": "{n}개 더 보기",
     "Show all {n} links": "링크 {n}개 모두 보기",
+    "Your vape, up close": "내 vape 크게 보기",
+    "See my vape up close": "내 vape 크게 보기",
+    "Tap to make it bounce": "눌러서 통통 튀게 하기",
+    "Tap it, tilt it — just for fun.": "눌러 보고 기울여 보세요. 그냥 재미로 만든 기능이에요.",
   });
 })();

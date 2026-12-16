@@ -140,5 +140,82 @@
     };
   }
 
-  B.ui = { ring, moodButtons, header, empty, weekBars, moodStrip, stat, badgeCard, mailto, contactLinks, credits, seg };
+  /* ---------- "up close" view of the vape character (tap the character on Home or in the studio) ----------
+     B.ui.spotlight({ svg: () => '<svg…>', name, sub, chips: ['D-12', 'HP 127 / 300'], tint: '#FF6A4D' })
+     A full-screen stage with the character big in the middle. Just for fun: it tilts towards the pointer / your finger, and a tap makes it bounce
+     (with a few sparkles). Closes with the X, a tap outside the character, or Esc. `svg` is called once, so every opening draws a fresh copy. */
+  let spotOpen = null;
+  function spotlight({ svg, name = '', sub = '', chips = [], tint = '#19B374', flat = false } = {}) {
+    if (spotOpen) return spotOpen;
+    const calm = u.reduceMotion();
+    const last = document.activeElement;
+    const el = document.createElement('div');
+    el.className = 'spot' + (flat ? ' spot-flat' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', B.t('Your vape, up close'));
+    el.style.setProperty('--tint', /^#[0-9a-f]{3,8}$/i.test(tint) ? tint : '#19B374');
+    el.innerHTML = html`
+      <button type="button" class="spot-x" aria-label="Close" data-close>${icon('x')}</button>
+      <div class="spot-glow" aria-hidden="true"></div>
+      <div class="spot-stage">
+        <div class="spot-tilt"><div class="spot-char" role="button" tabindex="0" aria-label="Tap to make it bounce">${raw(svg())}</div></div>
+        <div class="spot-floor" aria-hidden="true"></div>
+      </div>
+      <div class="spot-cap">
+        ${name ? html`<b class="spot-name" data-i18n-skip>${name}</b>` : ''}
+        ${sub ? html`<span class="spot-sub">${sub}</span>` : ''}
+        ${chips.length ? html`<span class="spot-chips">${chips.map((c) => html`<i data-i18n-skip>${c}</i>`)}</span>` : ''}
+        <small class="spot-hint">Tap it, tilt it — just for fun.</small>
+      </div>`.s;
+    document.body.appendChild(el);
+    const prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    const tilt = el.querySelector('.spot-tilt'), ch = el.querySelector('.spot-char'), stage = el.querySelector('.spot-stage'), hint = el.querySelector('.spot-hint');
+    let closed = false;
+    const close = () => {
+      if (closed) return; closed = true; spotOpen = null;
+      document.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', close);
+      document.body.style.overflow = prevOverflow;
+      const done = () => { el.remove(); if (last && last.focus) try { last.focus({ preventScroll: true }); } catch (e) { /* noop */ } };
+      if (calm) done(); else { el.classList.add('out'); setTimeout(done, 200); }
+    };
+    const aim = (e) => {                                   // tilt towards the pointer (mouse hover, or a finger held down)
+      if (calm || (e.pointerType !== 'mouse' && !e.buttons && e.pressure === 0)) return;
+      const r = stage.getBoundingClientRect(); if (!r.width) return;
+      const nx = u.clamp((e.clientX - (r.left + r.width / 2)) / (r.width * .7), -1, 1), ny = u.clamp((e.clientY - (r.top + r.height / 2)) / (r.height * .7), -1, 1);
+      tilt.style.setProperty('--ry', (nx * 16).toFixed(1) + 'deg'); tilt.style.setProperty('--rx', (-ny * 11).toFixed(1) + 'deg');
+    };
+    const rest = () => { tilt.style.setProperty('--ry', '0deg'); tilt.style.setProperty('--rx', '0deg'); };
+    const bump = () => {
+      if (hint) hint.classList.add('gone');
+      if (calm) return;
+      ch.classList.remove('bump'); void ch.offsetWidth; ch.classList.add('bump');
+      const cols = ['#FFFFFF', '#19B374', '#FF6A4D', '#FFD166', 'var(--tint)'];
+      for (let i = 0; i < 9; i++) {
+        const sp = document.createElement('i'); sp.className = 'spot-sp'; sp.setAttribute('aria-hidden', 'true');
+        const ang = (Math.PI * 2 * i) / 9 + Math.random() * .5, dist = 90 + Math.random() * 70;
+        sp.style.cssText = `--dx:${(Math.cos(ang) * dist).toFixed(0)}px;--dy:${(Math.sin(ang) * dist - 30).toFixed(0)}px;--c:${cols[i % cols.length]};--s:${(6 + Math.random() * 7).toFixed(0)}px`;
+        stage.appendChild(sp); setTimeout(() => sp.remove(), 900);
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key === 'Tab') {                                // keep the focus on the two buttons
+        const f = [el.querySelector('.spot-x'), ch], i = f.indexOf(document.activeElement);
+        e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+      }
+    };
+    ch.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bump(); } });
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('[data-close]')) return close();
+      if (e.target.closest('.spot-char')) return bump();
+      if (!e.target.closest('.spot-cap')) close();       // a tap on the empty area closes it
+    });
+    el.addEventListener('pointermove', aim); el.addEventListener('pointerdown', aim);
+    el.addEventListener('pointerleave', rest); el.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') rest(); });
+    document.addEventListener('keydown', onKey); window.addEventListener('hashchange', close);
+    requestAnimationFrame(() => el.classList.add('on'));
+    setTimeout(() => { const x = el.querySelector('.spot-x'); if (x) x.focus({ preventScroll: true }); }, 60);
+    spotOpen = { close, el };
+    return spotOpen;
+  }
+
+  B.ui = { spotlight, ring, moodButtons, header, empty, weekBars, moodStrip, stat, badgeCard, mailto, contactLinks, credits, seg };
 })();
