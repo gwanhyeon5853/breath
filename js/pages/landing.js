@@ -11,6 +11,7 @@
 
   const BRAND = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 5v22"/><path d="M9 5h5a5 5 0 0 1 0 10H9"/><path d="M9 15h6a6 6 0 0 1 0 12H9"/><circle cx="25.5" cy="7" r="1.8"/></svg><b>BREATH<i>.</i></b>';
   const ARROW = '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const ZOOM = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
   const OUT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 
   const STEPS = [
@@ -73,8 +74,8 @@
       </nav>
 
       <main id="main">
-        <!-- hero -->
-        <section class="s-scene s-hero" id="top" data-stage="device:r" data-leave="0.04,0.52">
+        <!-- hero: a deep-forest scene with the breathing ring (the intro page opens on paper with the coral vape character, so the two never look alike) -->
+        <section class="s-scene s-dark s-hero" id="top" data-stage="ring:r" data-leave="0.04,0.52">
           <div class="s-wrap">
             <div class="s-panel h">
               <p class="s-hot">A healthier relationship with yourself.</p>
@@ -82,12 +83,13 @@
               <p class="s-sub">A new beginning starts with one small decision.</p>
               <p class="s-lead">Breaking free from vaping doesn’t happen overnight. BREATH helps you understand your habits, manage cravings, and build a healthier lifestyle — one day at a time.</p>
               <div class="s-btns">
-                <a href="${cta}" class="s-btn s-btn-ink s-btn-lg"><span>${usr ? 'Open your dashboard' : 'Start Your Journey'}</span> ${raw(ARROW)}</a>
-                <a href="#why" data-scroll="#why" class="s-btn s-btn-line s-btn-lg">Discover BREATH</a>
+                <a href="${cta}" class="s-btn s-btn-green s-btn-lg"><span>${usr ? 'Open your dashboard' : 'Start Your Journey'}</span> ${raw(ARROW)}</a>
+                <a href="#why" data-scroll="#why" class="s-btn s-btn-ghost-l s-btn-lg">Discover BREATH</a>
               </div>
               <p class="s-age"><b>14+</b><span>BREATH is for ages 14 and older for now.</span></p>
             </div>
           </div>
+          <p class="s-breath" aria-hidden="true"><i></i><span class="breath-word" data-i18n-skip>${L('Breathe in', '들이쉬세요')}</span></p>
           <a class="s-cue" href="#why" data-scroll="#why"><span>${L('Scroll', '스크롤')}</span></a>
         </section>
 
@@ -166,19 +168,26 @@
               </div>
             </div>
           </div>
-          <!-- phones: a pinned phone is too small to read, so the same six features become a swipe row with large screens -->
+          <!-- phones: a pinned phone is too small to read, so the same six features become a swipe row — each one a WHOLE phone, as big as the screen allows, with its caption underneath (tap a phone to see its screen at full size) -->
           <div class="feat-m" data-swipe>
             <div class="fm-head">
               <p class="s-eyebrow"><i>04</i><span>Core features</span></p>
               <h2 class="s-h2">Everything you need,<br>nothing you don’t.</h2>
             </div>
-            <ul class="fm-track" role="list" tabindex="0" aria-label="Core features">
-              ${FEATURES.map((f, i) => html`<li class="fm-card">
-                <figure class="fm-shot"><span class="fm-dev"><img src="${shot(f.shot)}" alt="" width="585" height="1266" loading="lazy" decoding="async"></span></figure>
-                <div class="fm-txt"><span class="n">0${i + 1}</span><b>${f.t}</b><span class="d">${f.d}</span></div>
-              </li>`)}
-            </ul>
+            <div class="fm-stage">
+              <ul class="fm-track" role="list" tabindex="0" aria-label="Core features">
+                ${FEATURES.map((f, i) => html`<li class="fm-card">
+                  <button type="button" class="fm-phone" data-zoom="${shot(f.shot)}" aria-haspopup="dialog" aria-label="${f.t}">
+                    <span class="fm-screen"><img src="${shot(f.shot)}" alt="" width="585" height="1266" loading="lazy" decoding="async"></span>
+                    <span class="fm-mag" aria-hidden="true">${raw(ZOOM)}</span>
+                  </button>
+                </li>`)}
+              </ul>
+            </div>
             <div class="fm-dots" aria-hidden="true">${FEATURES.map((f, i) => html`<button type="button" tabindex="-1" class="${i === 0 ? 'on' : ''}"></button>`)}</div>
+            <div class="fm-caps">
+              ${FEATURES.map((f, i) => html`<div class="fm-cap ${i === 0 ? 'on' : ''}"><span class="n">0${i + 1}</span><b>${f.t}</b><span class="d">${f.d}</span></div>`)}
+            </div>
           </div>
         </section>
 
@@ -251,7 +260,7 @@
               <p class="s-age"><b>14+</b><span>BREATH is for ages 14 and older for now.</span></p>
             </div>
           </div>
-          <p class="s-breath" aria-hidden="true"><i></i><span id="breath-word" data-i18n-skip>${L('Breathe in', '들이쉬세요')}</span></p>
+          <p class="s-breath" aria-hidden="true"><i></i><span class="breath-word" data-i18n-skip>${L('Breathe in', '들이쉬세요')}</span></p>
         </section>
       </main>
 
@@ -297,22 +306,25 @@
     </div>`.s;
 
     /* ---- shared behaviour + the 3D stage ---- */
-    root.querySelector('#top').insertAdjacentHTML('beforeend', B.site.fallbackArt());   // flat artwork, shown only when WebGL is unavailable (html.no-gl)
+    root.querySelector('#top').insertAdjacentHTML('beforeend', B.site.fallbackArt('ring'));   // flat artwork, shown only when WebGL is unavailable (html.no-gl)
     const site = B.site.init(root);
     const st = stageUp();
-    st.ready.then((ok) => { if (ok && st.refresh) st.refresh(); });
+    const film = window.BreathIntro;                                                    // the opening film (js/intro.js): while it plays the 3D scene waits, then builds itself as the film lifts
+    if (film && film.active && st.hold) st.hold();
+    st.ready.then((ok) => { if (ok && st.refresh) st.refresh(); if (film) film.stageReady(); });
+    if (film) film.onReveal(() => { if (st.entry) st.entry(); });
 
-    /* the breathing label next to the final ring */
-    const word = u.$('#breath-word'); let lastPh = 'in';
+    /* the breathing labels next to the ring (first and last screen) */
+    const words = u.$$('.breath-word'); let lastPh = 'in';
     const breathTimer = setInterval(() => {
       const ph = st.phase ? st.phase() : lastPh;
-      if (ph === lastPh || !word) return;
-      lastPh = ph; word.textContent = ph === 'in' ? L('Breathe in', '들이쉬세요') : L('Breathe out', '내쉬세요');
+      if (ph === lastPh) return;
+      lastPh = ph; words.forEach((w) => { w.textContent = ph === 'in' ? L('Breathe in', '들이쉬세요') : L('Breathe out', '내쉬세요'); });
     }, 250);
 
-    /* the ring stays put while the footer slides over it, so its label is only shown while the last scene is at rest */
-    const endSec = u.$('#start'), tag = u.$('.s-breath'); let tick = false;
-    const place = () => { tick = false; if (endSec && tag) tag.classList.toggle('live', Math.abs(endSec.getBoundingClientRect().top) < innerHeight * 0.2); };
+    /* the ring stays put while the page slides over it, so a label is only shown while its scene is at rest */
+    const tags = u.$$('.s-breath'); let tick = false;
+    const place = () => { tick = false; tags.forEach((tg) => { const sec = tg.parentElement; tg.classList.toggle('live', !!sec && Math.abs(sec.getBoundingClientRect().top) < innerHeight * 0.2); }); };
     const onScroll = () => { if (!tick) { tick = true; requestAnimationFrame(place); } };
     window.addEventListener('scroll', onScroll, { passive: true }); place();
 

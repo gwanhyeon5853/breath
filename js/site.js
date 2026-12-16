@@ -7,8 +7,8 @@
   const qsa = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
   const reduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  /* flat illustration shown instead of the 3D stage when WebGL is unavailable */
-  const fallbackArt = () => '<div class="s-fallback" aria-hidden="true"><svg viewBox="0 0 240 360" role="presentation">' +
+  /* flat illustration shown instead of the 3D stage when WebGL is unavailable: the coral vape character (intro page), or the segmented breathing ring (app) */
+  const deviceArt = () => '<svg viewBox="0 0 240 360" role="presentation">' +
     '<ellipse cx="120" cy="344" rx="78" ry="10" fill="#101614" opacity=".14"/>' +
     '<path d="M90 50C90 32 96 17 106 10Q120 5 134 10C144 17 150 32 150 50Z" fill="#1B2622"/>' +
     '<rect x="72" y="42" width="96" height="82" rx="26" fill="#FFEBD0" fill-opacity=".72" stroke="#fff" stroke-opacity=".8" stroke-width="2"/><rect x="88" y="62" width="64" height="44" rx="15" fill="#FFB648"/>' +
@@ -18,7 +18,20 @@
     '<ellipse cx="101" cy="196" rx="6.5" ry="11.5" fill="#9CF5CF"/><ellipse cx="139" cy="196" rx="6.5" ry="11.5" fill="#9CF5CF"/>' +
     '<path d="M102 228q18 17 36 0" fill="none" stroke="#9CF5CF" stroke-width="5" stroke-linecap="round"/>' +
     '<ellipse cx="88" cy="226" rx="8" ry="5" fill="#FF6A4D" opacity=".55"/><ellipse cx="152" cy="226" rx="8" ry="5" fill="#FF6A4D" opacity=".55"/>' +
-    '<circle cx="120" cy="304" r="16" fill="#FFF6E9"/><circle cx="120" cy="304" r="22" fill="none" stroke="#FFF6E9" stroke-width="4"/></svg></div>';
+    '<circle cx="120" cy="304" r="16" fill="#FFF6E9"/><circle cx="120" cy="304" r="22" fill="none" stroke="#FFF6E9" stroke-width="4"/></svg>';
+  const ringArt = () => {
+    const R = 84, C = 2 * Math.PI * R, W = 27, pitch = C / 10, dash = Math.max(2, pitch * 0.84 - W);       // ten rounded pieces, one of them coral — the same ring the 3D scene builds
+    let a = '', hl = '';
+    for (let i = 0; i < 10; i++) {
+      const rot = i * 36 - 90, col = i === 5 ? '#FF6A4D' : i % 2 ? '#2FCB8B' : '#19B374';
+      a += '<circle cx="120" cy="120" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="' + W + '" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + (C - dash).toFixed(1) + '" transform="rotate(' + rot + ' 120 120)"/>';
+      hl += '<circle cx="120" cy="120" r="' + (R - 6) + '" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (dash * 0.9).toFixed(1) + ' ' + (2 * Math.PI * (R - 6) - dash * 0.9).toFixed(1) + '" transform="rotate(' + (rot + 1.5) + ' 120 120)"/>';
+    }
+    return '<svg viewBox="0 0 240 240" role="presentation"><defs><radialGradient id="fbg"><stop offset="0" stop-color="#A9EBCB" stop-opacity=".95"/><stop offset="1" stop-color="#A9EBCB" stop-opacity=".1"/></radialGradient></defs>' +
+      '<circle cx="120" cy="120" r="112" fill="#A9EBCB" opacity=".09"/><circle cx="120" cy="120" r="44" fill="url(#fbg)" opacity=".7"/>' + a + hl +
+      '<circle cx="214" cy="70" r="6" fill="#FF6A4D"/><circle cx="34" cy="168" r="5" fill="#A9EBCB"/><circle cx="196" cy="198" r="4" fill="#A9EBCB"/></svg>';
+  };
+  const fallbackArt = (kind) => '<div class="s-fallback' + (kind === 'ring' ? ' fb-ring' : '') + '" aria-hidden="true">' + (kind === 'ring' ? ringArt() : deviceArt()) + '</div>';
 
   function init(root, opts) {
     opts = opts || {};
@@ -70,19 +83,48 @@
       });
     }
 
-    /* ---- swipe rows (phones): the dots follow the card in the middle, and tapping a dot scrolls to its card ---- */
+    /* ---- swipe rows (phones): the card in the middle is the live one — its caption shows, its dot lights up, the others step back; tapping a dot scrolls to its card ---- */
     qsa('[data-swipe]', root).forEach((row) => {
-      const track = row.querySelector('.fm-track'), cards = qsa('.fm-card', track || row), dots = qsa('.fm-dots button', row);
+      const track = row.querySelector('.fm-track'), cards = qsa('.fm-card', track || row), dots = qsa('.fm-dots button', row), caps = qsa('.fm-cap', row);
       if (!track || !cards.length) return;
-      let raf = 0;
+      let raf = 0, cur = -1;
       const sync = () => {
         raf = 0; const mid = track.scrollLeft + track.clientWidth / 2; let k = 0, best = Infinity;
-        cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < best) { best = d; k = i; } });
+        cards.forEach((c, i) => {
+          const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < best) { best = d; k = i; }
+          c.style.setProperty('--a', Math.min(1, d / (c.offsetWidth + 14)).toFixed(3));
+        });
+        if (k === cur) return; cur = k;
         dots.forEach((d, i) => d.classList.toggle('on', i === k));
+        caps.forEach((c, i) => c.classList.toggle('on', i === k));
       };
       on(track, 'scroll', () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
+      on(window, 'resize', () => { cur = -1; sync(); });
       dots.forEach((d, i) => on(d, 'click', () => track.scrollTo({ left: cards[i].offsetLeft - (track.clientWidth - cards[i].offsetWidth) / 2, behavior: reduced() ? 'auto' : 'smooth' })));
+      sync();
     });
+
+    /* ---- tap a phone screen → the same screen at full size (a small viewer; Esc, the × or a tap closes it) ---- */
+    let zoom = null;
+    function closeZoom(quick) {
+      if (!zoom) return; const z = zoom; zoom = null;
+      document.removeEventListener('keydown', z.key, true); html.classList.remove('fm-lock');
+      const done = () => { z.el.remove(); if (z.from && z.from.isConnected) z.from.focus({ preventScroll: true }); };
+      if (quick || reduced()) done(); else { z.el.classList.add('out'); setTimeout(done, 190); }
+    }
+    on(root, 'click', (e) => {
+      const b = e.target.closest && e.target.closest('[data-zoom]'); if (!b || zoom) return;
+      const el = document.createElement('div'); el.className = 'fm-zoom'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', b.getAttribute('aria-label') || '');
+      const img = document.createElement('img'); img.src = b.getAttribute('data-zoom'); img.alt = ''; img.decoding = 'async';
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'fm-zoom-x'; x.setAttribute('aria-label', 'Close'); x.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+      const cap = document.createElement('p'); cap.className = 'fm-zoom-cap'; cap.textContent = b.getAttribute('aria-label') || '';
+      el.appendChild(img); el.appendChild(cap); el.appendChild(x);
+      const key = (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); closeZoom(); } else if (ev.key === 'Tab') { ev.preventDefault(); x.focus(); } };
+      document.addEventListener('keydown', key, true);
+      el.addEventListener('click', () => closeZoom());
+      zoom = { el, key, from: b }; html.classList.add('fm-lock'); document.body.appendChild(el); x.focus({ preventScroll: true });
+    });
+    cleanups.push(() => closeZoom(true));
 
     /* ---- which section is on screen → rail dots + dock pills ---- */
     const marks = qsa('.s-rail a, .s-dock a[data-sec]', root);

@@ -1,0 +1,56 @@
+/* ==========================================================================
+   BREATH — the opening film (loading screen) of the app's front page.
+   Markup: #intro in index.html · script: js/intro.js (draws the ring on a canvas, counts the real loading, hands over to the page).
+   It shows once per browser session, only when the page is opened on its front page, never with reduced motion or data-saver
+   (the inline script in <head> decides — without it html never gets .intro-on and none of this is visible).
+   ========================================================================== */
+#intro { display: none; }
+html.intro-on { background: #0E1A16; }
+html.intro-on #intro {
+  display: block; position: fixed; inset: 0; z-index: 9999; overflow: hidden; color: #EAF2EC; cursor: pointer;
+  background: radial-gradient(ellipse 72% 58% at 50% 45%, #18382E 0%, #0F1D18 54%, #070D0B 100%);
+  touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+  animation: inKill 0s linear 16s forwards;                         /* last resort: if the script never finishes, the screen still clears by itself */
+}
+@keyframes inKill { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+@media (prefers-reduced-motion: reduce) { html.intro-on #intro { display: none; } }
+
+#intro .in-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* the word, inside the ring (set letter by letter; breathes with the ring through --br) */
+#intro .in-mid { position: absolute; left: var(--cx, 50%); top: var(--cy, 45%); transform: translate(-50%, -50%) scale(calc(.97 + .06 * var(--br, 0))); white-space: nowrap; text-align: center; transition: opacity .7s ease, transform .8s cubic-bezier(.22, .8, .24, 1), filter .7s ease; }
+#intro .in-word { display: block; font: 700 calc(var(--R, 110px) * .36) / 1 "Space Grotesk", "Pretendard Variable", system-ui, sans-serif; letter-spacing: .02em; color: #F2F8F2; text-shadow: 0 0 calc(var(--R, 110px) * .3) rgba(120, 240, 190, calc(.12 + .22 * var(--br, 0))); }
+#intro .in-word i { display: inline-block; font-style: normal; opacity: 0; transform: translateY(.5em); filter: blur(8px); animation: inLet .95s cubic-bezier(.22, .8, .24, 1) forwards; animation-delay: calc(.3s + var(--k) * .08s); }
+#intro .in-word .dot { color: #19B374; }
+@keyframes inLet { to { opacity: 1; transform: none; filter: blur(0); } }
+
+/* under the ring: which half of the breath it is — then, at the end, the sentence */
+#intro .in-below { position: absolute; left: 0; right: 0; top: calc(var(--cy, 45%) + var(--R, 110px) * 1.2 + clamp(18px, 4.5svh, 40px)); display: grid; justify-items: center; padding: 0 28px; text-align: center; transition: opacity .5s ease; }
+#intro .in-cue, #intro .in-tag { grid-area: 1 / 1; transition: opacity .55s ease, transform .6s cubic-bezier(.22, .8, .24, 1); }
+#intro .in-cue { display: inline-flex; align-items: center; gap: 11px; height: 1.4em; font: 600 12.5px / 1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .24em; text-transform: uppercase; color: #A9EBCB; opacity: 0; animation: inFade .9s ease .9s forwards; }
+#intro .in-cue i { width: 8px; height: 8px; border-radius: 50%; background: #A9EBCB; transform: scale(calc(.6 + .9 * var(--br, 0))); opacity: calc(.45 + .55 * var(--br, 0)); }
+#intro .in-cue span { transition: opacity .22s ease; }
+#intro .in-cue.sw span { opacity: 0; }
+#intro .in-tag { margin: 0; max-width: 16em; font: 650 clamp(18px, 4.9vw, 27px) / 1.34 "Space Grotesk", "Pretendard Variable", system-ui, sans-serif; letter-spacing: -.02em; color: #EAF2EC; opacity: 0; transform: translateY(12px); text-wrap: balance; }
+#intro.fin .in-cue { opacity: 0 !important; animation: none; }
+#intro.fin .in-tag { opacity: 1; transform: none; transition-delay: .2s; }
+#intro:lang(ko) .in-cue { font: 650 15px / 1 "Pretendard Variable", system-ui, sans-serif; letter-spacing: .04em; text-transform: none; }
+#intro:lang(ko) .in-tag { font-family: "Pretendard Variable", system-ui, sans-serif; letter-spacing: -.03em; word-break: keep-all; }
+
+/* the count (the real loading), a hint how to skip, and a hairline of progress along the bottom edge */
+#intro .in-foot { position: absolute; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: space-between; align-items: baseline; padding: 0 clamp(22px, 4.4vw, 68px); font: 500 12px / 1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .22em; color: rgba(220, 238, 223, .52); transition: opacity .4s ease; }
+#intro .in-count { opacity: 0; animation: inFade .8s ease .2s forwards; font-variant-numeric: tabular-nums; }
+#intro .in-skip { opacity: 0; animation: inFade .8s ease 1.3s forwards; letter-spacing: .1em; }
+#intro:lang(ko) .in-skip { font-family: "Pretendard Variable", system-ui, sans-serif; letter-spacing: .02em; font-size: 13px; }
+#intro .in-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255, 255, 255, .07); }
+#intro .in-bar i { display: block; height: 100%; background: linear-gradient(90deg, #19B374, #A9EBCB); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+@keyframes inFade { to { opacity: 1; } }
+
+/* the way out: the ring opens up around you while the whole screen dissolves into the page */
+#intro.out { opacity: 0; pointer-events: none; transition: opacity .85s ease .05s; }
+#intro.out.fast { transition-duration: .45s; transition-delay: 0s; }
+#intro.out .in-mid { opacity: 0; transform: translate(-50%, -50%) scale(1.5); filter: blur(6px); }
+#intro.out .in-below, #intro.out .in-foot { opacity: 0; }
+
+/* while the film plays, the page behind it keeps its text hidden — it rises into place just as the film lifts (js/intro.js removes .intro-hold) */
+html.intro-hold.s-js [data-r], html.intro-hold.s-js [data-r].in { opacity: 0; transform: translateY(28px); transition: none; }

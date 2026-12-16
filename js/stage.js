@@ -11,6 +11,9 @@
  *   wave    (automatic)         an "urge" swell travels across, peaks and flattens out — urges pass
  *   stairs  data-steps="N"      one more step for each highlighted step  (data-param="full": every step and the flag)
  *   ring    data-param="fuse"   the segments close ranks and melt into ONE ring with a breathing core (driven by how near the page end is)
+ * Opening film (js/intro.js, front page only): the page calls  stage.hold()  before the scene is ready, so nothing builds behind the film;
+ *   the scene's materials are pre-compiled (compileAsync) while the film plays, and  stage.entry()  — called when the film starts to fade —
+ *   lets the first object assemble itself over ~1.9 s. A 14 s timer starts it anyway if entry() never comes.
  * Nothing here talks to a server. No WebGL / data-saver → class "no-gl" on <html> and the page shows its flat fallback.
  */
 (function () {
@@ -268,7 +271,8 @@
       const t = e.t, bb = e.b, flat = !!e.reduced, A = actors[e.na], Bq = actors[e.nb];
       const leave = e.hideA ? null : e.na, arrive = e.hideB ? null : e.nb, sm = sstep(0.3, 0.7, bb);
       const S = {};
-      if (leave && leave === arrive) S[leave] = { mode: 0, u: 0, p: lerp(e.pa, e.pb, bb), flat };
+      const en = e.entry == null ? 1 : e.entry;
+      if (leave && leave === arrive) S[leave] = en < 1 ? { mode: 2, u: en, p: lerp(e.pa, e.pb, bb), flat } : { mode: 0, u: 0, p: lerp(e.pa, e.pb, bb), flat };
       else {
         if (leave) S[leave] = { mode: 1, u: flat ? sm : clamp(bb / 0.62, 0, 1), p: e.pa, flat };
         if (arrive) S[arrive] = { mode: 2, u: flat ? sm : clamp((bb - 0.38) / 0.62, 0, 1), p: e.pb, flat };
@@ -284,7 +288,7 @@
       const rwA = e.na === 'ring' && !e.hideA ? 1 - bb : 0, rwB = e.nb === 'ring' && !e.hideB ? bb : 0, rw = rwA + rwB;
       const fz = rw > 0.001 ? (rwA * e.pa + rwB * e.pb) / rw : 0;
       /* backdrop: a soft glow behind, a soft shadow under */
-      const fa = e.hideA ? 0 : 1, fb = e.hideB ? 0 : 1, vis = (1 - bb) * fa + bb * fb;
+      const fa = e.hideA ? 0 : 1, fb = e.hideB ? 0 : 1, vis = ((1 - bb) * fa + bb * fb) * sstep(0, 0.7, en);
       glow.material.color.setHex(A.gc).lerp(C.setHex(Bq.gc), bb); glow.material.opacity = 0.8 * vis; glow.scale.setScalar(lerp(A.gs, Bq.gs, bb));
       const gw = lerp(A.gw, Bq.gw, bb); shadow.position.y = lerp(A.gy, Bq.gy, bb); shadow.scale.set(gw, gw * 0.22, 1); shadow.material.opacity = 0.16 * vis * lerp(A.sh, Bq.sh, bb) * (1 - 0.9 * sstep(0.3, 1, fz) * rw);
     }
@@ -304,6 +308,11 @@
     const listeners = [];
     const on = (t, ev, fn, o) => { t.addEventListener(ev, fn, o); listeners.push([t, ev, fn, o]); };
     const api = { destroy() { alive = false; cancelAnimationFrame(raf); listeners.forEach(([t, ev, fn, o]) => t.removeEventListener(ev, fn, o)); if (ro) ro.disconnect(); host.remove(); if (api.renderer) { api.renderer.dispose(); api.renderer.forceContextLoss && api.renderer.forceContextLoss(); } root.classList.remove('has-gl'); }, ready: null };
+
+    /* the opening film (js/intro.js) can ask the stage to hold back: nothing is drawn until entry() — then the first object builds itself from its pieces */
+    let holdEntry = false, entryT0 = 0;
+    api.hold = () => { holdEntry = true; entryT0 = 0; setTimeout(() => { if (holdEntry && !entryT0) entryT0 = performance.now(); }, 14000); };   // never stay empty, whatever happens to the film
+    api.entry = () => { if (holdEntry && !entryT0) entryT0 = performance.now(); };
 
     const conn = navigator.connection || {};
     if (!webglOK() || conn.saveData) { host.remove(); root.classList.add('no-gl'); api.ready = Promise.resolve(false); return api; }
@@ -325,6 +334,7 @@
 
       const field = build(T), LY = field.layouts, holder = new T.Group(); holder.add(field.group); scene.add(holder);
       root.classList.add('has-gl');
+      try { const pre = renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera)); pre.catch(() => {}); } catch (e) { /* the first frame compiles them instead */ }
 
       let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 800 ? 1.6 : 2);
       function resize() {
@@ -430,13 +440,15 @@
         ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 4)); ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 4));
         if (!reduced) tNow += dt; const t = reduced ? 1.7 : tNow;
 
+        let ent = 1;
+        if (holdEntry) { ent = entryT0 ? clamp((performance.now() - entryT0) / 1900, 0, 1) : 0; if (ent >= 1) holdEntry = false; }
         if (n) {
           const i0 = clamp(Math.floor(spos + 1e-6), 0, n - 1), bm = i0 >= n - 1 ? 0 : clamp(spos - i0, 0, 1), SA = scenes[i0], SB = bm > 0.0005 ? scenes[i0 + 1] : SA;
           const hideA = !SA.actor, hideB = !SB.actor, pA = SA.actor ? place(SA, aspect) : null, pB = SB.actor ? place(SB, aspect) : null;
           const plA = pA || pB || lastPl, plB = pB || pA || lastPl; if (pA || pB) lastPl = bm < 0.5 ? plA : plB;
           const na = SA.actor || SB.actor || 'drift', nb = SB.actor || SA.actor || 'drift';
           let qa = sp[i0], qb = SB === SA ? qa : sp[i0 + 1]; if (hideA) qa = qb; if (hideB) qb = qa;
-          field.update({ t, na, nb, pa: qa, pb: qb, b: SB === SA ? 0 : bm, hideA, hideB, reduced });
+          field.update({ t, na, nb, pa: qa, pb: qb, b: SB === SA ? 0 : bm, hideA, hideB, reduced, entry: ent });
           holder.position.set(lerp(plA.x, plB.x, bm), lerp(plA.y, plB.y, bm), 0);
           holder.scale.setScalar(Math.max(0.0001, lerp(plA.fit, plB.fit, bm)));
         }
