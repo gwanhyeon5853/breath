@@ -14,7 +14,18 @@
   <meta property="og:url" content="https://gwanhyeon.kr/breath/about/">
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary">
+  <!-- Opening film (the same loading screen as the app): plays once per browser session, only when this page is opened without a #hash, never with reduced motion or data-saver. ?intro plays it again. -->
+  <script>
+    (function () {
+      try {
+        var d = document.documentElement, c = navigator.connection || {}, force = /[?&]intro\b/.test(location.search);
+        if (location.hash === '' && window.self === window.top && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && !c.saveData && (force || !sessionStorage.getItem('breath.intro.about'))) d.className += ' intro-on intro-hold';
+      } catch (e) { /* storage blocked: no film */ }
+    })();
+  </script>
+  <noscript><style>#intro { display: none !important; }</style></noscript>
   <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="../css/intro.css">
   <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/site.css">
   <link rel="stylesheet" href="../css/vape.css">          <!-- the character's animations (same file the app uses) -->
@@ -22,6 +33,15 @@
   <link rel="stylesheet" href="../css/about-game.css">
 </head>
 <body class="site about">
+  <!-- Opening film: only visible while html.intro-on is set (see the script in <head>); drawn by js/intro.js -->
+  <div id="intro" data-key="breath.intro.about" aria-hidden="true" data-i18n-skip>
+    <canvas class="in-cv"></canvas>
+    <div class="in-mid"><span class="in-word"><i style="--k:0">B</i><i style="--k:1">R</i><i style="--k:2">E</i><i style="--k:3">A</i><i style="--k:4">T</i><i style="--k:5">H</i><i class="dot" style="--k:6">.</i></span></div>
+    <div class="in-below"><p class="in-cue"><i></i><span></span></p><p class="in-tag"></p></div>
+    <div class="in-foot"><span class="in-count"><span class="in-n">000</span> %</span><span class="in-skip"></span></div>
+    <div class="in-bar"><i></i></div>
+  </div>
+  <script src="../js/intro.js"></script>
   <a class="skip" href="#main" data-i="skip">본문으로 건너뛰기</a>
 
   <header class="s-head" id="nav">

@@ -7,6 +7,7 @@
  *
  * When it plays (the inline script in index.html's <head> decides and sets html.intro-on):
  *   once per browser session, only when the page is opened on its front page (#/ or no hash), not with reduced motion or data-saver.
+ *   The intro page (about/) plays the same film too — on its own session mark (data-key on #intro), only when opened without a #hash.
  *   ?intro in the address forces it again (to show it to someone).  A tap, click, Esc, Enter or Space skips it.
  * Fail-safes: it never waits longer than MAX seconds for anything; if this script dies, css/intro.css clears the screen after 16 s.
  * The page (js/pages/landing.js) talks to it through window.BreathIntro:  active · stageReady() · onReveal(fn).
@@ -25,7 +26,7 @@
   var cv = el.querySelector('.in-cv'), ctx = cv && cv.getContext && cv.getContext('2d');
   if (!ctx) { revealed = true; html.classList.remove('intro-on', 'intro-hold'); return; }
   api.active = true;
-  try { sessionStorage.setItem('breath.intro', '1'); } catch (e) { /* private mode */ }
+  try { sessionStorage.setItem(el.getAttribute('data-key') || 'breath.intro', '1'); } catch (e) { /* private mode */ }       // each page (the app, the intro page) has its own "already shown" mark
 
   var TAU = Math.PI * 2, MIN = 2.0, MAX = 8, PERIOD = 2.4, T0 = 0.35;
   var clamp = function (x, a, b) { return Math.min(b, Math.max(a, x)); };

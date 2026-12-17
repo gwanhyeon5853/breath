@@ -229,3 +229,11 @@ html[lang="ko"] .site .fx-end .fx-h-lg { line-height: 1.12; }
 @media (prefers-reduced-motion: reduce) {
   .fx-step, .fx-step > *, .fx-step.on > * { transition: none; }
 }
+
+/* the opening film (js/intro.js): the first screen's words wait behind it and rise into place as it lifts */
+.about .s-hero .s-panel > * { transition: opacity .9s cubic-bezier(.22, .8, .24, 1), transform .9s cubic-bezier(.22, .8, .24, 1); }
+.about .s-hero .s-panel > :nth-child(2) { transition-delay: .08s; }
+.about .s-hero .s-panel > :nth-child(3) { transition-delay: .16s; }
+.about .s-hero .s-panel > :nth-child(4) { transition-delay: .24s; }
+.about .s-hero .s-panel > :nth-child(n+5) { transition-delay: .32s; }
+html.intro-hold .about .s-hero .s-panel > * { opacity: 0; transform: translateY(26px); transition: none; }

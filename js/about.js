@@ -157,5 +157,10 @@
 
   /* scroll behaviours (header, reveal, sticky step lists, rail, dock) + the 3D stage */
   if (window.BREATH && BREATH.site) BREATH.site.init(document);
-  if (window.BREATH && BREATH.stage) BREATH.stage.start({ base: '../' });
+  if (window.BREATH && BREATH.stage) {
+    const st = BREATH.stage.start({ base: '../' }), film = window.BreathIntro;       // the opening film (js/intro.js): while it plays the 3D scene waits, then builds itself as the film lifts
+    if (film && film.active && st.hold) st.hold();
+    st.ready.then((ok) => { if (ok && st.refresh) st.refresh(); if (film) film.stageReady(); });
+    if (film) film.onReveal(() => { if (st.entry) st.entry(); });
+  }
 })();
