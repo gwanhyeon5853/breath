@@ -374,7 +374,7 @@
         renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); measure(); need = true;
       }
       const ALIAS = { bubbles: 'drift' };
-      let scenes = [], sheets = [], docH = 0, need = true, tNow = 0, spos = -1, sp = [], lastPl = { x: 0, y: 0, fit: 1 };
+      let scenes = [], sheets = [], docH = 0, need = true, tNow = 0, spos = -1, spm = -1, sp = [], lastPl = { x: 0, y: 0, fit: 1 };
       function measure() {
         const sy = window.scrollY || 0;
         const vh = window.innerHeight || 800, real = [];
@@ -474,13 +474,14 @@
           else if (s.actor === 'stairs') v = s.steps ? Math.min(s.steps, Math.floor(p * s.steps) + 1) / s.steps : sstep(0.15, 0.85, p);
           s.tp = v;
         });
-        const kk = reduced ? 1 : 1 - Math.exp(-dt * 6.5), kv = reduced ? 1 : 1 - Math.exp(-dt * 7);
+        const kk = reduced ? 1 : 1 - Math.exp(-dt * 6.5), kv = reduced ? 1 : 1 - Math.exp(-dt * 10);
         const tr = track(cy), target = tr.i + tr.b;
-        if (spos < 0 || sp.length !== n) { sp = scenes.map((s) => s.tp); spos = target; }
+        if (spos < 0 || sp.length !== n) { sp = scenes.map((s) => s.tp); spos = target; spm = target; }
         else {
           scenes.forEach((s, i) => { sp[i] += (s.tp - sp[i]) * kk; });
-          if (Math.abs(target - spos) > 2.2) spos = target - Math.sign(target - spos) * 2.2;     // a long jump (menu link) sweeps through at most two shapes
-          spos += (target - spos) * kv;
+          if (Math.abs(target - spm) > 2.2) spm = target - Math.sign(target - spm) * 2.2;       // a long jump (menu link) sweeps through at most two shapes
+          if (Math.abs(target - spos) > 2.2) spos = target - Math.sign(target - spos) * 2.2;
+          spm += (target - spm) * kv; spos += (spm - spos) * kv;                                 // two soft steps in a row: the shape eases in as scrolling starts and eases out as it stops (one step starts abruptly)
         }
         ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 4)); ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 4));
         if (!reduced) tNow += dt; const t = reduced ? 1.7 : tNow;

@@ -299,3 +299,14 @@
   .opt { padding: 10px 12px; font-size: 15.5px; }
   .opt-ic { width: 34px; height: 34px; }
 }
+
+/* Phones: a few last comfort details */
+@media (max-width: 760px) {
+  .search input { font-size: 16px; }                    /* the Learn search was 15.5px → iOS Safari zoomed the whole page when it was tapped */
+}
+@media (hover: none) and (max-width: 760px) {
+  /* with the grey tap flash gone, a pressed control should still answer the finger */
+  .tabbar a, .tabbar button { transition: transform .16s var(--ease), color .2s; }
+  .tabbar a:active, .tabbar button:active { transform: scale(.93); }
+  .opt:active, .chip:active { transform: scale(.985); }
+}

@@ -59,3 +59,6 @@
   --ease: cubic-bezier(.22, .8, .24, 1);
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
+
+/* touch comfort (shared by the app and the about page): no grey flash behind a tapped link/button, and no double-tap-to-zoom wait on controls (panning and pinch-zoom still work) */
+a, button, summary, label, select, [role="button"], input[type="checkbox"], input[type="radio"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
