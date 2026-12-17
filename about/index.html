@@ -109,53 +109,82 @@
       </div>
     </section>
 
-    <!-- 2 · meet your vape: the playable demo (an opaque sheet) -->
-    <div class="s-sheet sheet-game" id="meet">
-      <section class="game">
-        <div class="s-box wide">
-          <p class="s-eyebrow"><i>02</i><span data-i="e.play">직접 해 보기</span></p>
-          <h2 class="s-h2 game-h" data-i="g.h">나의 vape 만나기</h2>
-          <p class="s-lead" data-i="g.lead">내가 떠나보내려는 전담을 캐릭터로 만들어요. 체크리스트를 하나 해낼 때마다 한 대 맞고, 금이 가다가 — 목표일에 산산조각 나요.</p>
-          <p class="g-tip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><span data-i="g.tip">캐릭터를 눌러 보세요. 3D로 크게 돌려 볼 수 있어요.</span></p>
-
-          <div class="arena" id="arena">
-            <div class="arena-stage" id="g-stage">
-              <div class="a-top"><span class="a-sticker" id="g-sticker"></span><span class="a-mood" id="g-mood"></span></div>
-              <div class="a-char" id="g-char"></div>
-              <div class="a-who"><div class="a-tag" id="g-tag"></div><button type="button" class="a-3d" id="g-3d"></button></div>
+    <!-- 2 · meet your vape: ONE pinned stage with the real 3D vape you can drag, plus the pickers (type · flavour · colour) and the little game, one step at a time.
+         The 3D picture is its own canvas inside this section (js/about-game.js + js/vape3d.js + js/fruit3d.js); the shared 3D stage shows nothing here (data-stage="none"). -->
+    <section class="s-sticky fx-pin mv-pin" id="meet" data-stage="none:l" style="--n:5">
+      <div class="s-pin">
+        <div class="s-wrap has-3d">
+          <div class="mv-stage" id="g-stage">
+            <div class="mv-glow" aria-hidden="true"></div>
+            <div class="a-char" id="g-char"></div>
+            <div class="a-top"><div class="a-tag" id="g-tag"></div><span class="a-mood" id="g-mood"></span></div>
+            <div class="mv-low">
               <div class="a-bubble" id="g-say" aria-live="polite"></div>
-              <div class="a-ko" id="g-ko" aria-hidden="true">K.O.</div>
+              <div class="mv-hp" id="g-hud">
+                <b class="h-dday" id="h-dday"></b>
+                <div class="bar" role="progressbar" aria-label="HP" aria-valuemin="0" aria-valuemax="100"><i id="h-bar"></i></div>
+                <span class="h-hp" id="h-hp"></span>
+              </div>
             </div>
-            <div class="arena-side">
-              <div class="a-hud" id="g-hud"></div>
-              <div class="a-sec" id="g-win" hidden></div>
-              <div class="a-sec" id="g-build">
-                <h3 data-i="g.s1">1 · 만들어 보기</h3>
+            <div class="a-ko" id="g-ko" aria-hidden="true">K.O.</div>
+          </div>
+          <div class="fx-sheet">
+            <div class="fx-prog" aria-hidden="true"></div>
+            <div class="fx-stack">
+              <div class="fx-step on fx-intro" data-k="m0">
+                <p class="s-eyebrow"><i>02</i><span data-i="e.play">직접 해 보기</span></p>
+                <h2 class="fx-h fx-h-lg" data-i="m0.h">나의 vape<br>만나기</h2>
+                <p class="fx-d" data-i="g.lead">내가 떠나보내려는 전담을 캐릭터로 만들어요. 체크리스트를 하나 해낼 때마다 한 대 맞고, 금이 가다가 — 목표일에 산산조각 나요.</p>
+                <p class="g-tip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><span data-i="g.tip">끌어서 돌려 보고, 눌러서 묘기를 시켜 보세요.</span></p>
+                <p class="fx-fine" data-i="g.fine">게임은 동기를 돕는 장치일 뿐이에요. HP는 게임 점수이고 건강 수치가 아니에요. 맛과 색은 꾸미기일 뿐, 피우도록 부추기지 않아요. 금연을 보장하거나 의학적 효과를 약속하지 않아요.</p>
+                <p class="a-sticker-row"><span class="a-sticker" id="g-sticker"></span></p>
+              </div>
+              <div class="fx-step" data-k="shape">
+                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7.5" y="3" width="9" height="18" rx="3.2"/><path d="M10.5 7h3M12 15v.01"/></svg></span><b data-i="m1.t">종류</b><i>1 / 4</i></p>
+                <h3 class="fx-h" data-i="m1.h">어떤 모양이에요?</h3>
+                <p class="fx-d" data-i="m1.d">일곱 가지 중에 골라요. 이름도 지어 주세요.</p>
+                <input class="g-name" id="g-name" maxlength="12" autocomplete="off">
                 <div class="shapes" id="g-shapes" role="radiogroup" aria-label="Type"></div>
+              </div>
+              <div class="fx-step" data-k="flavour">
+                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2C9.4 6.4 5 7.6 5 12.6c0 4 2.8 8.4 5.2 8.4 1 0 1.2-.6 1.8-.6s.8.6 1.8.6c2.4 0 5.2-4.4 5.2-8.4 0-5-4.4-6.2-7-4.4z"/><path d="M12 8.2c0-2 1-3.8 3-4.7"/></svg></span><b data-i="m2.t">맛</b><i>2 / 4</i></p>
+                <h3 class="fx-h" data-i="m2.h">무슨 맛이에요?</h3>
+                <p class="fx-d" data-i="m2.d">54가지 모두 3D예요. 맛은 꾸미기일 뿐이에요.</p>
+                <div class="a-fl">
+                  <div class="g-tabs" id="g-tabs" role="tablist"></div>
+                  <div class="g-fl" id="g-fl" role="radiogroup"></div>
+                  <div class="a-fl-top"><span class="a-fl-name" id="g-fl-name"></span><button type="button" class="gchip g-ice" id="g-ice" role="switch" aria-checked="false"></button></div>
+                </div>
+              </div>
+              <div class="fx-step" data-k="colour">
+                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z"/><path d="M9.5 14a2.6 2.6 0 0 0 2.5 2.4"/></svg></span><b data-i="m3.t">색</b><i>3 / 4</i></p>
+                <h3 class="fx-h" data-i="m3.h">무슨 색이에요?</h3>
+                <p class="fx-d" data-i="m3.d">열두 가지 중에 골라요. 고르기 힘들면 ‘아무거나’도 있어요.</p>
                 <div class="swatches" id="g-sw" role="radiogroup" aria-label="Colour"></div>
                 <button type="button" class="gchip" id="g-rand"></button>
               </div>
-              <div class="a-sec" id="g-play">
-                <h3 data-i="g.s2">2 · 오늘의 체크리스트</h3>
-                <p class="a-hint" data-i="g.s2d">하나 할 때마다 캐릭터가 한 대 맞아요 (−1 HP).</p>
-                <ul class="quests" id="g-list"></ul>
-                <div class="a-actions">
-                  <button type="button" class="gbtn" id="g-next"></button>
-                  <button type="button" class="gbtn gbtn-ghost" id="g-reset"></button>
+              <div class="fx-step" data-k="play">
+                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2.6"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><b data-i="m4.t">하루씩</b><i>4 / 4</i></p>
+                <h3 class="fx-h" data-i="m4.h">하루씩 보내 봐요</h3>
+                <p class="fx-d" data-i="m4.d">체크리스트를 하나 하면 한 대 맞아요. 하루가 지나면 HP가 더 줄어요.</p>
+                <div id="g-play">
+                  <ul class="h-stats"><li><b id="h-v1"></b><span id="h-l1"></span></li><li><b id="h-v2"></b><span id="h-l2"></span></li><li><b id="h-v3"></b><span id="h-l3"></span></li></ul>
+                  <p class="h-dtext"><b id="h-d1"></b><span id="h-d2"></span></p>
+                  <ul class="quests" id="g-list"></ul>
+                  <div class="a-actions">
+                    <button type="button" class="gbtn" id="g-next"></button>
+                    <button type="button" class="gbtn gbtn-ghost" id="g-reset"></button>
+                  </div>
+                  <p class="a-hint" id="g-hint"></p>
                 </div>
-                <p class="a-hint" id="g-hint"></p>
+                <div class="a-win" id="g-win" hidden></div>
               </div>
             </div>
           </div>
-
-          <p class="s-fine" data-i="g.fine">게임은 동기를 돕는 장치일 뿐이에요. HP는 게임 점수이고 건강 수치가 아니에요. 맛과 색은 꾸미기일 뿐, 피우도록 부추기지 않아요. 금연을 보장하거나 의학적 효과를 약속하지 않아요.</p>
-          <div class="s-btns game-cta">
-            <a class="s-btn s-btn-ink s-btn-lg" href="../index.html#/try"><span data-i="g.cta">내 vape 진짜로 만나기</span> <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-            <span class="s-note" data-i="g.ctanote">가입 없이 데모로 바로 만들어 볼 수 있어요.</span>
-          </div>
         </div>
-      </section>
-    </div>
+        <nav class="fx-nav" aria-label="Steps"></nav>
+      </div>
+    </section>
 
     <!-- 3 · what is inside: ONE pinned stage. The 3D picture changes with each feature (js/stage.js reads data-seq) while its short text takes the left or the right side in turn (js/about-tour.js) -->
     <section class="s-sticky fx-pin" id="inside" data-seq="app:r,sos:l,home:r,vape:l,games:r,coach:l,checkin:r,journey:l,learn:r,support:l,privacy:r" style="--n:11">
@@ -406,7 +435,8 @@
   <script src="../js/config.js"></script>
   <script>window.BREATH = window.BREATH || {}; BREATH.u = { reduceMotion: function () { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } };</script>
   <script src="../js/vape-art.js"></script>           <!-- the same character artwork the app uses -->
-  <script src="../js/vape3d.js"></script>             <!-- the same real-3D view as the app (three.js is only fetched when somebody opens it) -->
+  <script src="../js/vape3d.js"></script>
+  <script src="../js/fruit3d.js"></script>            <!-- the fifty-four flavours as little 3D fruit (used by the playground in section 02) -->             <!-- the same real-3D view as the app (three.js is only fetched when somebody opens it) -->
   <script src="../js/spotlight.js"></script>
   <script src="../js/site.js"></script>
   <script src="../js/stage-features.js"></script>    <!-- the eleven pictures of the feature tour (plugs into the 3D stage) -->

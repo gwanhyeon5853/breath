@@ -255,29 +255,39 @@
   }
 
   /* ---------- mount: put the model on a canvas and make it alive ---------- */
+  /* options:  host, opts (the vape, as for B.vapeArt.svg), tint, calm, onTap, onMiss, onPulse, isAlive      — the up-close view
+   *           studio:true (the intro page's playground) adds: className, fruit (flavour id), ice, onFruit
+   * the returned api:  canvas, calm, intro(), tap(), destroy()   and, for the studio:
+   *           update(opts) → Promise     swap the vape for one with new shape / colour / flavour / cracks (the old one stays until the new one is ready)
+   *           setFruit(id, ice)          a 3D fruit stands beside the vape (js/fruit3d.js), with ice cubes round it when ice is on
+   *           hit()                      a wobble, a flash and sparks (the cracks arrive with the next update())
+   *           shatter(done)              it bursts into pieces that fall, bounce and pile up; done() when they have settled
+   *           pause() / resume()         stop drawing while it is scrolled out of sight */
   async function mount(o) {
     if (!canGL() || !o || !o.host || !o.opts) return null;
     const A = B.vapeArt; if (!A || !A.model) return null;
     try { await loadThree(); } catch (e) { return null; }
-    const T = window.THREE;
-    const m = A.model(o.opts);
+    const T = window.THREE, studio = !!o.studio;
+    let m = A.model(o.opts), curOpts = o.opts;
     const scale = innerWidth < 800 ? 3 : 4;
-    let texF, texB;
-    try {
+    const mkTex = async (opts, mm) => {
       const [cf, cb] = await Promise.all([
-        rasterize(A.svg(Object.assign({}, o.opts, { anim: false, flat3d: true, shadow: false, hit: false })), m.W, m.H, scale),
-        rasterize(A.svg(Object.assign({}, o.opts, { anim: false, flat3d: true, shadow: false, hit: false, faceless: true })), m.W, m.H, scale),
+        rasterize(A.svg(Object.assign({}, opts, { anim: false, flat3d: true, shadow: false, hit: false })), mm.W, mm.H, scale),
+        rasterize(A.svg(Object.assign({}, opts, { anim: false, flat3d: true, shadow: false, hit: false, faceless: true })), mm.W, mm.H, scale),
       ]);
-      texF = new T.CanvasTexture(cf); texB = new T.CanvasTexture(cb);
-    } catch (e) { return null; }
+      return [new T.CanvasTexture(cf), new T.CanvasTexture(cb)];
+    };
+    let texF, texB;
+    try { [texF, texB] = await mkTex(o.opts, m); } catch (e) { return null; }
     if (o.isAlive && !o.isAlive()) return null;
 
-    const canvas = document.createElement('canvas'); canvas.className = 'spot-3d'; canvas.setAttribute('aria-hidden', 'true');
+    const canvas = document.createElement('canvas'); canvas.className = o.className || 'spot-3d'; canvas.setAttribute('aria-hidden', 'true');
     let renderer;
     try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { return null; }
     renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = T.SRGBColorSpace;
     const aniso = renderer.capabilities.getMaxAnisotropy();
-    [texF, texB].forEach((t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(8, aniso); t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; });
+    const cfgTex = (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(8, aniso); t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; return t; };
+    cfgTex(texF); cfgTex(texB);
     let built;
     try { built = build(T, m, texF, texB); } catch (e) { if (window.console) console.error('[vape3d]', e && e.stack || e); renderer.dispose(); return null; }
     const scene = new T.Scene(), pm = new T.PMREMGenerator(renderer);
@@ -298,46 +308,130 @@
     const ring = new T.Mesh(new T.RingGeometry(0.92, 1, 72).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: new T.Color(o.tint || '#19B374').lerp(new T.Color(0xffffff), 0.5), transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
     ring.visible = false; scene.add(ring);
     const sparks = particles(T, 220, true, true), mist = particles(T, 40, false, true); scene.add(mist.pts); scene.add(sparks.pts);
-
-    /* camera: fit the whole model in the middle ~72% of the canvas height */
-    const tanH = Math.tan(FOV * Math.PI / 360), dist = (built.height / 0.7) / (2 * tanH) + built.width * 0.25;
-    camera.position.set(0, 0, dist); camera.lookAt(0, 0, 0);
-    const fl = built.floorY - 0.02; shadow.position.y = fl; shadow.scale.set(Math.max(built.width, 1.1) * 1.25, 1, Math.max(built.width, 1.1) * 0.9); ring.position.y = fl + 0.01;
     const pal = ['#FFFFFF', '#FFD166', o.tint || '#19B374', B.vapeArt.mix(m.liquid, '#ffffff', 0.35), '#FF6A4D'].map((h) => new T.Color(h));
+    const hitPal = ['#FFFFFF', '#FFD166', '#FF6A4D', '#FF9680'].map((h) => new T.Color(h));
 
-    let W = 0, Hh = 0;
+    /* camera: fit the whole model in the middle ~72% of the canvas height (the studio also leaves room for the fruit beside it and follows the canvas shape) */
+    const tanH = Math.tan(FOV * Math.PI / 360);
+    let dist = 6, distT = 6, cx = 0, cxT = 0, fl = 0, W = 0, Hh = 0;
+    const fr = { rig: new T.Group(), spin: new T.Group(), group: null, id: '', size: 0.9, x: 1, z: 0.28, age: 9, hop: -1, tok: 0, shadow: null, color: new T.Color('#FFFFFF') };
+    function fit(snap) {
+      const aspect = camera.aspect || 1; let x0 = -built.width / 2, x1 = built.width / 2;
+      if (studio && fr.group) { x0 = Math.min(x0, fr.x - fr.size * 0.62); x1 = Math.max(x1, fr.x + fr.size * 0.62); }
+      if (studio) { distT = Math.max((built.height * 1.1 / 0.82) / (2 * tanH), ((x1 - x0) / 0.84) / (2 * tanH * aspect)) + built.width * 0.25; cxT = (x0 + x1) / 2; }
+      else { distT = (built.height / 0.7) / (2 * tanH) + built.width * 0.25; cxT = 0; }
+      if (snap) { dist = distT; cx = cxT; }
+    }
+    function place() {
+      fl = built.floorY - 0.02; shadow.position.y = fl; ring.position.y = fl + 0.01; shadow.scale.set(Math.max(built.width, 1.1) * 1.25, 1, Math.max(built.width, 1.1) * 0.9);
+      fr.size = clamp(built.height * 0.4, 0.75, 1.2); fr.x = (m.bottle ? -1 : 1) * (built.width / 2 + fr.size * 0.58 + 0.08); fit(false);
+    }
+    place(); fit(true); camera.position.set(cx, 0, dist);
+
     const dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 800 ? 1.6 : 2);
     function resize() {
-      const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h || (w === W && h === Hh)) return; W = w; Hh = h;
-      renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+      const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h || (w === W && h === Hh)) return; const first = !W; W = w; Hh = h;
+      renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); fit(first);
       const u = renderer.domElement.height / (2 * tanH); sparks.mt.uniforms.uScale.value = u; mist.mt.uniforms.uScale.value = u;
     }
     o.host.appendChild(canvas); resize();
     const ro = window.ResizeObserver ? new ResizeObserver(resize) : null; if (ro) ro.observe(canvas);
 
+    /* ---------- (studio) a fruit beside the vape, ice cubes round it, and the pieces when it shatters ---------- */
+    fr.rig.add(fr.spin); fr.rig.visible = false; scene.add(fr.rig);
+    fr.shadow = new T.Mesh(shadow.geometry, shadow.material.clone()); fr.shadow.visible = false; fr.shadow.renderOrder = 0; scene.add(fr.shadow);
+    const ice = { group: new T.Group(), cubes: [], k: 0, on: false, geo: null, mat: null };
+    let debris = [], shattered = false, shatterDone = null, shatterT = 0;
+    if (studio) {
+      ice.geo = new T.BoxGeometry(1, 1, 1); ice.mat = new T.MeshPhysicalMaterial({ color: 0xcfeeff, transparent: true, opacity: 0.58, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 2.2, depthWrite: false, emissive: new T.Color(0x9fd8ff), emissiveIntensity: 0.18 });
+      for (let i = 0; i < 3; i++) { const c = new T.Mesh(ice.geo, ice.mat); c.renderOrder = 6; ice.cubes.push(c); ice.group.add(c); }
+      fr.rig.add(ice.group);
+    }
+    function setFruit(id, wantIce) {
+      ice.on = !!wantIce;
+      if (!studio || !id) return Promise.resolve();
+      if (id === fr.id && fr.group) { if (wantIce && ice.k < 0.05) burstAt(fr.rig.position.x, fl + fr.size * 0.6, fr.rig.position.z, 14, 1.8, [new T.Color('#BFE9FF'), new T.Color('#FFFFFF')]); return Promise.resolve(); }
+      const tok = ++fr.tok;
+      if (!B.fruit3d || !B.fruit3d.make) return Promise.resolve();
+      return B.fruit3d.make(id).then((g) => {
+        if (!alive || tok !== fr.tok) { B.fruit3d.dispose(g); return; }
+        if (fr.group) { fr.spin.remove(fr.group); B.fruit3d.dispose(fr.group); }
+        fr.group = g; fr.id = id; fr.spin.add(g); fr.age = 0; fr.rig.visible = true; fr.shadow.visible = true;
+        fr.color.set(A.flavorOf(id).color); place();
+        fr.rig.position.set(fr.x, fl + fr.size / 2 + 0.05, fr.z);
+        burstAt(fr.x, fl + fr.size * 0.55, fr.z, 22, 2.2, [fr.color, new T.Color('#FFFFFF'), new T.Color('#FFD166')]);
+      }).catch(() => { /* no fruit — the vape alone is fine */ });
+    }
+    function mkShard(c, sz) {
+      const g = new T.IcosahedronGeometry(1, 0), me = new T.Mesh(g, new T.MeshPhysicalMaterial({ color: c, roughness: 0.4, clearcoat: 0.6, flatShading: true }));
+      me.scale.set(sz * (0.6 + rng()), sz * (0.4 + rng() * 0.6), sz * (0.3 + rng() * 0.5)); return me;
+    }
+    function clearDebris() {
+      debris.forEach((d) => { scene.remove(d.obj); if (d.own) { d.obj.traverse((q) => { if (q.geometry) q.geometry.dispose(); if (q.material) q.material.dispose(); }); } });
+      debris = []; shattered = false; shatterDone = null;
+    }
+    function shatter(done) {
+      if (shattered) return; shattered = true; trick = null; shatterDone = done || null; shatterT = 0;
+      rig.updateMatrixWorld(true); const kids = built.model.children.slice(), c0 = new T.Vector3(); new T.Box3().setFromObject(built.model).getCenter(c0);
+      kids.forEach((ch) => {
+        const bb = new T.Box3().setFromObject(ch), c = bb.getCenter(new T.Vector3()), sz = bb.getSize(new T.Vector3()), pv = new T.Group();
+        pv.position.copy(c); scene.add(pv); pv.updateMatrixWorld(true); pv.attach(ch);
+        const dir = c.clone().sub(c0); dir.y = 0; if (dir.lengthSq() < 0.01) dir.set(rng() - 0.5, 0, rng() - 0.5); dir.normalize();
+        debris.push({ obj: pv, own: false, v: new T.Vector3(dir.x * (0.4 + rng() * 0.7), 2.6 + rng() * 2.0, dir.z * (0.4 + rng() * 0.7) + 0.3), w: new T.Vector3((rng() - 0.5) * 11, (rng() - 0.5) * 9, (rng() - 0.5) * 11), r: clamp(Math.max(sz.x, sz.y, sz.z) / 2, 0.06, 0.9), rest: false, hits: 0 });
+      });
+      const cols = [m.color, '#FFFFFF', m.liquid, m.accent, m.color];
+      for (let i = 0; i < 18; i++) {
+        const sh = mkShard(cols[i % cols.length], 0.07 + rng() * 0.08), a = rng() * TAU;
+        sh.position.set(c0.x + Math.cos(a) * 0.25, c0.y + (rng() - 0.5) * built.height * 0.6, 0.1 + Math.sin(a) * 0.2); scene.add(sh);
+        debris.push({ obj: sh, own: true, v: new T.Vector3(Math.cos(a) * (0.5 + rng() * 1.2), 2.6 + rng() * 3.0, Math.sin(a) * (0.5 + rng() * 1.2) + 0.4), w: new T.Vector3((rng() - 0.5) * 16, (rng() - 0.5) * 16, (rng() - 0.5) * 16), r: 0.1, rest: false, hits: 0 });
+      }
+      burst(60, 4, c0.y, hitPal); shock(); if (fr.group) fr.hop = 0;
+    }
+    function stepDebris(dt) {
+      let live = 0; shatterT += dt; const hw = Math.max(1.1, tanH * distT * (camera.aspect || 1) * 0.82);
+      debris.forEach((d) => {
+        if (d.rest) return; live++;
+        d.v.y -= 9 * dt; d.obj.position.addScaledVector(d.v, dt);
+        d.obj.rotation.x += d.w.x * dt; d.obj.rotation.y += d.w.y * dt; d.obj.rotation.z += d.w.z * dt;
+        const floor = fl + d.r * 0.5 + 0.02;
+        if (d.obj.position.y < floor) {
+          d.obj.position.y = floor;
+          if (d.v.y < -1.1) { d.v.y = -d.v.y * 0.36; d.v.x *= 0.68; d.v.z *= 0.68; d.w.multiplyScalar(0.55); d.hits++; if (d.hits < 3) burst(2, 0.8, 0.05, hitPal); }
+          else { d.v.y = 0; d.v.x *= 0.82; d.v.z *= 0.82; d.w.multiplyScalar(0.78); if (d.v.lengthSq() < 0.004 && d.w.lengthSq() < 0.06) d.rest = true; }
+        }
+        d.obj.position.x = clamp(d.obj.position.x, cxT - hw + d.r, cxT + hw - d.r); d.obj.position.z = clamp(d.obj.position.z, -1.0, 1.2);
+      });
+      if (!live || shatterT > 3.2) { debris.forEach((d) => { d.rest = true; }); if (shatterDone) { const f = shatterDone; shatterDone = null; f(); } }
+    }
+
     /* ---------- life ---------- */
     const calm = !!o.calm, clock = { t0: performance.now(), last: performance.now() };
-    let alive = true, raf = 0, yaw = 0, pitch = 0, vYaw = 0, idle = 99, drag = null, trick = null, glowPulse = 0, ringT = -1, mistT = 0, tapKey = 0;
+    let alive = true, paused = false, raf = 0, yaw = 0, pitch = 0, vYaw = 0, idle = 99, drag = null, trick = null, glowPulse = 0, ringT = -1, mistT = 0, tapKey = 0, popT = -1, updTok = 0;
     const rng = (() => { let a = 12345; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();
     const wp = new T.Vector3();
-    function burst(n, power, y) {
+    function burstAt(x, y, z, n, power, cols) {
+      cols = cols || pal;
       for (let i = 0; i < n; i++) {
-        const a = rng() * TAU, up = (rng() - 0.3) * power, sp = (0.5 + rng()) * power, c = pal[(rng() * pal.length) | 0];
-        sparks.add({ x: Math.cos(a) * 0.2, y: y + (rng() - 0.5) * 0.3, z: Math.sin(a) * 0.2, vx: Math.cos(a) * sp, vy: up + 0.8, vz: Math.sin(a) * sp, r: c.r, g: c.g, b: c.b, size: 0.09 + rng() * 0.12, life: 0.7 + rng() * 0.7, drag: 0.965, grav: 1.6, a0: 1 });
+        const a = rng() * TAU, up = (rng() - 0.3) * power, sp = (0.5 + rng()) * power, c = cols[(rng() * cols.length) | 0];
+        sparks.add({ x: x + Math.cos(a) * 0.2, y: y + (rng() - 0.5) * 0.3, z: z + Math.sin(a) * 0.2, vx: Math.cos(a) * sp, vy: up + 0.8, vz: Math.sin(a) * sp, r: c.r, g: c.g, b: c.b, size: 0.09 + rng() * 0.12, life: 0.7 + rng() * 0.7, drag: 0.965, grav: 1.6, a0: 1 });
       }
     }
+    const burst = (n, power, y, cols) => burstAt(0, y, 0, n, power, cols);
     function shock() { ringT = 0; ring.visible = true; glowPulse = 1; if (o.onPulse) o.onPulse(); }
     function start(name) {
-      if (calm) { burst(14, 1.6, 0); shock(); return; }
-      trick = { name, t0: clock.last, dur: name === 'hop' ? 1.15 : name === 'intro' ? 1.5 : 1.05, landed: false };
-      burst(name === 'intro' ? 46 : 26, name === 'intro' ? 3.4 : 2.6, 0.2); shock();
+      if (calm) { burst(name === 'hit' ? 8 : 14, 1.6, 0, name === 'hit' ? hitPal : pal); shock(); return; }
+      trick = { name, t0: clock.last, dur: name === 'hop' ? 1.15 : name === 'intro' ? 1.5 : name === 'hit' ? 0.62 : 1.05, landed: false };
+      if (name === 'hit') burst(14, 2.3, 0.3, hitPal); else burst(name === 'intro' ? 46 : 26, name === 'intro' ? 3.4 : 2.6, 0.2);
+      shock();
     }
     const tricks = ['spin', 'flip', 'hop'];
     function tap() { if (trick && trick.name !== 'intro' && clock.last - trick.t0 < 600) return; start(tricks[tapKey++ % tricks.length]); if (o.onTap) o.onTap(); }
 
     /* pointer: drag spins it in any direction, a tap on it does a trick, a tap beside it asks the view to close */
     const ray = new T.Raycaster(), ndc = new T.Vector2();
-    const hits = (e) => { const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObject(built.model, true).length > 0; };
+    const aim = (e) => { const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); };
+    const hits = (e) => { aim(e); return ray.intersectObject(built.model, true).length > 0; };
+    const hitsFruit = (e) => { if (!studio || !fr.group) return false; aim(e); return ray.intersectObject(fr.rig, true).length > 0; };
     const down = (e) => { if (e.button) return; drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: 0 }; vYaw = 0; idle = 0; try { canvas.setPointerCapture(e.pointerId); } catch (er) { /* noop */ } };
     const move = (e) => {
       if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy); idle = 0;
@@ -345,47 +439,72 @@
     };
     const up = (e) => {
       if (!drag) return; const d = drag; drag = null; idle = 0;
-      if (d.moved < 8 && performance.now() - d.t < 450) { if (hits(e)) tap(); else if (o.onMiss) o.onMiss(); vYaw = 0; }
+      if (d.moved < 8 && performance.now() - d.t < 450) {
+        if (hitsFruit(e)) { fr.hop = 0; burstAt(fr.rig.position.x, fr.rig.position.y, fr.rig.position.z, 16, 2, [fr.color, new T.Color('#FFFFFF')]); if (o.onFruit) o.onFruit(); }
+        else if (hits(e)) { if (!shattered) tap(); } else if (o.onMiss) o.onMiss();
+        vYaw = 0;
+      }
     };
     canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', () => { drag = null; });
 
-    const Q = { x: 0, y: 0, z: 0 };
     function frame(now) {
-      if (!alive) return;
+      if (!alive || paused) return;
       raf = requestAnimationFrame(frame);
       /* dt is never negative: the first frame's timestamp can precede the moment mount() took its clock (a negative step made the flash grow instead of fade) */
       const dt = clamp((now - clock.last) / 1000, 0, 0.05); clock.last = now; const t = (now - clock.t0) / 1000;
       resize();
+      const kk = 1 - Math.exp(-4 * dt); dist += (distT - dist) * kk; cx += (cxT - cx) * kk; camera.position.set(cx, 0, dist);
       /* user spin: inertia, then it drifts back to face you */
       if (!drag) {
         yaw += vYaw * dt; vYaw *= Math.exp(-2.6 * dt); idle += dt;
         if (idle > 1.8 && Math.abs(vYaw) < 0.15) { const target = Math.round(yaw / TAU) * TAU; yaw += (target - yaw) * (1 - Math.exp(-1.6 * dt)); pitch += (0 - pitch) * (1 - Math.exp(-1.6 * dt)); }
       }
-      let ry = yaw, rx = pitch, y = 0, s = 1, sy = 1;
+      let ry = yaw, rx = pitch, rz = 0, y = 0, s = 1, sy = 1;
       if (!calm) { ry += Math.sin(t * 0.7) * 0.34; rx += Math.sin(t * 0.9 + 1) * 0.045; y += Math.sin(t * 1.4) * 0.035; }
       /* tricks */
       if (trick) {
         const u = (now - trick.t0) / 1000 / trick.dur;
-        if (u >= 1) { burst(10, 1.5, 0); trick = null; }
+        if (u >= 1) { if (trick.name !== 'hit') burst(10, 1.5, 0); trick = null; }
         else if (trick.name === 'spin') { ry += eOut(u) * TAU; y += 0.32 * Math.sin(Math.PI * Math.pow(u, 0.7)); sy *= 1 - 0.1 * Math.sin(Math.PI * clamp(u * 6, 0, 1)) + 0.07 * Math.sin(Math.PI * clamp((u - 0.8) * 5, 0, 1)); }
         else if (trick.name === 'flip') { rx -= eOut(u) * TAU; y += 0.42 * Math.sin(Math.PI * Math.pow(u, 0.75)); sy *= 1 - 0.1 * Math.sin(Math.PI * clamp(u * 7, 0, 1)); }
         else if (trick.name === 'hop') {
           const k = u * 3, f = k - Math.floor(k), h = 0.36 * (1 - u) * Math.sin(Math.PI * f); y += h; ry += Math.sin(u * TAU * 1.5) * 0.35;
           sy *= 1 - 0.13 * (1 - u) * Math.max(0, 1 - Math.sin(Math.PI * f) * 5); if (f < 0.05 && !trick.landed) { trick.landed = true; burst(8, 1.4, 0); } if (f > 0.5) trick.landed = false;
+        } else if (trick.name === 'hit') {
+          rz += Math.sin(u * Math.PI * 6) * 0.17 * (1 - u); ry += Math.sin(u * Math.PI * 4) * 0.14 * (1 - u); sy *= 1 - 0.1 * Math.sin(Math.PI * clamp(u * 3.5, 0, 1)) * (1 - u);
         } else if (trick.name === 'intro') {
           ry += (1 - eOut(u)) * TAU * 1.5; s *= Math.max(0.01, eBack(clamp(u * 1.5, 0, 1))); y += 0.2 * Math.sin(Math.PI * clamp(u * 1.3, 0, 1)); rx += (1 - eOut(u)) * 0.5;
         }
       }
+      if (popT >= 0) { popT += dt; const u = popT / 0.5; if (u >= 1) popT = -1; else s *= 1 + 0.07 * Math.sin(Math.PI * u) * (1 - u * 0.5); }
       const sx = (1 + (1 - sy) * 0.5) * s; sy *= s;
-      rig.rotation.set(rx, ry, 0); rig.scale.set(sx, sy, sx); rig.position.y = y - (1 - sy) * built.halfH;
-      shadow.material.uniforms.uOp.value = 0.5 * (1 - clamp((y + 0.05) / 0.7, 0, 0.6)) * (trick && trick.name === 'intro' ? clamp((now - trick.t0) / 600, 0, 1) : 1);
+      rig.rotation.set(rx, ry, rz); rig.scale.set(sx, sy, sx); rig.position.y = y - (1 - sy) * built.halfH;
+      const fade = shattered ? 0.2 : 0.5 * (1 - clamp((y + 0.05) / 0.7, 0, 0.6)) * (trick && trick.name === 'intro' ? clamp((now - trick.t0) / 600, 0, 1) : 1);
+      shadow.material.uniforms.uOp.value = fade;
       shadow.scale.x = Math.max(built.width, 1.1) * 1.25 * (1 - clamp(y, 0, 0.6) * 0.3);
+      /* the fruit: pops in, bobs, turns; a tap makes it hop. Ice cubes drift round it. */
+      if (fr.group) {
+        fr.age += dt; const u = clamp(fr.age / 0.6, 0, 1), sc = eBack(u) * fr.size;
+        let hy = 0; if (fr.hop >= 0) { fr.hop += dt; const h = fr.hop / 0.7; if (h >= 1) fr.hop = -1; else { hy = 0.45 * Math.sin(Math.PI * h) * (1 - h * 0.4); fr.spin.rotation.y += dt * 9 * (1 - h); } }
+        fr.rig.position.set(fr.x, fl + fr.size / 2 + 0.05 + hy + (calm ? 0 : Math.sin(t * 1.7 + 1) * 0.04), fr.z);
+        fr.spin.scale.setScalar(Math.max(0.001, sc)); fr.spin.rotation.y += dt * (calm ? 0.25 : 0.9); fr.spin.rotation.x = Math.sin(t * 1.1) * 0.06;
+        fr.shadow.position.set(fr.x, fl + 0.002, fr.z); fr.shadow.scale.set(fr.size * 1.15, 1, fr.size * 0.9); fr.shadow.material.uniforms.uOp.value = 0.38 * clamp(1 - hy * 1.4, 0.3, 1) * u;
+      }
+      if (studio) {
+        const goal = ice.on && fr.group ? 1 : 0; ice.k += (goal - ice.k) * (1 - Math.exp(-5 * dt)); ice.group.visible = ice.k > 0.02;
+        if (ice.group.visible) ice.cubes.forEach((c, i) => {
+          const a = t * (calm ? 0.25 : 0.9) + i * TAU / 3, r = fr.size * 0.78;
+          c.position.set(Math.cos(a) * r, Math.sin(t * 1.3 + i * 2) * 0.1 + (i - 1) * 0.12, Math.sin(a) * r);
+          c.rotation.set(t * 0.7 + i, t * 0.9 + i * 2, t * 0.5); c.scale.setScalar(fr.size * (0.2 + 0.05 * i) * ice.k);
+        });
+      }
+      if (debris.length) stepDebris(dt);
       /* flash + ring */
       glowPulse = clamp(glowPulse - dt * 2.2, 0, 1); key.intensity = 1.05 + glowPulse * 1.5;
       if (ringT >= 0) { ringT += dt; const f = ringT / 0.8; if (f >= 1) { ringT = -1; ring.visible = false; } else { const r = (0.5 + eOut(f) * 2.6) * Math.max(built.width, 1) * 0.9; ring.scale.set(r, 1, r); ring.material.opacity = 0.75 * Math.pow(1 - f, 1.5); } }
       /* a slow wisp of vapour from the mouthpiece */
       mistT -= dt;
-      if (!calm && mistT <= 0) {
+      if (!calm && !shattered && mistT <= 0) {
         mistT = 0.9 + rng() * 0.7; wp.copy(built.tipTop); holder.localToWorld(wp);
         const c = pal[0];
         mist.add({ x: wp.x, y: wp.y, z: wp.z, vx: (rng() - 0.5) * 0.06, vy: 0.22 + rng() * 0.1, vz: 0, r: lerp(c.r, 0.8, 0.2), g: lerp(c.g, 0.95, 0.2), b: c.b, size: 0.2, grow: 2.6, life: 3.2, drag: 0.995, a0: 0.16 });
@@ -395,19 +514,41 @@
     }
     raf = requestAnimationFrame(frame);
 
+    /* swap in a new vape (new shape, colour, flavour, cracks): rasterise the new faces first, then replace the old model in one go */
+    async function update(newOpts) {
+      if (!alive || !newOpts) return;
+      const tok = ++updTok, m2 = A.model(newOpts);
+      let tf, tb; try { [tf, tb] = await mkTex(newOpts, m2); } catch (e) { return; }
+      if (!alive || tok !== updTok) { tf.dispose(); tb.dispose(); return; }
+      cfgTex(tf); cfgTex(tb);
+      let nb; try { nb = build(T, m2, tf, tb); } catch (e) { if (window.console) console.error('[vape3d]', e && e.stack || e); tf.dispose(); tb.dispose(); return; }
+      clearDebris(); holder.remove(built.model); const old = built, oldTex = [texF, texB]; built = nb; texF = tf; texB = tb; m = m2; curOpts = newOpts; holder.add(built.model);
+      try { old.dispose(); oldTex.forEach((x) => x.dispose()); } catch (e) { /* already gone */ }
+      pal[3] = new T.Color(B.vapeArt.mix(m.liquid, '#ffffff', 0.35)); place(); popT = 0;
+      if (fr.group) fr.rig.position.set(fr.x, fr.rig.position.y, fr.z);
+    }
+
     const api = {
       canvas, calm,
       intro() { yaw = 0; start('intro'); },
       tap() { tap(); },
+      update, setFruit, shatter,
+      hit() { if (!shattered) start('hit'); },
+      cheer() { if (fr.group) { fr.hop = 0; burstAt(fr.rig.position.x, fr.rig.position.y, fr.rig.position.z, 20, 2.2, [fr.color, new T.Color('#FFD166'), new T.Color('#FFFFFF')]); } },
+      pause() { if (!alive || paused) return; paused = true; cancelAnimationFrame(raf); raf = 0; },
+      resume() { if (!alive || !paused) return; paused = false; clock.last = performance.now(); raf = requestAnimationFrame(frame); },
       destroy() {
         if (!alive) return; alive = false; cancelAnimationFrame(raf); if (ro) ro.disconnect();
         canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', up);
-        try { built.dispose(); [texF, texB].forEach((x) => x.dispose()); sparks.dispose(); mist.dispose(); shadow.geometry.dispose(); shadow.material.dispose(); ring.geometry.dispose(); ring.material.dispose(); scene.environment && scene.environment.dispose(); pm.dispose(); renderer.dispose(); renderer.forceContextLoss && renderer.forceContextLoss(); } catch (e) { /* already gone */ }
+        try {
+          clearDebris(); if (fr.group && B.fruit3d) B.fruit3d.dispose(fr.group); fr.shadow.material.dispose(); if (ice.geo) { ice.geo.dispose(); ice.mat.dispose(); }
+          built.dispose(); [texF, texB].forEach((x) => x.dispose()); sparks.dispose(); mist.dispose(); shadow.geometry.dispose(); shadow.material.dispose(); ring.geometry.dispose(); ring.material.dispose(); scene.environment && scene.environment.dispose(); pm.dispose(); renderer.dispose(); renderer.forceContextLoss && renderer.forceContextLoss();
+        } catch (e) { /* already gone */ }
         canvas.remove();
       },
     };
     return api;
   }
 
-  B.vape3d = { available: canGL, mount };
+  B.vape3d = { available: canGL, mount, load: loadThree };
 })();
