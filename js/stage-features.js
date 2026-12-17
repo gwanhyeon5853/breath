@@ -438,7 +438,7 @@
     };
 
     /* the real size of each picture (all poses, both sides) → how big its slot must be, where its middle is, where its shadow falls */
-    [ap, so, hm, vp, gm, co, ck, jr, ln, su, pv].forEach((a) => {
+    const measure = (list) => list.forEach((a) => {
       const box = new T.Box3(), tmp = new T.Box3();
       ['l', 'r'].forEach((side) => [0, 0.5, 1].forEach((p) => {
         a.side = side; a.off = null; a.fill(p, 0);
@@ -450,5 +450,9 @@
       a.W = w * 1.2; a.H = h * 1.08; a.k = 1; a.km = 1.04; a.gy = -h / 2 - 0.15; a.gw = w * 0.85; a.gs = Math.max(w, h) * 1.75;
       a.parts.forEach((pt) => { pt.mesh.position.set(0, 0, 0); pt.mesh.quaternion.identity(); pt.mesh.scale.set(1, 1, 1); });
     });
+    measure([ap, so, hm, vp, gm, co, ck, jr, ln, su, pv]);
+
+    /* the next kits (js/stage-story.js …) build with the same little tools */
+    k.shared = { PI, bx, mesh, grp, at, put, SL, C0, puckGeo, coin, rr, cv, flat, decal, ICO, ico, sway, mat, PAPER, STEEL, STEEL2, INK, heartGeo, smooth, book, card, faces, measure };
   });
 })();

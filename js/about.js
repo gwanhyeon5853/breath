@@ -25,6 +25,7 @@
     'p2.t': 'A little every day', 'p2.d': 'Today’s checklist and a 30-second check-in. When it’s hard, Craving SOS and the coach are right there.',
     'p3.t': '1-minute mini games', 'p3.d': 'Cards, quizzes and would-you-rather games — learn something new in a minute.',
     'what.fine': 'BREATH is not a medical service. It doesn’t diagnose or prescribe, and points you to the quit-line (1544-9030 in Korea) when you need a person.',
+    'p1.h': 'Your vape<br>becomes a character', 'p2.h': 'A little each day,<br>no pressure', 'p3.h': 'One minute,<br>one new thing',
     'g.h': 'Meet your vape',
     'g.lead': 'Turn the vape you’re leaving behind into a character. Every checklist item you finish lands a hit, it cracks — and shatters on your goal day.',
     'g.tip': 'Tap the character — you can spin it around in 3D.',
@@ -46,17 +47,20 @@
     'f8.h': 'Short reads,<br>easy to follow', 'f8.d': 'Nicotine, cravings and withdrawal in short pieces, with sources and video links.',
     'f9.h': 'Help is there<br>when you need it', 'f9.d': 'Free counseling lines, your own reasons and a letter to your future self.',
     'f10.h': 'Your records,<br>your call', 'f10.d': 'You choose the check-in reminder, personal settings, and when to download or delete your records.',
-    'how.h': 'Start small',
+    'how.h': 'Start small', 'how.lead': 'It’s easy. Just three steps.',
+    's1.h': 'Look around<br>before you sign up', 's2.h': 'Just a few<br>questions', 's3.h': 'One day,<br>one step',
     's1.t': 'Look around', 's1.d': 'Try the demo first, no sign-up.',
     's2.t': 'Your story and plan', 's2.d': 'Answer a few questions and get a starting plan built around your triggers, with a goal in days. You can skip any of them.',
     's3.t': 'One day at a time', 's3.d': 'Tick the checklist, tap SOS when an urge hits, and play a mini game on a break. You can make your vape whenever you like.',
-    'safe.h': 'No scare tactics.<br>Just the facts.',
+    'safe.h': 'No scare tactics.<br>Just the facts.', 'safe.lead': 'Four promises we keep.',
+    'sa0.h': 'Only sources<br>you can check', 'sa1.h': 'A nickname<br>is all it takes', 'sa2.h': 'Your records<br>are yours', 'sa4.h': 'When it’s hard,<br>talk to a person',
     'sa0.t': 'Official sources only', 'sa0.d': 'Only public material from official health agencies, with sources. When something isn’t known, we say so.',
     'sa1.t': 'We don’t ask', 'sa1.d': 'A nickname is enough. No real name, school, phone number, address or birth date. Your chats and mood records are never used for ads.',
     'sa2.t': 'Records stay on your device', 'sa2.d': 'This version has no server: check-ins, chats and your character are saved only in this browser. You can download or delete them in Settings.',
     'sa4.t': 'A person, when it’s hard', 'sa4.d': 'In a crisis it points you to people: youth line 1388 · quit-line 1544-9030 · emergency 119 (Korea).',
     'safe.fine': '“Less harmful than cigarettes” is not the same as “safe.” BREATH is for ages 14 and older and is not medical advice.',
-    'faq.h': 'Frequently asked questions',
+    'faq.h': 'Frequently asked questions', 'faq.lead': 'Short answers, one at a time.',
+    'fq1.t': 'Medical care', 'fq2.t': 'Free &amp; sign-up', 'fq3.t': 'The coach', 'fq4.t': 'Teens', 'fq5.t': 'Your records', 'fq8.t': 'If you slip',
     'q1.q': 'Does BREATH replace a doctor or treatment?',
     'q1.a': 'No. It offers general information and self-help tools. It doesn’t diagnose or prescribe. Talk to a doctor or pharmacist about medication or nicotine replacement.',
     'q2.q': 'Is it really free? Do I need to sign up?',
@@ -64,11 +68,12 @@
     'q3.q': 'Is the coach a real AI?',
     'q3.a': 'In this version the coach answers on your own device using built-in rules. That keeps it free and private, but it can do less than a real AI. Your My Vape character’s lines work the same way.',
     'q4.q': 'Can teenagers use it?',
-    'q4.a': 'Yes, if you’re 14 or older. BREATH can’t be used by anyone under 14 yet. There is a separate teen guide for when it’s hard or embarrassing to ask for help. BREATH doesn’t replace people — when you’re ready, try talking to a trusted adult too.',
+    'q4.a': 'Yes, if you’re 14 or older. BREATH can’t be used by anyone under 14 yet. There is a separate teen guide for when it’s hard or embarrassing to ask for help. BREATH doesn’t replace people. When you’re ready, try talking to a trusted adult too.',
     'q5.q': 'Where are my records stored?',
     'q5.a': 'Only in your device’s browser for now. They disappear if you clear browser data or switch devices, so download a copy in Settings.',
     'q8.q': 'What happens if I slip?',
     'q8.a': 'There’s no penalty. If you choose “Start again today”, only the HP taken by days comes back, and the hits you landed on the checklist stay. It never restarts on its own.',
+    'e.start': 'Get started',
     'cta.h': 'Start again<br>with one breath',
     'cta.sub': 'You can look around first, without signing up. You can even create your vape character right away.',
     'cta.signup': 'Sign up',
@@ -87,9 +92,9 @@
   const ACCT = {
     'hero.note': ['가입 없이 둘러볼 수 있어요 · 무료 · 계정을 만들면 어느 기기에서든 이어서 써요', 'Look around without signing up · Free · An account lets you continue on any device'],
     'sa2.t': ['기록은 내 계정에', 'Your records live in your account'],
-    'sa2.d': ['계정을 만들면 체크인과 내 캐릭터가 BREATH 서버에 안전하게 저장돼서 어느 기기에서든 이어서 쓸 수 있어요. 코치와의 대화는 이 기기에만 남아요. 가입 없이 둘러볼 때는 이 브라우저에만 저장돼요. 설정에서 내려받거나 지울 수 있어요.', 'With an account, your check-ins and character are saved on BREATH’s server, so you can continue on any device. Chats with the coach stay on this device. If you just look around, everything stays in this browser. You can download or delete it all in Settings.'],
-    'q2.a': ['지금 버전은 무료예요. 가입 없이 데모로 둘러볼 수 있고, 가입할 때는 닉네임, 로그인용 이메일, 비밀번호, 연령대(만 14–17세 또는 만 18세 이상)만 써요.', 'This version is free. You can look around with the demo without signing up. If you do sign up, it only asks for a nickname, a login email, a password and an age group (14–17 or 18+).'],
-    'q5.a': ['계정을 만들면 기록이 BREATH 서버에 저장돼서 다른 기기에서 로그인해도 이어서 쓸 수 있어요. 코치와의 대화는 언제나 이 기기에만 남아요. 가입 없이 둘러보는 경우에는 이 브라우저에만 저장돼요. 설정에서 내려받거나 계정과 함께 지울 수 있어요.', 'With an account, your records are saved on BREATH’s server, so you can log in on another device and continue. Chats with the coach always stay on this device. If you just look around, records stay in this browser. You can download them or delete them with your account in Settings.'],
+    'sa2.d': ['계정을 만들면 체크인과 내 캐릭터가 BREATH 서버에 저장돼서 어느 기기에서든 이어 쓸 수 있어요. 코치와의 대화는 이 기기에만 남고, 가입 없이 둘러볼 땐 이 브라우저에만 저장돼요. 설정에서 내려받거나 지울 수 있어요.', 'With an account, your check-ins and character are saved on BREATH’s server, so you can continue on any device. Chats with the coach stay on this device, and without an account everything stays in this browser. You can download or delete it all in Settings.'],
+    'q2.a': ['지금 버전은 무료예요. 가입 없이 데모로 둘러볼 수 있고, 가입할 땐 닉네임, 이메일, 비밀번호, 연령대(만 14–17세 또는 만 18세 이상)만 써요.', 'This version is free. You can look around with the demo without signing up. If you do sign up, it only asks for a nickname, a login email, a password and an age group (14–17 or 18+).'],
+    'q5.a': ['계정을 만들면 기록이 BREATH 서버에 저장돼서 다른 기기에서도 이어 쓸 수 있어요. 코치와의 대화는 늘 이 기기에만 남고, 가입 없이 둘러볼 땐 이 브라우저에만 저장돼요. 설정에서 내려받거나 계정과 함께 지울 수 있어요.', 'With an account, your records are saved on BREATH’s server, so you can continue on another device. Chats with the coach always stay on this device, and without an account records stay in this browser. You can download them or delete them with your account in Settings.'],
   };
 
   const els = Array.from(document.querySelectorAll('[data-i]'));
@@ -97,7 +102,7 @@
   if (cfg.apiBase) els.forEach((el) => { const o = ACCT[el.dataset.i]; if (o) { el.__ko = o[0]; EN[el.dataset.i] = o[1]; } });
   const t = (key, lang) => (lang === 'en' ? EN[key] : (KO_EXTRA[key] || null));
   /* screen-reader labels: the markup holds the English text, Korean is swapped in */
-  const ARIA_KO = { 'Features': '기능', 'Sections': '페이지 구간', 'Page sections': '페이지 구간', 'Language': '언어', 'Type': '종류', 'Colour': '색', 'Your vape character': '내 vape 캐릭터', 'Credits': '만든 사람', 'Footer': '푸터' };
+  const ARIA_KO = { 'Features': '기능', 'Steps': '단계', 'Sections': '페이지 구간', 'Page sections': '페이지 구간', 'Language': '언어', 'Type': '종류', 'Colour': '색', 'Your vape character': '내 vape 캐릭터', 'Credits': '만든 사람', 'Footer': '푸터' };
   const labelled = Array.from(document.querySelectorAll('[aria-label]')).filter((el) => ARIA_KO[el.getAttribute('aria-label')]);
   labelled.forEach((el) => { el.__en = el.getAttribute('aria-label'); });
 

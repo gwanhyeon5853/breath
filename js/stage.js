@@ -16,7 +16,8 @@
  *   lets the first object assemble itself over ~1.9 s. A 14 s timer starts it anyway if entry() never comes.
  *   data-seq="app:r,sos:l,home:r,…" on a pinned (.s-sticky) section: a tour — the section holds the screen while one shape after another takes the stage
  *     (each shape gets an equal share of the scroll, the change happens around the boundary between two shares), and each shape's own progress runs 0..1 over its share.
- *     The shapes of such a tour live in js/stage-features.js, which plugs in through BREATH.stageKits.
+ *     The shapes of such a tour live in js/stage-features.js and js/stage-story.js, which plug in through BREATH.stageKits.
+ *     A token may carry a third part, a number that scales the shape's own 0..1 progress:  "stairs:r:0.6"  (the staircase gets only its first steps).
  * Nothing here talks to a server. No WebGL / data-saver → class "no-gl" on <html> and the page shows its flat fallback.
  */
 (function () {
@@ -282,7 +283,7 @@
     };
 
     /* extra shapes (the pictures of a pinned tour) are plugged in by other files through BREATH.stageKits; one that fails to build is simply left out */
-    const kit = { T, M, box, part, actor, setH, HEX, col, TAU, clamp, lerp, sstep, eBack, rng, EU, V, Qa, Qb, IDQ, pod: podRig };
+    const kit = { T, M, box, part, actor, setH, HEX, col, TAU, clamp, lerp, sstep, eBack, rng, EU, V, Qa, Qb, IDQ, pod: podRig, shared: {} };     // shared: the first kit leaves its small helpers here for the kits after it
     (B.stageKits || []).forEach((fn) => { try { fn(kit); } catch (e) { if (window.console) console.warn('[stage] a picture could not be built:', e && e.message); } });
     Object.keys(actors).forEach((k) => { if (typeof actors[k].fill !== 'function') { group.remove(actors[k].root); delete actors[k]; } });
 
@@ -382,8 +383,8 @@
           if (el.dataset.seq) {                                                  // a pinned tour: one scene per step, each owning an equal share of the pinned scroll
             const toks = el.dataset.seq.split(','), seg = Math.max(1, r.height - vh) / toks.length;
             toks.forEach((tok, j) => {
-              const pr = tok.trim().split(':'), a = ALIAS[pr[0]] || pr[0];
-              real.push({ el, actor: a && a !== 'none' && LY[a] ? a : null, side: pr[1] || 'r', variant: '', top, h: r.height, sticky: true, param: '', steps: 0, leave: [], tp: 0, vi: j, vn: toks.length, segL: seg, seg: [top + j * seg, top + (j + 1) * seg] });
+              const pr = tok.trim().split(':'), a = ALIAS[pr[0]] || pr[0], mul = pr[2] != null && isFinite(parseFloat(pr[2])) ? parseFloat(pr[2]) : 1;
+              real.push({ el, actor: a && a !== 'none' && LY[a] ? a : null, side: pr[1] || 'r', variant: '', top, h: r.height, sticky: true, param: '', steps: 0, leave: [], tp: 0, vi: j, vn: toks.length, segL: seg, mul, seg: [top + j * seg, top + (j + 1) * seg] });
             });
             return;
           }
@@ -464,7 +465,7 @@
         scenes.forEach((s) => {                                                  // what each scene wants its shape to do
           const p = s.sticky ? clamp((sy - s.top) / Math.max(1, s.h - vh), 0, 1) : clamp((cy - s.top) / s.h, 0, 1);
           let v = 0;
-          if (s.seg) v = clamp((clamp((sy - s.seg[0]) / (s.seg[1] - s.seg[0]), 0, 1) - 0.22) / 0.56, 0, 1);       // a tour step: 0 once it has taken the stage → 1 just before it hands over
+          if (s.seg) v = clamp((clamp((sy - s.seg[0]) / (s.seg[1] - s.seg[0]), 0, 1) - 0.22) / 0.56, 0, 1) * s.mul;       // a tour step: 0 once it has taken the stage → 1 just before it hands over (× the optional 3rd part of its token: "stairs:r:0.6" builds only the first steps)
           else if (s.param === 'full') v = 1.2;                                       // stairs: every step and the flag
           else if (s.param === 'fuse') v = sstep(0, 1, (sy - (s.top - (s.f1 || 0.4) * vh)) / Math.max(1, ((s.f1 || 0.4) - 0.03) * vh));   // ring: melts into ONE just after it has formed, as the section comes to fill the screen
           else if (s.actor === 'wave') v = sstep(0.12, 0.88, p);
