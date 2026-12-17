@@ -381,10 +381,12 @@
         Array.prototype.forEach.call(doc.querySelectorAll('[data-stage], [data-seq]'), (el) => {
           const r = el.getBoundingClientRect(), top = r.top + sy;
           if (el.dataset.seq) {                                                  // a pinned tour: one scene per step, each owning an equal share of the pinned scroll
-            const toks = el.dataset.seq.split(','), seg = Math.max(1, r.height - vh) / toks.length;
+            const toks = el.dataset.seq.split(','), snap = mqStack.matches && !document.documentElement.classList.contains('no-gl');
+            /* desktop: each step owns an equal share of the pinned scroll. Phones: the page snaps one full screen at a time (css/about.css), step j settles at top + j·L, L = one screen */
+            const seg = snap ? r.height / toks.length : Math.max(1, r.height - vh) / toks.length;
             toks.forEach((tok, j) => {
               const pr = tok.trim().split(':'), a = ALIAS[pr[0]] || pr[0], mul = pr[2] != null && isFinite(parseFloat(pr[2])) ? parseFloat(pr[2]) : 1;
-              real.push({ el, actor: a && a !== 'none' && LY[a] ? a : null, side: pr[1] || 'r', variant: '', top, h: r.height, sticky: true, param: '', steps: 0, leave: [], tp: 0, vi: j, vn: toks.length, segL: seg, mul, seg: [top + j * seg, top + (j + 1) * seg] });
+              real.push({ el, actor: a && a !== 'none' && LY[a] ? a : null, side: pr[1] || 'r', variant: '', top, h: r.height, sticky: true, param: '', steps: 0, leave: [], tp: 0, vi: j, vn: toks.length, segL: seg, mul, snap, seg: snap ? [top + (j - 0.5) * seg, top + j * seg - 0.04 * seg] : [top + j * seg, top + (j + 1) * seg] });
             });
             return;
           }
@@ -403,7 +405,7 @@
           const nx = scenes[i + 1]; if (!nx) return;
           const e = s.top + s.h, lv = s.leave && s.leave.length === 2 && isFinite(s.leave[0]) && isFinite(s.leave[1]);
           const tour = s.vn && nx.el === s.el && nx.vi === s.vi + 1;                                                                                         // the next step of the same pinned tour: change around the boundary between the two shares
-          const w = tour ? [s.top + vh / 2 + (nx.vi - 0.22) * s.segL, s.top + vh / 2 + (nx.vi + 0.22) * s.segL] : lv ? [s.top + (s.leave[0] + 0.5) * vh, s.top + (s.leave[1] + 0.5) * vh] : nx.pseudo ? [e - 0.45 * vh, e + 0.1 * vh] : arrive(nx);       // data-leave="a,b": the object comes apart while the page scrolls a..b viewport-heights past the section's top
+          const w = tour ? (s.snap ? [s.top + vh / 2 + (nx.vi - 0.8) * s.segL, s.top + vh / 2 + (nx.vi - 0.2) * s.segL] : [s.top + vh / 2 + (nx.vi - 0.22) * s.segL, s.top + vh / 2 + (nx.vi + 0.22) * s.segL]) : lv ? [s.top + (s.leave[0] + 0.5) * vh, s.top + (s.leave[1] + 0.5) * vh] : nx.pseudo ? [e - 0.45 * vh, e + 0.1 * vh] : arrive(nx);       // data-leave="a,b": the object comes apart while the page scrolls a..b viewport-heights past the section's top
           const w0 = Math.max(w[0], prev), w1 = Math.max(w[1], w0 + 1); s.win = [w0, w1]; prev = w1;
         });
         sheets = Array.prototype.slice.call(doc.querySelectorAll(mob ? '.s-sheet, .ft' : '.s-sheet'));     // phones: the phone-card sections are opaque too
@@ -465,7 +467,7 @@
         scenes.forEach((s) => {                                                  // what each scene wants its shape to do
           const p = s.sticky ? clamp((sy - s.top) / Math.max(1, s.h - vh), 0, 1) : clamp((cy - s.top) / s.h, 0, 1);
           let v = 0;
-          if (s.seg) v = clamp((clamp((sy - s.seg[0]) / (s.seg[1] - s.seg[0]), 0, 1) - 0.22) / 0.56, 0, 1) * s.mul;       // a tour step: 0 once it has taken the stage → 1 just before it hands over (× the optional 3rd part of its token: "stairs:r:0.6" builds only the first steps)
+          if (s.seg) v = (s.snap ? clamp((sy - s.seg[0]) / (s.seg[1] - s.seg[0]), 0, 1) : clamp((clamp((sy - s.seg[0]) / (s.seg[1] - s.seg[0]), 0, 1) - 0.22) / 0.56, 0, 1)) * s.mul;       // a tour step: 0 once it has taken the stage → 1 just before it hands over (× the optional 3rd part of its token: "stairs:r:0.6" builds only the first steps)
           else if (s.param === 'full') v = 1.2;                                       // stairs: every step and the flag
           else if (s.param === 'fuse') v = sstep(0, 1, (sy - (s.top - (s.f1 || 0.4) * vh)) / Math.max(1, ((s.f1 || 0.4) - 0.03) * vh));   // ring: melts into ONE just after it has formed, as the section comes to fill the screen
           else if (s.actor === 'wave') v = sstep(0.12, 0.88, p);

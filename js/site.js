@@ -185,6 +185,8 @@
       head.classList.toggle('scrolled', scrollY > 12);
       const mid = head.offsetHeight / 2;
       head.classList.toggle('dark', darks.some((d) => { const r = d.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; }));
+      const rail = root.querySelector('.s-rail');
+      if (rail) rail.classList.toggle('dark', darks.some((d) => { const r = d.getBoundingClientRect(); return r.top <= innerHeight / 2 && r.bottom > innerHeight / 2; }));
     }
     let tick = false;
     function onScroll() { if (tick) return; tick = true; requestAnimationFrame(() => { tick = false; headUpdate(); stepUpdate(); navUpdate(); }); }
