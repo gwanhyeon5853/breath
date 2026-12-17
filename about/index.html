@@ -111,7 +111,7 @@
 
     <!-- 2 · meet your vape: ONE pinned stage with the real 3D vape you can drag, plus the pickers (type · flavour · colour) and the little game, one step at a time.
          The 3D picture is its own canvas inside this section (js/about-game.js + js/vape3d.js + js/fruit3d.js); the shared 3D stage shows nothing here (data-stage="none"). -->
-    <section class="s-sticky fx-pin mv-pin" id="meet" data-stage="none:l" style="--n:5">
+    <section class="s-sticky fx-pin mv-pin" id="meet" data-stage="none:l" style="--n:6">
       <div class="s-pin">
         <div class="s-wrap has-3d">
           <div class="mv-stage" id="g-stage">
@@ -140,14 +140,14 @@
                 <p class="a-sticker-row"><span class="a-sticker" id="g-sticker"></span></p>
               </div>
               <div class="fx-step" data-k="shape">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7.5" y="3" width="9" height="18" rx="3.2"/><path d="M10.5 7h3M12 15v.01"/></svg></span><b data-i="m1.t">종류</b><i>1 / 4</i></p>
+                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7.5" y="3" width="9" height="18" rx="3.2"/><path d="M10.5 7h3M12 15v.01"/></svg></span><b data-i="m1.t">종류</b><i>1 / 5</i></p>
                 <h3 class="fx-h" data-i="m1.h">어떤 모양이에요?</h3>
                 <p class="fx-d" data-i="m1.d">일곱 가지 중에 골라요. 이름도 지어 주세요.</p>
                 <input class="g-name" id="g-name" maxlength="12" autocomplete="off">
                 <div class="shapes" id="g-shapes" role="radiogroup" aria-label="Type"></div>
               </div>
               <div class="fx-step" data-k="flavour">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2C9.4 6.4 5 7.6 5 12.6c0 4 2.8 8.4 5.2 8.4 1 0 1.2-.6 1.8-.6s.8.6 1.8.6c2.4 0 5.2-4.4 5.2-8.4 0-5-4.4-6.2-7-4.4z"/><path d="M12 8.2c0-2 1-3.8 3-4.7"/></svg></span><b data-i="m2.t">맛</b><i>2 / 4</i></p>
+                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.2C9.4 6.4 5 7.6 5 12.6c0 4 2.8 8.4 5.2 8.4 1 0 1.2-.6 1.8-.6s.8.6 1.8.6c2.4 0 5.2-4.4 5.2-8.4 0-5-4.4-6.2-7-4.4z"/><path d="M12 8.2c0-2 1-3.8 3-4.7"/></svg></span><b data-i="m2.t">맛</b><i>2 / 5</i></p>
                 <h3 class="fx-h" data-i="m2.h">무슨 맛이에요?</h3>
                 <p class="fx-d" data-i="m2.d">54가지 모두 3D예요. 맛은 꾸미기일 뿐이에요.</p>
                 <div class="a-fl">
@@ -157,16 +157,31 @@
                 </div>
               </div>
               <div class="fx-step" data-k="colour">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z"/><path d="M9.5 14a2.6 2.6 0 0 0 2.5 2.4"/></svg></span><b data-i="m3.t">색</b><i>3 / 4</i></p>
+                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z"/><path d="M9.5 14a2.6 2.6 0 0 0 2.5 2.4"/></svg></span><b data-i="m3.t">색</b><i>3 / 5</i></p>
                 <h3 class="fx-h" data-i="m3.h">무슨 색이에요?</h3>
-                <p class="fx-d" data-i="m3.d">열두 가지 중에 골라요. 고르기 힘들면 ‘아무거나’도 있어요.</p>
-                <div class="swatches" id="g-sw" role="radiogroup" aria-label="Colour"></div>
-                <button type="button" class="gchip" id="g-rand"></button>
+                <p class="fx-d" data-i="m3.d">단색 56가지와 투톤 14가지. 마음에 드는 색이 없으면 직접 섞어도 돼요.</p>
+                <div class="a-col">
+                  <div class="g-seg" id="g-cmode" role="tablist"></div>
+                  <div class="swatches" id="g-sw" role="radiogroup"></div>
+                  <div class="swatches swatches-g" id="g-gr" role="radiogroup" hidden></div>
+                  <div class="g-row"><label class="g-mix"><input type="color" id="g-mix" value="#3F7BE8"><span id="g-mix-t"></span></label><button type="button" class="gchip" id="g-rand"></button></div>
+                </div>
+              </div>
+              <div class="fx-step" data-k="style">
+                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.2"/><path d="M4.6 12.6 12.6 4.6M4.6 18.6 18.6 4.6M9 19.8 19.8 9M14.6 19.8l5.2-5.2"/></svg></span><b data-i="m4.t">무늬</b><i>4 / 5</i></p>
+                <h3 class="fx-h" data-i="m4.h">무늬와 디테일</h3>
+                <p class="fx-d" data-i="m4.d">줄무늬·물방울·카본 같은 아홉 가지 마감에, 띠·버튼·링에 들어갈 디테일 색까지.</p>
+                <div class="a-sty">
+                  <div class="g-pats" id="g-pat" role="radiogroup"></div>
+                  <p class="g-lab"><b data-i="m4.l">디테일 색</b> <span data-i="m4.ls">띠 · 버튼 · 링</span></p>
+                  <div class="swatches swatches-a" id="g-acc" role="radiogroup"></div>
+                  <label class="g-mix"><input type="color" id="g-mix2" value="#FFFFFF"><span id="g-mix2-t"></span></label>
+                </div>
               </div>
               <div class="fx-step" data-k="play">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2.6"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><b data-i="m4.t">하루씩</b><i>4 / 4</i></p>
-                <h3 class="fx-h" data-i="m4.h">하루씩 보내 봐요</h3>
-                <p class="fx-d" data-i="m4.d">체크리스트를 하나 하면 한 대 맞아요. 하루가 지나면 HP가 더 줄어요.</p>
+                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2.6"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><b data-i="m5.t">하루씩</b><i>5 / 5</i></p>
+                <h3 class="fx-h" data-i="m5.h">하루씩 보내 봐요</h3>
+                <p class="fx-d" data-i="m5.d">체크리스트를 하나 하면 한 대 맞아요. 하루가 지나면 HP가 더 줄어요.</p>
                 <div id="g-play">
                   <ul class="h-stats"><li><b id="h-v1"></b><span id="h-l1"></span></li><li><b id="h-v2"></b><span id="h-l2"></span></li><li><b id="h-v3"></b><span id="h-l3"></span></li></ul>
                   <p class="h-dtext"><b id="h-d1"></b><span id="h-d2"></span></p>

@@ -3,11 +3,11 @@
  * It is the My Vape game from the app, shrunk to a 10-day goal so it can be played in a minute, and it follows the SAME rules:
  *   HP = 10 per goal day · each day that passes −7 · each checklist item ticked −1 (3 a day) · goal day → K.O.
  * What you see is the real thing: the character is the app's 3D vape (js/vape3d.js — drag it round, tap it for a trick), the flavour you pick is a 3D fruit that stands next
- * beside it (js/fruit3d.js — all 54 flavours, also used as the picture on each button), the shape and colour change the model on the spot, every tick makes it wobble and
+ * beside it (js/fruit3d.js — all 54 flavours, also used as the picture on each button), the shape, colour (56 solid · 14 two-tone · your own mix), pattern (9 finishes) and detail colour (18 + your own) change the model on the spot, every tick makes it wobble and
  * crack, and on the goal day it bursts into pieces that fall and pile up. Where WebGL is not available (or data saver is on) the flat drawing of the app (js/vape-art.js)
  * stands in, with the same buttons and the same rules. Nothing here is saved or sent anywhere. Everything is rule-based (no AI).
  *
- * The section is one pinned story (see js/about-tour.js): the picture stays, and the words/pickers change step by step — intro · type · flavour · colour · play.
+ * The section is one pinned story (see js/about-tour.js): the picture stays, and the words/pickers change step by step — intro · type · flavour · colour · pattern & details · play.
  */
 (function () {
   'use strict';
@@ -16,11 +16,22 @@
   if (!A || !stage || !sec) return;
   const $ = (id) => document.getElementById(id);
   const el = { char: $('g-char'), flat: null, tag: $('g-tag'), say: $('g-say'), ko: $('g-ko'), mood: $('g-mood'), sticker: $('g-sticker'), win: $('g-win'), play: $('g-play'), name: $('g-name'),
-    shapes: $('g-shapes'), sw: $('g-sw'), tabs: $('g-tabs'), fl: $('g-fl'), flName: $('g-fl-name'), ice: $('g-ice'), rand: $('g-rand'), list: $('g-list'), next: $('g-next'), reset: $('g-reset'), hint: $('g-hint') };
+    shapes: $('g-shapes'), sw: $('g-sw'), gr: $('g-gr'), cmode: $('g-cmode'), mix: $('g-mix'), mixT: $('g-mix-t'), pat: $('g-pat'), acc: $('g-acc'), mix2: $('g-mix2'), mix2T: $('g-mix2-t'), tabs: $('g-tabs'), fl: $('g-fl'), flName: $('g-fl-name'), ice: $('g-ice'), rand: $('g-rand'), list: $('g-list'), next: $('g-next'), reset: $('g-reset'), hint: $('g-hint') };
   const reduce = () => B.u.reduceMotion();
 
   const GOAL = 10, DAY_HP = 7, HP_DAY = 10, MAX = GOAL * HP_DAY, PER_DAY = 3;
-  const COLOURS = ['Black', 'Pearl', 'Ruby', 'Coral', 'Tangerine', 'Sunny', 'Leaf', 'Mint', 'Aqua', 'Blue', 'Violet', 'Hot Pink'];
+  /* Korean names of the colours, two-tones and patterns (the English ones come straight from the art file) */
+  const NAME_KO = { Black: '검정', Gunmetal: '건메탈', Graphite: '그래파이트', Titanium: '티타늄', Slate: '슬레이트', Silver: '실버', Pearl: '펄 화이트', Cream: '크림',
+    Maroon: '마룬', Burgundy: '버건디', Ruby: '루비', Rust: '러스트', Coral: '코랄', Blush: '블러시', 'Baby Pink': '베이비 핑크', 'Rose Gold': '로즈골드',
+    'Hot Pink': '핫핑크', 'Neon Pink': '네온 핑크', Fuchsia: '푸크시아', Pink: '핑크', Rose: '로즈', Orchid: '오키드', Mauve: '모브', Violet: '바이올렛',
+    Lilac: '라일락', Lavender: '라벤더', Indigo: '인디고', Navy: '네이비', Cobalt: '코발트', Blue: '파랑', 'Electric Blue': '일렉트릭 블루', Sky: '하늘색',
+    'Ice Blue': '아이스 블루', Aqua: '아쿠아', Turquoise: '터콰이즈', Teal: '틸', Seafoam: '시폼', Mint: '민트', Pistachio: '피스타치오', Sage: '세이지',
+    'Neon Green': '네온 그린', Lime: '라임', Leaf: '리프 그린', Emerald: '에메랄드', Forest: '포레스트', Olive: '올리브', Sand: '샌드', Champagne: '샴페인',
+    'Neon Orange': '네온 오렌지', Tangerine: '귤색', Amber: '앰버', Gold: '골드', Sunny: '선샤인 옐로', Butter: '버터', Brown: '브라운', Mocha: '모카',
+    White: '하양', Bronze: '브론즈', Pumpkin: '호박색', Red: '빨강',
+    'Sky Fade': '스카이 페이드', Sunset: '선셋', 'Pink Haze': '핑크 헤이즈', 'Peach Glow': '피치 글로우', 'Mint Frost': '민트 프로스트', 'Lime Fade': '라임 페이드',
+    'Violet Dusk': '바이올렛 더스크', Ocean: '오션', Aurora: '오로라', Lava: '라바', Midnight: '미드나이트', 'Pastel Sky': '파스텔 스카이', 'Mango Glow': '망고 글로우', 'Rose Gold Fade': '로즈골드 페이드' };
+  const PAT_KO = { none: '무늬 없음', stripes: '줄무늬', dots: '물방울', checks: '체크', zigzag: '지그재그', brushed: '브러시드 메탈', carbon: '카본', camo: '카모', clear: '투명 (속이 비쳐요)' };
 
   /* ---------- words (Korean is the page default; English is swapped in with the language button) ---------- */
   const T = {
@@ -28,21 +39,21 @@
       sticker: '체험판 · 목표 {n}일', mood: '기분: {m}', defeated: '쓰러짐',
       stages: ['자신만만', '조금 긴장', '걱정', '겁먹음', '어지러움', '부서지기 직전'],
       shapes: { dbox: '일회용 박스', dpen: '일회용 펜', pod: '팟', podmod: '팟 모드', boxmod: '박스 모드', pen: '펜 키트', tube: '튜브 모드' },
-      colours: { Black: '검정', Pearl: '펄 화이트', Ruby: '루비 레드', Coral: '코랄', Tangerine: '귤색', Sunny: '선샤인 옐로', Leaf: '리프 그린', Mint: '민트', Aqua: '아쿠아', Blue: '파랑', Violet: '바이올렛', 'Hot Pink': '핫핑크' },
       groups: { berry: '베리', citrus: '시트러스', tropical: '트로피컬', orchard: '사과·복숭아', melon: '멜론·포도', mix: '믹스', classic: '클래식' },
       flavors: { strawberry: '딸기', blueberry: '블루베리', 'blue-razz': '블루 라즈베리', raspberry: '라즈베리', blackberry: '블랙베리', cranberry: '크랜베리', berry: '베리', lemon: '레몬', lime: '라임', orange: '오렌지', grapefruit: '자몽', mandarin: '귤', yuzu: '유자', citrus: '시트러스',
         mango: '망고', pineapple: '파인애플', banana: '바나나', coconut: '코코넛', guava: '구아바', 'passion-fruit': '패션프루트', lychee: '리치', papaya: '파파야', 'dragon-fruit': '용과', kiwi: '키위', tropical: '트로피컬', apple: '사과', 'green-apple': '청사과', pear: '배', peach: '복숭아',
         apricot: '살구', plum: '자두', cherry: '체리', fig: '무화과', persimmon: '감', pomegranate: '석류', melon: '수박', cantaloupe: '칸탈로프 멜론', honeydew: '허니듀 멜론', 'korean-melon': '참외', grape: '포도', 'green-grape': '청포도', 'shine-muscat': '샤인머스캣',
         fruit: '믹스 과일', 'strawberry-banana': '딸기 바나나', 'mango-peach': '망고 복숭아', 'strawberry-kiwi': '딸기 키위', 'pineapple-coconut': '파인애플 코코넛', mint: '민트', menthol: '멘솔', tobacco: '담배 향', coffee: '커피', vanilla: '바닐라 / 디저트', cola: '콜라', other: '기타 / 잘 모르겠어요' },
       ice: '아이스', flavour: '맛', flavourGroups: '맛 종류',
-      name: '이름', namePh: '내 vape 이름 (예: Puff)', shape: '종류', colour: '색', rand: '아무거나 골라 보기',
+      name: '이름', namePh: '내 vape 이름 (예: Puff)', shape: '종류', colour: '몸통 색', twoTone: '투톤 색', cmode: '색 종류', solid: '단색', grad: '투톤', mix: '직접 섞기', mixBody: '내가 만든 몸통 색', mixAcc: '내가 만든 디테일 색',
+      pattern: '무늬 · 마감', accent: '디테일 색', rand: '아무거나 골라 보기',
       dday: 'D-{n}', dd: 'D-DAY', day: '{g}일 중 {d}일째', left: '{n}일 남았어요', hp: 'HP',
       s1: '오늘의 한 방', s2: '지금까지', s3: '연속', times: '{n}번', days: '{n}일',
       next: '하루 보내기', nextLast: '마지막 날 보내기!', again: '다시 해 보기', reset: '처음부터',
       hintIdle: '실제 앱에서는 하루가 진짜 하루예요. 여기서는 버튼을 눌러 건너뛰어요.',
       hintReady: '오늘 체크리스트 완료! 이제 하루를 보내 볼까요?',
       hintBusy: '…',
-      start: '안녕! 난 네가 떠나보낼 전담이야. 모양·맛·색을 골라 줘!',
+      start: '안녕! 난 네가 떠나보낼 전담이야. 모양·맛·색·무늬를 골라 줘!',
       lines: ['난 아직 쌩쌩해. 해볼 테면 해 봐!', '어… 방금 금 간 거 아니야?', '흔들려… 네가 하는 게 먹히고 있어.', '아야! 나 부서지고 있어. 멈추지 마!', '어지러워… 거의 다 왔어, 힘내!', '이제 끝이야. 한 번만 더!'],
       hit: ['윽!', '아야!', '컥, 방금 건 아팠어.'],
       dayEnd: '하루 끝! 내 HP가 {n} 줄었어.', allDone: '오늘 체크리스트 완료! 이제 하루를 보내 봐.',
@@ -59,18 +70,18 @@
       sticker: 'Demo · {n}-day goal', mood: 'Mood: {m}', defeated: 'defeated',
       stages: ['confident', 'a little nervous', 'worried', 'scared', 'dizzy', 'about to break'],
       shapes: { dbox: 'Disposable', dpen: 'Disp. pen', pod: 'Pod', podmod: 'Pod mod', boxmod: 'Box mod', pen: 'Pen kit', tube: 'Tube mod' },
-      colours: { Black: 'Black', Pearl: 'Pearl', Ruby: 'Ruby', Coral: 'Coral', Tangerine: 'Tangerine', Sunny: 'Sunny', Leaf: 'Leaf', Mint: 'Mint', Aqua: 'Aqua', Blue: 'Blue', Violet: 'Violet', 'Hot Pink': 'Hot pink' },
       groups: { berry: 'Berries', citrus: 'Citrus', tropical: 'Tropical', orchard: 'Orchard', melon: 'Melon & grape', mix: 'Mixes', classic: 'Classic' },
       flavors: null,                       // English names come straight from the art file
       ice: 'Ice', flavour: 'Flavour', flavourGroups: 'Flavour groups',
-      name: 'Name', namePh: 'Name your vape (e.g. Puff)', shape: 'Type', colour: 'Colour', rand: 'Surprise me',
+      name: 'Name', namePh: 'Name your vape (e.g. Puff)', shape: 'Type', colour: 'Body colour', twoTone: 'Two-tone colour', cmode: 'Colour type', solid: 'Solid', grad: 'Two-tone', mix: 'Mix your own', mixBody: 'Custom body colour', mixAcc: 'Custom detail colour',
+      pattern: 'Pattern & finish', accent: 'Detail colour', rand: 'Surprise me',
       dday: 'D-{n}', dd: 'D-DAY', day: 'Day {d} of {g}', left: '{n} days to go', hp: 'HP',
       s1: 'Hits today', s2: 'Total hits', s3: 'Streak', times: '{n}', days: '{n}d',
       next: 'End the day', nextLast: 'Last day — go!', again: 'Play again', reset: 'Start over',
       hintIdle: 'In the real app a day is a real day. Here you just press the button to skip ahead.',
       hintReady: 'Checklist done for today! Ready to end the day?',
       hintBusy: '…',
-      start: 'Hi! I’m the vape you’re leaving behind. Pick my shape, flavour and colour!',
+      start: 'Hi! I’m the vape you’re leaving behind. Pick my shape, flavour, colour and pattern!',
       lines: ['I’m still fresh. Go on, try me!', 'Hey… was that a crack?', 'I’m wobbling… what you’re doing works.', 'Ow! I’m falling apart. Don’t stop!', 'Dizzy… you’re so close, keep going!', 'This is it. One more push!'],
       hit: ['Ugh!', 'Ow!', 'Oof, that one hurt.'],
       dayEnd: 'Day over! I lost {n} HP.', allDone: 'Checklist done for today! Now let the day pass.',
@@ -87,9 +98,12 @@
   const lang = () => (document.documentElement.lang === 'en' ? 'en' : 'ko');
   const tx = () => T[lang()];
   const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m));
+  const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+  const cn = (en) => (lang() === 'ko' ? (NAME_KO[en] || en) : en);                 // a colour's name in the page language
+  const pn = (p) => (lang() === 'ko' ? (PAT_KO[p.id] || p.label) : p.label);       // a pattern's name
 
   /* ---------- state ---------- */
-  const S = { design: 'podmod', color: '#3F7BE8', accent: '#FFFFFF', pattern: 'stripes', flavor: 'blueberry', ice: false, name: '', group: 'berry',
+  const S = { design: 'podmod', color: '#3F7BE8', color2: '', mode: 'solid', accent: '#FFFFFF', pattern: 'stripes', flavor: 'blueberry', ice: false, name: '', group: 'berry',
     day: 0, hits: 0, today: [false, false, false], streak: 0, done: false, busy: false, said: 'start' };
   let stopShatter = null, v3 = null, v3Busy = false, v3Fail = false;
 
@@ -103,7 +117,7 @@
     const w = tx(); const f = A.flavorOf(id);
     return w.flavors ? (w.flavors[id] || f.label) + (ice ? ' ' + w.ice : '') : A.flavorName(f, ice);
   };
-  const opts = (extra) => Object.assign({ design: S.design, color: S.color, accent: S.accent, pattern: S.pattern, flavor: S.flavor, ice: S.ice, flavorLabel: flavName(S.flavor, S.ice),
+  const opts = (extra) => Object.assign({ design: S.design, color: S.color, color2: S.color2, accent: S.accent, pattern: S.pattern, flavor: S.flavor, ice: S.ice, flavorLabel: flavName(S.flavor, S.ice),
     dmg: ratio(), seed: 7, anim: true,
     label: nameOf() + ' — ' + (S.done ? tx().defeated : tx().stages[stageNow()]) }, extra || {});
 
@@ -198,9 +212,20 @@
     }
     // type · colour · flavour pickers
     el.name.placeholder = w.namePh; el.name.setAttribute('aria-label', w.name);
-    el.shapes.setAttribute('aria-label', w.shape); el.sw.setAttribute('aria-label', w.colour); el.fl.setAttribute('aria-label', w.flavour); el.tabs.setAttribute('aria-label', w.flavourGroups);
+    el.shapes.setAttribute('aria-label', w.shape); el.sw.setAttribute('aria-label', w.colour); el.gr.setAttribute('aria-label', w.twoTone); el.cmode.setAttribute('aria-label', w.cmode); el.fl.setAttribute('aria-label', w.flavour); el.tabs.setAttribute('aria-label', w.flavourGroups);
+    el.pat.setAttribute('aria-label', w.pattern); el.acc.setAttribute('aria-label', w.accent);
     el.shapes.querySelectorAll('[data-design]').forEach((b) => { const n = w.shapes[b.dataset.design]; b.setAttribute('aria-label', n); b.setAttribute('aria-checked', String(b.dataset.design === S.design)); b.querySelector('.lb').textContent = n; });
-    el.sw.querySelectorAll('[data-color]').forEach((b) => { b.setAttribute('aria-checked', String(b.dataset.color.toLowerCase() === S.color.toLowerCase())); const cn = w.colours[b.dataset.cn] || b.dataset.cn; b.title = cn; b.setAttribute('aria-label', cn); });
+    // colours: 56 solid · 14 two-tone · your own mix, then the nine finishes and the 18 detail colours
+    el.cmode.querySelectorAll('[data-mode]').forEach((b) => { b.textContent = w[b.dataset.mode]; b.setAttribute('aria-selected', String(b.dataset.mode === S.mode)); });
+    el.sw.hidden = S.mode !== 'solid'; el.gr.hidden = S.mode !== 'grad';
+    el.sw.querySelectorAll('[data-color]').forEach((b) => { b.setAttribute('aria-checked', String(!S.color2 && same(b.dataset.color, S.color))); const n = cn(b.dataset.cn); b.title = n; b.setAttribute('aria-label', n); });
+    el.gr.querySelectorAll('[data-grad]').forEach((b) => { const g = A.GRADIENTS[+b.dataset.grad]; b.setAttribute('aria-checked', String(!!S.color2 && same(S.color, g.hex) && same(S.color2, g.hex2))); const n = cn(g.name); b.title = n; b.setAttribute('aria-label', n); });
+    el.acc.querySelectorAll('[data-accent]').forEach((b) => { b.setAttribute('aria-checked', String(same(b.dataset.accent, S.accent))); const n = cn(b.dataset.cn); b.title = n; b.setAttribute('aria-label', n); });
+    el.pat.style.setProperty('--pc', S.color);
+    el.pat.querySelectorAll('[data-pattern]').forEach((b) => { const x = A.PATTERNS.find((q) => q.id === b.dataset.pattern); b.setAttribute('aria-checked', String(S.pattern === x.id)); b.lastChild.textContent = pn(x); });
+    el.mixT.textContent = w.mix; el.mix2T.textContent = w.mix; el.mix.setAttribute('aria-label', w.mixBody); el.mix2.setAttribute('aria-label', w.mixAcc);
+    if (!same(el.mix.value, S.color)) el.mix.value = S.color;
+    if (!same(el.mix2.value, S.accent)) el.mix2.value = S.accent;
     el.tabs.querySelectorAll('[data-group]').forEach((b) => { b.textContent = w.groups[b.dataset.group] || b.dataset.group; b.setAttribute('aria-selected', String(b.dataset.group === S.group)); });
     el.fl.querySelectorAll('[data-flavor]').forEach((b) => { const n = flavName(b.dataset.flavor, false); b.title = n; b.setAttribute('aria-label', n); b.setAttribute('aria-checked', String(b.dataset.flavor === S.flavor)); b.querySelector('.fv-name').textContent = n; });
     el.flName.textContent = w.flavour + ' · ' + flavName(S.flavor, S.ice);
@@ -219,7 +244,7 @@
   }
   function thumbs() {
     el.shapes.querySelectorAll('[data-design]').forEach((b) => {
-      b.firstChild.innerHTML = A.svg({ design: b.dataset.design, color: S.color, accent: S.accent, pattern: S.pattern, flavor: S.flavor, ice: S.ice, flavorLabel: flavName(S.flavor, S.ice), dmg: 0, shadow: false, bottle: false, label: '-' });
+      b.firstChild.innerHTML = A.svg({ design: b.dataset.design, color: S.color, color2: S.color2, accent: S.accent, pattern: S.pattern, flavor: S.flavor, ice: S.ice, flavorLabel: flavName(S.flavor, S.ice), dmg: 0, shadow: false, bottle: false, label: '-' });
       const sv = b.firstChild.firstElementChild;                  // the button carries the (screen-reader) name, so the little picture is decoration
       if (sv) { sv.setAttribute('aria-hidden', 'true'); sv.removeAttribute('aria-label'); sv.removeAttribute('role'); }
     });
@@ -249,12 +274,19 @@
       const b = document.createElement('button'); b.type = 'button'; b.className = 'g-shape'; b.dataset.design = d.id; b.setAttribute('role', 'radio');
       b.innerHTML = '<span class="thumb"></span><span class="lb"></span>'; el.shapes.appendChild(b);
     });
-    // colours: a hand-picked dozen from the app's 56
-    COLOURS.forEach((n) => {
-      const c = A.PALETTE.find((x) => x.name === n); if (!c) return;
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'g-sw'; b.dataset.color = c.hex; b.dataset.cn = n; b.setAttribute('role', 'radio'); b.style.setProperty('--c', c.hex);
-      el.sw.appendChild(b);
+    // colours: the app's 56 solid colours (one family to a row), its 14 two-tones, then the 18 detail colours and the nine patterns
+    const dot = (cls, attr, val, c, c2) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.dataset[attr] = val; b.setAttribute('role', 'radio'); b.style.setProperty('--c', c); if (c2) b.style.setProperty('--c2', c2);
+      return b;
+    };
+    A.PALETTE.forEach((c) => { const b = dot('g-sw', 'color', c.hex, c.hex); b.dataset.cn = c.name; el.sw.appendChild(b); });
+    A.GRADIENTS.forEach((g, i) => { el.gr.appendChild(dot('g-sw g-sw-g', 'grad', String(i), g.hex, g.hex2)); });
+    A.ACCENTS.forEach((c) => { const b = dot('g-sw', 'accent', c.hex, c.hex); b.dataset.cn = c.name; el.acc.appendChild(b); });
+    A.PATTERNS.forEach((x) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'g-pat'; b.dataset.pattern = x.id; b.setAttribute('role', 'radio');
+      b.innerHTML = '<i class="pv pv-' + x.id + '" aria-hidden="true"></i><span></span>'; el.pat.appendChild(b);
     });
+    ['solid', 'grad'].forEach((m) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.mode = m; b.setAttribute('role', 'tab'); el.cmode.appendChild(b); });
     // flavour groups (tabs) and the fruit of the chosen group
     A.FLAVOR_GROUPS.forEach((g) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'g-tab'; b.dataset.group = g.id; b.setAttribute('role', 'tab'); el.tabs.appendChild(b);
@@ -264,14 +296,23 @@
     // clicks
     el.name.addEventListener('input', () => { S.name = el.name.value; el.tag.firstChild.textContent = nameOf(); });
     el.shapes.addEventListener('click', (e) => { const b = e.target.closest('[data-design]'); if (!b) return; S.design = b.dataset.design; afterLook(); });
-    el.sw.addEventListener('click', (e) => { const b = e.target.closest('[data-color]'); if (!b) return; S.color = b.dataset.color; afterLook(); });
+    el.sw.addEventListener('click', (e) => { const b = e.target.closest('[data-color]'); if (!b) return; S.color = b.dataset.color; S.color2 = ''; afterLook(); });
+    el.gr.addEventListener('click', (e) => { const b = e.target.closest('[data-grad]'); if (!b) return; const g = A.GRADIENTS[+b.dataset.grad]; S.color = g.hex; S.color2 = g.hex2; afterLook(); });
+    el.cmode.addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (!b) return; S.mode = b.dataset.mode; renderChrome(); });
+    el.acc.addEventListener('click', (e) => { const b = e.target.closest('[data-accent]'); if (!b) return; S.accent = b.dataset.accent; afterLook(); });
+    el.pat.addEventListener('click', (e) => { const b = e.target.closest('[data-pattern]'); if (!b) return; S.pattern = b.dataset.pattern; afterLook(); });
+    // "mix your own": the round colour pickers fire a lot while you drag — the model is rebuilt at most about ten times a second
+    let mixTimer = 0;
+    const mixed = () => { if (mixTimer) return; mixTimer = setTimeout(() => { mixTimer = 0; afterLook(); }, 110); };
+    el.mix.addEventListener('input', () => { S.color = el.mix.value.toUpperCase(); S.color2 = ''; S.mode = 'solid'; mixed(); });
+    el.mix2.addEventListener('input', () => { S.accent = el.mix2.value.toUpperCase(); mixed(); });
     el.tabs.addEventListener('click', (e) => { const b = e.target.closest('[data-group]'); if (!b) return; S.group = b.dataset.group; renderGrid(); renderChrome(); bakeNext(); });
     el.fl.addEventListener('click', (e) => { const b = e.target.closest('[data-flavor]'); if (!b) return; S.flavor = b.dataset.flavor; afterLook(); });
     el.ice.addEventListener('click', () => { S.ice = !S.ice; afterLook(); });
     el.rand.addEventListener('click', () => {
       const r = (a) => a[Math.floor(Math.random() * a.length)];
-      const sw = Array.from(el.sw.querySelectorAll('[data-color]'));
-      S.design = r(A.DESIGNS).id; S.color = r(sw).dataset.color; S.accent = r(A.ACCENTS).hex; S.pattern = r(A.PATTERNS.filter((x) => x.id !== 'clear')).id;
+      S.design = r(A.DESIGNS).id; S.accent = r(A.ACCENTS).hex; S.pattern = r(A.PATTERNS.filter((x) => x.id !== 'clear')).id;
+      if (Math.random() < 0.3) { const g = r(A.GRADIENTS); S.color = g.hex; S.color2 = g.hex2; S.mode = 'grad'; } else { S.color = r(A.PALETTE).hex; S.color2 = ''; S.mode = 'solid'; }
       S.flavor = r(A.FLAVORS).id; S.ice = Math.random() < 0.35; S.group = A.flavorOf(S.flavor).g; renderGrid();
       afterLook();
     });

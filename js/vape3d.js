@@ -341,7 +341,7 @@
     fr.rig.add(fr.spin); fr.rig.visible = false; scene.add(fr.rig);
     fr.shadow = new T.Mesh(shadow.geometry, shadow.material.clone()); fr.shadow.visible = false; fr.shadow.renderOrder = 0; scene.add(fr.shadow);
     const ice = { group: new T.Group(), cubes: [], k: 0, on: false, geo: null, mat: null };
-    let debris = [], shattered = false, shatterDone = null, shatterT = 0;
+    let debris = [], shattered = false, shatterDone = null, shatterT = 0, shatterW = 0;
     if (studio) {
       ice.geo = new T.BoxGeometry(1, 1, 1); ice.mat = new T.MeshPhysicalMaterial({ color: 0xcfeeff, transparent: true, opacity: 0.58, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 2.2, depthWrite: false, emissive: new T.Color(0x9fd8ff), emissiveIntensity: 0.18 });
       for (let i = 0; i < 3; i++) { const c = new T.Mesh(ice.geo, ice.mat); c.renderOrder = 6; ice.cubes.push(c); ice.group.add(c); }
@@ -371,7 +371,7 @@
       debris = []; shattered = false; shatterDone = null;
     }
     function shatter(done) {
-      if (shattered) return; shattered = true; trick = null; shatterDone = done || null; shatterT = 0;
+      if (shattered) return; shattered = true; trick = null; shatterDone = done || null; shatterT = 0; shatterW = performance.now();
       rig.updateMatrixWorld(true); const kids = built.model.children.slice(), c0 = new T.Vector3(); new T.Box3().setFromObject(built.model).getCenter(c0);
       kids.forEach((ch) => {
         const bb = new T.Box3().setFromObject(ch), c = bb.getCenter(new T.Vector3()), sz = bb.getSize(new T.Vector3()), pv = new T.Group();
@@ -401,7 +401,12 @@
         }
         d.obj.position.x = clamp(d.obj.position.x, cxT - hw + d.r, cxT + hw - d.r); d.obj.position.z = clamp(d.obj.position.z, -1.0, 1.2);
       });
-      if (!live || shatterT > 3.2) { debris.forEach((d) => { d.rest = true; }); if (shatterDone) { const f = shatterDone; shatterDone = null; f(); } }
+      /* a slow device (few frames a second) simulates slowly because dt is capped — after 6 real seconds the pieces that are still in the air simply drop to the floor */
+      const late = performance.now() - shatterW > 6000;
+      if (!live || shatterT > 3.2 || late) {
+        debris.forEach((d) => { if (!d.rest && late) d.obj.position.y = fl + d.r * 0.5 + 0.02; d.rest = true; });
+        if (shatterDone) { const f = shatterDone; shatterDone = null; f(); }
+      }
     }
 
     /* ---------- life ---------- */
