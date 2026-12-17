@@ -150,7 +150,7 @@
       own(g); const grp = new T.Group(); grp.add(new T.Mesh(g, material));
       if (o.front) {
         const f = new T.ShapeGeometry(outline(p, bs), 10); setUV(f, planar); f.translate(0, 0, D * S / 2 + 0.0008); own(f); grp.add(new T.Mesh(f, o.front));
-        const b = new T.ShapeGeometry(outline(p, bs), 10); setUV(b, planar); b.rotateY(Math.PI); b.translate(0, 0, -D * S / 2 - 0.0008); own(b); grp.add(new T.Mesh(b, o.back));
+        const b = new T.ShapeGeometry(outline(p, bs), 10); setUV(b, planar); b.rotateY(Math.PI); b.translate(2 * X(p.x + p.w / 2), 0, -D * S / 2 - 0.0008); own(b);   /* turning it round mirrors it about x = 0: shift it back so it lies on the body's own back (bodies that stand off-centre next to the bottle showed a loose "second panel") */ grp.add(new T.Mesh(b, o.back));
       }
       return grp;
     }
