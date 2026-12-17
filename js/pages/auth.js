@@ -24,7 +24,7 @@
   }
   const pwField = (auto) => html`
     <div class="field"><label for="pw">Password</label>
-      <div class="pw-wrap"><input class="input" id="pw" type="password" autocomplete="${auto}" required minlength="8" placeholder="At least 8 characters"><button type="button" id="pw-toggle" class="pw-toggle" aria-label="Show password">${icon('eye')}</button></div>
+      <div class="pw-wrap"><input class="input" id="pw" type="password" autocomplete="${auto}" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" required minlength="8" placeholder="At least 8 characters"><button type="button" id="pw-toggle" class="pw-toggle" aria-label="Show password">${icon('eye')}</button></div>
     </div>`;
 
   function guestBtn(root) {
@@ -44,7 +44,7 @@
           <p class="muted">Free to use. We only ask for what we need.</p>
           <form id="f" class="auth-form" novalidate>
             <div class="field"><label for="name">Name or nickname</label><input class="input" id="name" autocomplete="nickname" required placeholder="What should we call you?"><span class="hint">A nickname is perfectly fine — no real name needed.</span></div>
-            <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+            <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" required placeholder="you@example.com"></div>
             ${pwField('new-password')}
             <div class="field"><span class="label" id="age-l">Age group</span>
               <div class="seg seg-full" role="radiogroup" aria-labelledby="age-l" id="age">
@@ -64,6 +64,7 @@
           <div class="auth-or"><span>or</span></div>
           <button class="btn btn-outline btn-block" id="guest">${icon('sparkles')} Explore the demo without an account</button>
           <p class="auth-alt muted small">Already have an account? <a class="link" href="#/login">Log in</a></p>
+          <p class="auth-keep xs muted">${icon('lock')} ${B.store.remote() ? 'Your account is saved securely, so you can log in from any device.' : 'Your records stay on your device in this demo.'}</p>
         </div>
       </main>
     </div>`.s;
@@ -79,18 +80,20 @@
       if (age) { err.hidden = true; }
     });
     const err = u.$('#err', root);
+    const showErr = () => { try { err.scrollIntoView({ block: 'center', behavior: B.u.reduceMotion && B.u.reduceMotion() ? 'auto' : 'smooth' }); } catch (e) { /* old browser */ } };
     u.$('#f', root).addEventListener('submit', async (e) => {
       e.preventDefault(); err.hidden = true;
       const fields = { name: u.$('#name', root).value, email: u.$('#email', root).value, password: u.$('#pw', root).value, ageGroup: age };
-      try { B.store.validateSignup(fields); } catch (ex) { err.textContent = ex.message; err.hidden = false; return; }
-      if (!u.$('#consent', root).checked) { err.textContent = 'Please agree to the Privacy Policy to continue.'; err.hidden = false; return; }
+      const fail = (m) => { err.textContent = m; err.hidden = false; showErr(); };
+      try { B.store.validateSignup(fields); } catch (ex) { fail(ex.message); return; }
+      if (!u.$('#consent', root).checked) { fail('Please agree to the Privacy Policy to continue.'); return; }
       const c2 = u.$('#consent2', root);
-      if (c2 && !c2.checked) { err.textContent = 'Please agree to both consents to continue.'; err.hidden = false; return; }
+      if (c2 && !c2.checked) { fail('Please agree to both consents to continue.'); return; }
       goBtn.disabled = true;
       try {
         await B.store.signup(Object.assign({}, fields, { consent: { privacy: true, health: c2 ? c2.checked : false } }));
         B.go('#/onboarding');
-      } catch (ex) { err.textContent = ex.message; err.hidden = false; goBtn.disabled = false; }
+      } catch (ex) { err.textContent = ex.message; err.hidden = false; goBtn.disabled = false; showErr(); }
     });
   }
 
@@ -106,7 +109,7 @@
           <h1>Log in</h1>
           <p class="muted">Good to see you again.</p>
           <form id="f" class="auth-form" novalidate>
-            <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+            <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" required placeholder="you@example.com"></div>
             ${pwField('current-password')}
             <p class="error-text" id="err" role="alert" hidden></p>
             <button class="btn btn-primary btn-lg btn-block" id="go" type="submit">Log in ${icon('arrow-right')}</button>
@@ -128,7 +131,7 @@
         await B.store.login(u.$('#email', root).value, u.$('#pw', root).value);
         const next = query.next && /^#\//.test(query.next) ? query.next : '#/dashboard';
         B.go(B.store.p().onboarded ? next : '#/onboarding');
-      } catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; }
+      } catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; try { err.scrollIntoView({ block: 'center' }); } catch (e2) { /* old browser */ } }
     });
   }
 

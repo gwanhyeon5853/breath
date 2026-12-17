@@ -203,3 +203,11 @@ html.fm-lock { overflow: hidden; scrollbar-gutter: stable; }
   .landing #top .s-btns { margin-top: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .s-breath i, .why-card-in { animation: none; } }
+
+/* Phones: "Log in" used to be hidden up here (the top bar kept only the language switch), so a returning visitor had no way to log in from the front page.
+   It is a small outlined pill next to the language switch now. */
+@media (max-width: 900px) {
+  .landing .s-head .s-login { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; font-size: 13.5px; font-weight: 650; border: 1.5px solid rgba(16, 22, 20, .28); color: var(--ink); background: transparent; }
+  .landing .s-head.dark .s-login { border-color: rgba(255, 255, 255, .42); color: #fff; }
+  .landing .s-head-r { gap: 8px; }
+}
