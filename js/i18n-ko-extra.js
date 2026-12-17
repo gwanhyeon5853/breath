@@ -9,6 +9,11 @@
   const B = window.BREATH;
   B.i18n.add('ko', {
     "About BREATH": "BREATH 소개",
+    /* 첫 화면(로그인 카드) */
+    "A companion for quitting vaping": "전자담배 끊기 도우미",
+    "Log in or create an account": "로그인 또는 계정 만들기",
+    "Your password": "비밀번호",
+    "Credits & contact": "만든 사람 · 문의",
 
     /* ---- 랜딩: 만든 사람 · 문의 ---- */
     "Made by": "만든 사람",

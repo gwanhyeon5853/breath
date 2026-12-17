@@ -5,12 +5,12 @@
  * and, when all of that is ready, the ten pieces close ranks into ONE ring — the same thing the page's 3D ring does on the last screen —
  * and the film dissolves into the page, whose ring then builds itself.
  *
- * When it plays (the inline script in index.html's <head> decides and sets html.intro-on):
- *   once per browser session, only when the page is opened on its front page (#/ or no hash), not with reduced motion or data-saver.
- *   The intro page (about/) plays the same film too — on its own session mark (data-key on #intro), only when opened without a #hash.
+ * When it plays (the inline script in about/index.html's <head> decides and sets html.intro-on):
+ *   only on the intro page (about/), once per browser session (session mark = data-key on #intro), only when the page is opened without a #hash, not with reduced motion or data-saver.
+ *   The app itself (index.html) opens straight on the login card and does not play it.
  *   ?intro in the address forces it again (to show it to someone).  A tap, click, Esc, Enter or Space skips it.
  * Fail-safes: it never waits longer than MAX seconds for anything; if this script dies, css/intro.css clears the screen after 16 s.
- * The page (js/pages/landing.js) talks to it through window.BreathIntro:  active · stageReady() · onReveal(fn).
+ * The page (about/) talks to it through window.BreathIntro:  active · stageReady() · onReveal(fn).
  */
 (function () {
   'use strict';
@@ -49,7 +49,7 @@
   if (skipEl) skipEl.textContent = TXT.skip;
   if (cueT) cueT.textContent = TXT.inn;
 
-  /* ---- what "loaded" means: the page is drawn, the fonts are in, the 3D scene is ready (js/pages/landing.js tells us), the window finished loading ---- */
+  /* ---- what "loaded" means: the page is drawn, the fonts are in, the 3D scene is ready (the page tells us), the window finished loading ---- */
   var prevOverflow = html.style.overflow; html.style.overflow = 'hidden';
   try {
     if (document.fonts && document.fonts.load) {

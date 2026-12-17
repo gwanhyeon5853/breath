@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>BREATH — Take a breath. Take back control.</title>
+  <title>BREATH — 전자담배 끊기 도우미</title>
   <meta name="description" content="전자담배(베이프)를 끊고 싶은 사람을 위한 무료 동반자 BREATH. 충동 넘기기, 하루 체크인, 나의 vape 캐릭터. BREATH is a calm, private companion that helps you understand your habits, manage cravings and build a vape-free life — one day at a time.">
   <link rel="canonical" href="https://gwanhyeon.kr/breath/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BREATH">
-  <meta property="og:title" content="BREATH — Take a breath. Take back control.">
+  <meta property="og:title" content="BREATH — 전자담배 끊기 도우미">
   <meta property="og:description" content="전자담배를 끊고 싶은 사람을 위한 무료 동반자. A calm, private companion for quitting vaping — one day at a time.">
   <meta property="og:url" content="https://gwanhyeon.kr/breath/">
   <meta property="og:locale" content="ko_KR">
@@ -23,40 +23,18 @@
   <link rel="icon" href="img/brand/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <!-- Opening film (loading screen): plays once per browser session, only on the front page, never with reduced motion or data-saver. ?intro plays it again. -->
-  <script>
-    (function () {
-      try {
-        var d = document.documentElement, h = location.hash.replace(/^#\/?/, ''), c = navigator.connection || {}, force = /[?&]intro\b/.test(location.search);
-        if ((h === '' || h === '/') && window.self === window.top && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && !c.saveData && (force || !sessionStorage.getItem('breath.intro'))) d.className += ' intro-on intro-hold';
-      } catch (e) { /* storage blocked: no film */ }
-    })();
-  </script>
-  <noscript><style>#intro { display: none !important; }</style></noscript>
   <link rel="preload" href="fonts/space-grotesk/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="css/intro.css">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/pages.css">
-  <link rel="stylesheet" href="css/site.css">
-  <link rel="stylesheet" href="css/landing.css">
   <link rel="stylesheet" href="css/vape.css">
   <link rel="stylesheet" href="css/play.css">
   <link rel="stylesheet" href="css/mobile.css">
   <link rel="stylesheet" href="css/desktop.css">
 </head>
 <body>
-  <!-- Opening film: only visible while html.intro-on is set (see the script in <head>); drawn by js/intro.js -->
-  <div id="intro" aria-hidden="true" data-i18n-skip>
-    <canvas class="in-cv"></canvas>
-    <div class="in-mid"><span class="in-word"><i style="--k:0">B</i><i style="--k:1">R</i><i style="--k:2">E</i><i style="--k:3">A</i><i style="--k:4">T</i><i style="--k:5">H</i><i class="dot" style="--k:6">.</i></span></div>
-    <div class="in-below"><p class="in-cue"><i></i><span></span></p><p class="in-tag"></p></div>
-    <div class="in-foot"><span class="in-count"><span class="in-n">000</span> %</span><span class="in-skip"></span></div>
-    <div class="in-bar"><i></i></div>
-  </div>
-  <script src="js/intro.js"></script>
   <a class="skip" href="#main">Skip to content</a>
   <div id="app"></div>
   <div id="toasts" aria-live="polite"></div>
@@ -89,9 +67,6 @@
   <script src="js/ui.js"></script>
   <script src="js/flows.js"></script>
   <script src="js/app.js"></script>
-  <script src="js/site.js"></script>
-  <script src="js/stage.js"></script>
-  <script src="js/pages/landing.js"></script>
   <script src="js/pages/auth.js"></script>
   <script src="js/pages/onboarding.js"></script>
   <script src="js/pages/dashboard.js"></script>

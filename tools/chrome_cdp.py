@@ -1,4 +1,4 @@
-"""Minimal Chrome DevTools Protocol client (Python standard library only), used by tools/make_app_shots.py.
+"""Minimal Chrome DevTools Protocol client (Python standard library only): drives a headless Chrome from Python (screenshots, checks).
 
 Start Chrome with a debugging port first, for example (macOS):
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=9333 \
