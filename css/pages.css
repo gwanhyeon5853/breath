@@ -71,6 +71,22 @@
   .au-go { min-height: 54px; }
   .au-form .au-go { position: sticky; bottom: calc(10px + var(--safe-b)); z-index: 5; box-shadow: 0 10px 26px -10px rgba(14, 26, 22, .55), 0 0 0 6px var(--bg); }
 }
+/* a wide screen that is not tall (a laptop): tighten the card so it, the 14+ line and the links fit without scrolling */
+@media (min-width: 521px) and (max-height: 860px) {
+  .au-top { padding-top: 14px; }
+  .au-main { gap: 12px; padding: 4px 0 18px; }
+  .au-card { padding: 22px 30px 22px; }
+  .au-brand { gap: 6px; }
+  .au-brand img { width: 44px; height: 44px; border-radius: 13px; }
+  .au-brand b { font-size: 24px; }
+  .au-tag { font-size: 13.5px; }
+  .au-tabs { margin: 16px 0 2px; }
+  .au-form { gap: 12px; margin-top: 10px; }
+  .au-form .input { height: 46px; }
+  .au-fine { margin-top: 10px; }
+  .auth-or { margin: 14px 0 10px; }
+  .au-links a, .au-links button { padding: 4px 10px; }
+}
 @media (max-width: 520px) and (max-height: 620px) {
   .au-main { padding-top: 2px; }
   .au-brand { grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 4px 12px; }
