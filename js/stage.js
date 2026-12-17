@@ -14,6 +14,9 @@
  * Opening film (js/intro.js, front page only): the page calls  stage.hold()  before the scene is ready, so nothing builds behind the film;
  *   the scene's materials are pre-compiled (compileAsync) while the film plays, and  stage.entry()  — called when the film starts to fade —
  *   lets the first object assemble itself over ~1.9 s. A 14 s timer starts it anyway if entry() never comes.
+ *   data-seq="app:r,sos:l,home:r,…" on a pinned (.s-sticky) section: a tour — the section holds the screen while one shape after another takes the stage
+ *     (each shape gets an equal share of the scroll, the change happens around the boundary between two shares), and each shape's own progress runs 0..1 over its share.
+ *     The shapes of such a tour live in js/stage-features.js, which plugs in through BREATH.stageKits.
  * Nothing here talks to a server. No WebGL / data-saver → class "no-gl" on <html> and the page shows its flat fallback.
  */
 (function () {
@@ -140,27 +143,31 @@
     const ledMat = M(HEX.mint, { emissive: HEX.mint, emissiveIntensity: 0.7, roughness: 0.2 });
     const DY = 0.44, qd = IDQ;
     const prof = new T.SplineCurve([[0, 0], [0.3, 0], [0.315, 0.05], [0.3, 0.2], [0.268, 0.38], [0.238, 0.52], [0.225, 0.62], [0.205, 0.69], [0.15, 0.73], [0, 0.745]].map((q) => new T.Vector2(q[0], q[1]))).getPoints(48);
-    const D = {
-      body: part(dv, new T.Mesh(box(1.5, 3.0, 0.92, 0.27, 9), M(HEX.coral, { metalness: 0.28, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.08 })), { ex: [0, -0.28, 0], d: 0.1 }),
-      bezel: part(dv, new T.Mesh(box(1.04, 1.4, 0.12, 0.12, 6), M(0x0d1512, { roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.3 })), { ex: [0, 0, 0.8], d: 0.35 }),
-      face: part(dv, new T.Mesh(new T.PlaneGeometry(0.78, 1.12), faceMat), { ex: [0, 0, 0.8], d: 0.35 }),
-      btn: part(dv, new T.Mesh(new T.CylinderGeometry(0.2, 0.2, 0.1, 40).rotateX(Math.PI / 2), M(HEX.paper, { roughness: 0.28 })), { ex: [0, -0.5, 0.55], d: 0.6 }),
-      led: part(dv, new T.Mesh(new T.TorusGeometry(0.29, 0.03, 18, 64), ledMat), { ex: [0, -0.5, 0.55], d: 0.7 }),
-      collar: part(dv, new T.Mesh(box(1.38, 0.24, 0.8, 0.11, 6), M(HEX.steel, { metalness: 1, roughness: 0.22, clearcoat: 0.3, envMapIntensity: 1.25 })), { ex: [0, 0.38, 0], d: 0.8 }),
-      juice: part(dv, new T.Mesh(box(0.84, 0.68, 0.44, 0.2, 7), M(HEX.amber, { roughness: 0.16, emissive: HEX.amber, emissiveIntensity: 0.22 })), { ex: [0, 1.0, 0], d: 0.9 }),
-      pod: part(dv, new T.Mesh(box(1.14, 1.16, 0.68, 0.3, 8), M(0xFFEBD0, { transparent: true, opacity: 0.27, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.7, depthWrite: false })), { ex: [0, 1.0, 0], d: 0.9 }),
-      mouth: part(dv, new T.Mesh(new T.LatheGeometry(prof, 56), M(0x1B2622, { roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.2 })), { ex: [0, 1.75, 0], d: 1 }),
-    };
-    D.pod.mesh.renderOrder = 3; D.mouth.mesh.scale.set(1.6, 1, 0.95);
-    dv.fill = function (p, t) {
-      EU.set(Math.sin(t * 0.6) * 0.05, Math.sin(t * 0.45) * 0.4, -0.05 + Math.sin(t * 0.7) * 0.025); dv.root.rotation.copy(EU);
-      const bob = Math.sin(t * 1.1) * 0.08; dv.root.position.y = bob;
-      const set = (pt, y, z) => setH(pt, 0, y - DY, z || 0, null, qd);
-      set(D.body, -0.55); set(D.bezel, -0.28, 0.46); set(D.face, -0.28, 0.527); set(D.btn, -1.52, 0.49); set(D.led, -1.52, 0.5);
-      set(D.collar, 1.04); set(D.juice, 1.62); set(D.pod, 1.66); setH(D.mouth, 0, 2.23 - DY, 0, V.set(1.6, 1, 0.95), qd);
-      D.led.hs.set(1, 1, 1); ledMat.emissiveIntensity = 0.5 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2.1));
-      const bl = (t % 4.3) < 0.14; if (faceMat.map !== (bl ? faceB : faceA)) faceMat.map = bl ? faceB : faceA;
-    };
+    function podRig(dv) {                                   // the character's pieces + how they sit; used for the hero object and for the "My Vape" feature picture
+      const D = {
+        body: part(dv, new T.Mesh(box(1.5, 3.0, 0.92, 0.27, 9), M(HEX.coral, { metalness: 0.28, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.08 })), { ex: [0, -0.28, 0], d: 0.1 }),
+        bezel: part(dv, new T.Mesh(box(1.04, 1.4, 0.12, 0.12, 6), M(0x0d1512, { roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.3 })), { ex: [0, 0, 0.8], d: 0.35 }),
+        face: part(dv, new T.Mesh(new T.PlaneGeometry(0.78, 1.12), faceMat), { ex: [0, 0, 0.8], d: 0.35 }),
+        btn: part(dv, new T.Mesh(new T.CylinderGeometry(0.2, 0.2, 0.1, 40).rotateX(Math.PI / 2), M(HEX.paper, { roughness: 0.28 })), { ex: [0, -0.5, 0.55], d: 0.6 }),
+        led: part(dv, new T.Mesh(new T.TorusGeometry(0.29, 0.03, 18, 64), ledMat), { ex: [0, -0.5, 0.55], d: 0.7 }),
+        collar: part(dv, new T.Mesh(box(1.38, 0.24, 0.8, 0.11, 6), M(HEX.steel, { metalness: 1, roughness: 0.22, clearcoat: 0.3, envMapIntensity: 1.25 })), { ex: [0, 0.38, 0], d: 0.8 }),
+        juice: part(dv, new T.Mesh(box(0.84, 0.68, 0.44, 0.2, 7), M(HEX.amber, { roughness: 0.16, emissive: HEX.amber, emissiveIntensity: 0.22 })), { ex: [0, 1.0, 0], d: 0.9 }),
+        pod: part(dv, new T.Mesh(box(1.14, 1.16, 0.68, 0.3, 8), M(0xFFEBD0, { transparent: true, opacity: 0.27, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.7, depthWrite: false })), { ex: [0, 1.0, 0], d: 0.9 }),
+        mouth: part(dv, new T.Mesh(new T.LatheGeometry(prof, 56), M(0x1B2622, { roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.2 })), { ex: [0, 1.75, 0], d: 1 }),
+      };
+      D.pod.mesh.renderOrder = 3; D.mouth.mesh.scale.set(1.6, 1, 0.95);
+      dv.fill = function (p, t) {
+        EU.set(Math.sin(t * 0.6) * 0.05, Math.sin(t * 0.45) * 0.4, -0.05 + Math.sin(t * 0.7) * 0.025); dv.root.rotation.copy(EU);
+        const bob = Math.sin(t * 1.1) * 0.08; dv.root.position.y = bob;
+        const set = (pt, y, z) => setH(pt, 0, y - DY, z || 0, null, qd);
+        set(D.body, -0.55); set(D.bezel, -0.28, 0.46); set(D.face, -0.28, 0.527); set(D.btn, -1.52, 0.49); set(D.led, -1.52, 0.5);
+        set(D.collar, 1.04); set(D.juice, 1.62); set(D.pod, 1.66); setH(D.mouth, 0, 2.23 - DY, 0, V.set(1.6, 1, 0.95), qd);
+        D.led.hs.set(1, 1, 1); ledMat.emissiveIntensity = 0.5 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2.1));
+        const bl = (t % 4.3) < 0.14; if (faceMat.map !== (bl ? faceB : faceA)) faceMat.map = bl ? faceB : faceA;
+      };
+      return D;
+    }
+    const D = podRig(dv);
 
     /* ======== wave: urges rise, peak, and pass — a row of glossy capsules on a rail, one swell with a coral crest travelling through it ======== */
     const wv = actor('wave', { W: 7.0, H: 3.1, k: 0.92, km: 0.97, gy: -1.8, gw: 6.6, gc: 0xBFEBD3, gs: 9.5, sh: 1 });
@@ -274,6 +281,11 @@
       });
     };
 
+    /* extra shapes (the pictures of a pinned tour) are plugged in by other files through BREATH.stageKits; one that fails to build is simply left out */
+    const kit = { T, M, box, part, actor, setH, HEX, col, TAU, clamp, lerp, sstep, eBack, rng, EU, V, Qa, Qb, IDQ, pod: podRig };
+    (B.stageKits || []).forEach((fn) => { try { fn(kit); } catch (e) { if (window.console) console.warn('[stage] a picture could not be built:', e && e.message); } });
+    Object.keys(actors).forEach((k) => { if (typeof actors[k].fill !== 'function') { group.remove(actors[k].root); delete actors[k]; } });
+
     const glow = new T.Mesh(new T.PlaneGeometry(1, 1), soft(0xffffff, 1, 1.6, 0.8)); glow.position.z = -3; glow.renderOrder = -2;
     const shadow = new T.Mesh(new T.PlaneGeometry(1, 1), soft(0x20241f, 0.55, 1.3, 0.16)); shadow.position.z = -0.6; shadow.renderOrder = -1;
     group.add(glow, shadow);
@@ -282,6 +294,7 @@
     function update(e) {
       const t = e.t, bb = e.b, flat = !!e.reduced, A = actors[e.na], Bq = actors[e.nb];
       const leave = e.hideA ? null : e.na, arrive = e.hideB ? null : e.nb, sm = sstep(0.3, 0.7, bb);
+      if (leave && e.sa) A.side = e.sa; if (arrive && e.sb) Bq.side = e.sb;                      // which side of the page each shape stands on (a shape may turn toward the middle)
       const S = {};
       const en = e.entry == null ? 1 : e.entry;
       if (leave && leave === arrive) S[leave] = en < 1 ? { mode: 2, u: en, p: lerp(e.pa, e.pb, bb), flat } : { mode: 0, u: 0, p: lerp(e.pa, e.pb, bb), flat };
@@ -363,9 +376,19 @@
       let scenes = [], sheets = [], docH = 0, need = true, tNow = 0, spos = -1, sp = [], lastPl = { x: 0, y: 0, fit: 1 };
       function measure() {
         const sy = window.scrollY || 0;
-        const vh = window.innerHeight || 800, real = Array.prototype.map.call(doc.querySelectorAll('[data-stage]'), (el) => {
-          const r = el.getBoundingClientRect(); const parts = el.dataset.stage.split(':'), a = ALIAS[parts[0]] || parts[0];
-          return { el, actor: a && a !== 'none' && LY[a] ? a : null, side: parts[1] || 'r', variant: el.dataset.slot || '', top: r.top + sy, h: r.height, sticky: el.classList.contains('s-sticky'), param: el.dataset.param || '', steps: +el.dataset.steps || 0, leave: (el.dataset.leave || '').split(',').map(Number), tp: 0 };
+        const vh = window.innerHeight || 800, real = [];
+        Array.prototype.forEach.call(doc.querySelectorAll('[data-stage], [data-seq]'), (el) => {
+          const r = el.getBoundingClientRect(), top = r.top + sy;
+          if (el.dataset.seq) {                                                  // a pinned tour: one scene per step, each owning an equal share of the pinned scroll
+            const toks = el.dataset.seq.split(','), seg = Math.max(1, r.height - vh) / toks.length;
+            toks.forEach((tok, j) => {
+              const pr = tok.trim().split(':'), a = ALIAS[pr[0]] || pr[0];
+              real.push({ el, actor: a && a !== 'none' && LY[a] ? a : null, side: pr[1] || 'r', variant: '', top, h: r.height, sticky: true, param: '', steps: 0, leave: [], tp: 0, vi: j, vn: toks.length, segL: seg, seg: [top + j * seg, top + (j + 1) * seg] });
+            });
+            return;
+          }
+          const parts = el.dataset.stage.split(':'), a = ALIAS[parts[0]] || parts[0];
+          real.push({ el, actor: a && a !== 'none' && LY[a] ? a : null, side: parts[1] || 'r', variant: el.dataset.slot || '', top, h: r.height, sticky: el.classList.contains('s-sticky'), param: el.dataset.param || '', steps: +el.dataset.steps || 0, leave: (el.dataset.leave || '').split(',').map(Number), tp: 0 });
         });
         scenes = [];
         real.forEach((s, i) => {                                                 // a long stretch of plain page between two shapes: crumble into a cloud first, build the next shape when it arrives
@@ -378,7 +401,8 @@
         scenes.forEach((s, i) => {
           const nx = scenes[i + 1]; if (!nx) return;
           const e = s.top + s.h, lv = s.leave && s.leave.length === 2 && isFinite(s.leave[0]) && isFinite(s.leave[1]);
-          const w = lv ? [s.top + (s.leave[0] + 0.5) * vh, s.top + (s.leave[1] + 0.5) * vh] : nx.pseudo ? [e - 0.45 * vh, e + 0.1 * vh] : arrive(nx);       // data-leave="a,b": the object comes apart while the page scrolls a..b viewport-heights past the section's top
+          const tour = s.vn && nx.el === s.el && nx.vi === s.vi + 1;                                                                                         // the next step of the same pinned tour: change around the boundary between the two shares
+          const w = tour ? [s.top + vh / 2 + (nx.vi - 0.22) * s.segL, s.top + vh / 2 + (nx.vi + 0.22) * s.segL] : lv ? [s.top + (s.leave[0] + 0.5) * vh, s.top + (s.leave[1] + 0.5) * vh] : nx.pseudo ? [e - 0.45 * vh, e + 0.1 * vh] : arrive(nx);       // data-leave="a,b": the object comes apart while the page scrolls a..b viewport-heights past the section's top
           const w0 = Math.max(w[0], prev), w1 = Math.max(w[1], w0 + 1); s.win = [w0, w1]; prev = w1;
         });
         sheets = Array.prototype.slice.call(doc.querySelectorAll(mob ? '.s-sheet, .ft' : '.s-sheet'));     // phones: the phone-card sections are opaque too
@@ -440,7 +464,8 @@
         scenes.forEach((s) => {                                                  // what each scene wants its shape to do
           const p = s.sticky ? clamp((sy - s.top) / Math.max(1, s.h - vh), 0, 1) : clamp((cy - s.top) / s.h, 0, 1);
           let v = 0;
-          if (s.param === 'full') v = 1.2;                                       // stairs: every step and the flag
+          if (s.seg) v = clamp((clamp((sy - s.seg[0]) / (s.seg[1] - s.seg[0]), 0, 1) - 0.22) / 0.56, 0, 1);       // a tour step: 0 once it has taken the stage → 1 just before it hands over
+          else if (s.param === 'full') v = 1.2;                                       // stairs: every step and the flag
           else if (s.param === 'fuse') v = sstep(0, 1, (sy - (s.top - (s.f1 || 0.4) * vh)) / Math.max(1, ((s.f1 || 0.4) - 0.03) * vh));   // ring: melts into ONE just after it has formed, as the section comes to fill the screen
           else if (s.actor === 'wave') v = sstep(0.12, 0.88, p);
           else if (s.actor === 'stairs') v = s.steps ? Math.min(s.steps, Math.floor(p * s.steps) + 1) / s.steps : sstep(0.15, 0.85, p);
@@ -465,7 +490,7 @@
           const plA = pA || pB || lastPl, plB = pB || pA || lastPl; if (pA || pB) lastPl = bm < 0.5 ? plA : plB;
           const na = SA.actor || SB.actor || 'drift', nb = SB.actor || SA.actor || 'drift';
           let qa = sp[i0], qb = SB === SA ? qa : sp[i0 + 1]; if (hideA) qa = qb; if (hideB) qb = qa;
-          field.update({ t, na, nb, pa: qa, pb: qb, b: SB === SA ? 0 : bm, hideA, hideB, reduced, entry: ent });
+          field.update({ t, na, nb, pa: qa, pb: qb, b: SB === SA ? 0 : bm, hideA, hideB, reduced, entry: ent, sa: SA.side, sb: SB.side });
           holder.position.set(lerp(plA.x, plB.x, bm), lerp(plA.y, plB.y, bm), 0);
           holder.scale.setScalar(Math.max(0.0001, lerp(plA.fit, plB.fit, bm)));
         }

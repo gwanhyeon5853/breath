@@ -15,15 +15,65 @@
 html[lang="ko"] .site .pil b { letter-spacing: -.02em; }
 .pil .d { grid-column: 2; margin-top: 6px; font-size: 15px; line-height: 1.65; color: var(--fg-2); max-width: 36em; }
 
-/* ---------- what is inside: the app's menu, one short line each (icons as in the app's own side menu; SOS is the dark one) ---------- */
-.inside { margin-top: 26px; border-top: 1.5px solid var(--fg); }
-.inside li { display: grid; grid-template-columns: 54px minmax(0, 1fr); column-gap: 6px; align-items: start; padding: 14px 0 15px; border-bottom: 1px solid var(--rule); }
-.inside .ic { grid-row: 1 / span 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--mint); color: var(--green-ink); }
-.inside li:first-child .ic { background: var(--ink); color: var(--mint); }
-.inside .ic svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.inside b { font: 700 clamp(17px, 1.7vw, 21px)/1.35 var(--display); letter-spacing: -.03em; }
-html[lang="ko"] .site .inside b { letter-spacing: -.02em; }
-.inside .d { grid-column: 2; margin-top: 2px; font-size: 15px; line-height: 1.6; color: var(--fg-2); max-width: 38em; word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; }
+/* ---------- features: ONE pinned stage, ten short steps ----------
+   The 3D picture changes with each step (js/stage.js, data-seq on the section); js/about-tour.js shows one step's words at a time and the words
+   take the left or the right side in turn, opposite the picture. On a phone the picture is the band on top and the words sit on the sheet below. */
+.fx-pin { height: calc(100svh + var(--n, 11) * 56svh); }
+.fx-sheet { grid-column: 1 / -1; position: relative; z-index: 2; min-width: 0; }
+.fx-stack { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2vw, 32px); align-items: center; }
+.fx-step { grid-row: 1; grid-column: 1 / span 5; min-width: 0; opacity: 0; pointer-events: none; transition: opacity .3s var(--ease); }
+.fx-step.r { grid-column: 8 / span 5; }
+.fx-step.on { opacity: 1; pointer-events: auto; transition-delay: .06s; }
+.fx-step > * { opacity: 0; transform: translateY(16px); transition: opacity .35s var(--ease), transform .45s var(--ease); }
+.fx-step.past > * { transform: translateY(-14px); }
+.fx-step.on > * { opacity: 1; transform: none; transition: opacity .6s var(--ease), transform .75s var(--ease); }
+.fx-step.on > :nth-child(2) { transition-delay: .07s; }
+.fx-step.on > :nth-child(3) { transition-delay: .14s; }
+.fx-prog { display: none; }
+
+.fx-tag { display: flex; align-items: center; gap: 13px; margin: 0 0 24px; color: var(--fg); }
+.fx-tag .ic { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--mint); color: var(--green-ink); }
+.fx-step[data-k="sos"] .fx-tag .ic { background: var(--ink); color: var(--mint); }          /* SOS is the dark one, as in the app's own menu */
+.fx-tag .ic svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.fx-tag b { font: 700 clamp(16px, 1.4vw, 19px)/1.2 var(--display); letter-spacing: -.02em; }
+.fx-tag b { min-width: 0; }
+.fx-tag i { display: inline-flex; align-items: center; flex: none; gap: 12px; white-space: nowrap; font: 600 12.5px/1 var(--mono); letter-spacing: .1em; font-style: normal; color: var(--fg-3); }
+.fx-tag i::before { content: ""; width: 26px; height: 1.5px; background: currentColor; opacity: .38; }
+.fx-h { font: 700 clamp(36px, 4.7vw, 70px)/1.1 var(--display); letter-spacing: -.045em; text-wrap: balance; }
+.fx-h-lg { font-size: clamp(40px, 5.6vw, 82px); line-height: 1.02; }
+html[lang="ko"] .site .fx-h { line-height: 1.17; letter-spacing: -.035em; }
+html[lang="ko"] .site .fx-h-lg { line-height: 1.16; }
+.fx-d { margin-top: 22px; max-width: 26em; font-size: clamp(16.5px, 1.45vw, 20px); line-height: 1.7; color: var(--fg-2); text-wrap: pretty; }
+.fx-intro .s-eyebrow { margin-bottom: 24px; }
+.fx-intro .fx-d { max-width: 24em; }
+
+/* one small button for each feature: shows where you are, and jumps there */
+.fx-nav { position: absolute; z-index: 3; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 3px; padding: 6px; border-radius: 99px; background: rgba(244, 240, 232, .8); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--line); }
+.fx-nav button { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--ink); opacity: .4; transition: opacity .25s, background .25s, color .25s, transform .3s var(--ease); }
+.fx-nav button:hover { opacity: .8; }
+.fx-nav button.done { opacity: .75; color: var(--green-ink); }
+.fx-nav button.on { opacity: 1; background: var(--ink); color: var(--mint); transform: scale(1.1); }
+.fx-nav svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 901px) and (max-height: 760px) {
+  .fx-nav { bottom: 14px; padding: 4px; }
+  .fx-nav button { width: 30px; height: 30px; }
+  .fx-tag { margin-bottom: 16px; }
+  .fx-d { margin-top: 16px; }
+}
+
+/* without WebGL there is no picture: every step is simply shown, one under the other */
+html.no-gl .fx-pin { height: auto; }
+html.no-gl .fx-pin .s-pin { position: static; display: block; height: auto; overflow: visible; }
+html.no-gl .fx-pin .s-wrap { display: block; padding-bottom: 56px; }
+html.no-gl .fx-stack { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 44px clamp(24px, 3.4vw, 56px); align-items: start; }
+html.no-gl .fx-step, html.no-gl .fx-step.r { grid-row: auto; grid-column: auto; }
+html.no-gl .fx-step.fx-intro { grid-column: 1 / -1; }
+html.no-gl .fx-step, html.no-gl .fx-step > * { opacity: 1; transform: none; pointer-events: auto; transition: none; }
+html.no-gl .fx-tag { margin-bottom: 16px; }
+html.no-gl .fx-h { font-size: clamp(26px, 2.5vw, 34px); }
+html.no-gl .fx-h-lg { font-size: clamp(34px, 4.4vw, 56px); }
+html.no-gl .fx-d { margin-top: 12px; font-size: 16px; }
+html.no-gl .fx-nav, html.no-gl .fx-prog { display: none; }
 
 /* ---------- faq ---------- */
 .faq { border-top: 1px solid var(--line-2); }
@@ -40,12 +90,6 @@ html[lang="ko"] #start .s-h2 { line-height: 1.1; }
   .pil b { font-size: 17px; }
   .pil .d { margin-top: 3px; font-size: 13.5px; line-height: 1.58; }
   .faq .s-h2 { margin-bottom: 22px; }
-  .inside { margin-top: 16px; }
-  .inside li { grid-template-columns: 46px minmax(0, 1fr); padding: 10px 0 11px; }
-  .inside .ic { width: 34px; height: 34px; }
-  .inside .ic svg { width: 17px; height: 17px; }
-  .inside b { font-size: 16px; }
-  .inside .d { margin-top: 1px; font-size: 13.5px; line-height: 1.55; }
 }
 
 /* hero on a phone: a smaller headline so the first button clears the dock */
@@ -59,4 +103,47 @@ html[lang="ko"] #start .s-h2 { line-height: 1.1; }
   #top .s-h1 { font-size: clamp(40px, 12.6vw, 58px); }
   #top .s-sub { margin-top: 10px; font-size: 17px; line-height: 1.34; }
   #top .s-btns { margin-top: 16px; }
+}
+
+/* ---------- features on a phone: the picture is the band on top (as in every pinned scene), the words sit on the sheet below ---------- */
+@media (max-width: 900px) {
+  .fx-pin { height: calc(100svh + var(--n, 11) * 50svh); }
+  .fx-nav { display: none; }
+  .s-pin .s-wrap.has-3d > .fx-sheet { background: var(--sheet); border-radius: 30px 30px 0 0; padding: 30px var(--pad) calc(92px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -1px 0 rgba(16, 22, 20, .06), 0 -24px 54px -26px rgba(16, 22, 20, .34); }
+  .fx-sheet::before { content: ""; position: absolute; left: 50%; top: 11px; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: currentColor; opacity: .16; }
+  .fx-stack { grid-template-columns: minmax(0, 1fr); }
+  .fx-step, .fx-step.r { grid-column: 1; }
+  .fx-prog { display: flex; gap: 4px; margin: 0 0 18px; }
+  .fx-prog i { flex: 1; height: 3px; border-radius: 3px; background: var(--rule); transition: background .35s var(--ease); }
+  .fx-prog i.done { background: var(--fg-3); }
+  .fx-prog i.on { background: var(--green-ink); }
+  .fx-tag { gap: 11px; margin-bottom: 14px; }
+  .fx-tag .ic { width: 38px; height: 38px; }
+  .fx-tag .ic svg { width: 19px; height: 19px; }
+  .fx-h, .fx-h-lg { font-size: clamp(29px, 8.2vw, 40px); line-height: 1.16; }
+  .fx-d { margin-top: 12px; font-size: 15.5px; line-height: 1.62; max-width: none; }
+  .fx-intro .s-eyebrow { margin-bottom: 14px; }
+}
+@media (max-width: 900px) and (max-height: 740px) {
+  .s-pin .s-wrap.has-3d > .fx-sheet { padding-top: 26px; }
+  .fx-prog { margin-bottom: 12px; }
+  .fx-tag { margin-bottom: 10px; }
+  .fx-tag .ic { width: 34px; height: 34px; }
+  .fx-h, .fx-h-lg { font-size: clamp(26px, 7.4vw, 34px); }
+  .fx-d { margin-top: 9px; font-size: 14.5px; line-height: 1.56; }
+}
+@media (max-width: 900px) and (max-height: 620px) {
+  .fx-prog { margin-bottom: 9px; }
+  .fx-tag { margin-bottom: 8px; }
+  .fx-h, .fx-h-lg { font-size: clamp(23px, 6.8vw, 28px); }
+  .fx-d { margin-top: 7px; font-size: 13.5px; line-height: 1.5; }
+}
+@media (max-width: 360px) {
+  .fx-tag { gap: 9px; }
+  .fx-tag i { gap: 0; }
+  .fx-tag i::before { display: none; }
+  .fx-tag i { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-step, .fx-step > *, .fx-step.on > * { transition: none; }
 }

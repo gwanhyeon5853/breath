@@ -33,17 +33,19 @@
     'g.cta': 'Meet your vape for real', 'g.ctanote': 'You can build it right away in the demo — no sign-up.',
     'nav.inside': 'Features', 'e.inside': 'What’s inside',
     'inside.h': 'Here’s what’s<br>inside the app',
-    'inside.lead': 'A quick tour of the app’s menu, one line each.',
-    'in1.t': 'Craving SOS', 'in1.d': 'Tap once when an urge hits: guided breathing, a timer, a quick activity.',
-    'in2.t': 'Home', 'in2.d': 'Today’s checklist, your days and your goal, on one screen.',
-    'in3.t': 'My Vape', 'in3.d': 'Your vape as a character. It cracks as you do the work and shatters on your goal day. Tap it to spin it around in 3D.',
-    'in4.t': 'Mini games', 'in4.d': 'Cards, quizzes and match-ups. A minute or two, and you learn one true thing.',
-    'in5.t': 'AI Coach', 'in5.d': 'Talk whenever you like. It answers calmly, without judgment, right on your device.',
-    'in6.t': 'Daily Check-in', 'in6.d': 'Log your mood, cravings and what helped in 30 seconds.',
-    'in7.t': 'My Journey', 'in7.d': 'A calendar, milestones, badges and your patterns — built only from your own records.',
-    'in8.t': 'Learn &amp; Discover', 'in8.d': 'Short reads on nicotine, cravings and withdrawal, with sources and video links.',
-    'in9.t': 'Support', 'in9.d': 'Free counseling lines, your own reasons and a letter to your future self.',
-    'in10.t': 'Settings &amp; Privacy', 'in10.d': 'You choose the check-in reminder, personalization, and when to download or delete your records.',
+    'inside.lead': 'Ten parts of the app, one at a time. Just keep scrolling.',
+    'in1.t': 'Craving SOS', 'in2.t': 'Home', 'in3.t': 'My Vape', 'in4.t': 'Mini games', 'in5.t': 'AI Coach',
+    'in6.t': 'Daily Check-in', 'in7.t': 'My Journey', 'in8.t': 'Learn &amp; Discover', 'in9.t': 'Support', 'in10.t': 'Settings &amp; Privacy',
+    'f1.h': 'Tap once<br>when an urge hits', 'f1.d': 'Guided breathing, a timer and a quick activity appear right away.',
+    'f2.h': 'Today,<br>at a glance', 'f2.d': 'Today’s checklist, your days kept and your goal, on one screen.',
+    'f3.h': 'It cracks<br>as you go', 'f3.d': 'Turn the vape you used into a character. It shatters on your goal day. Tap it to spin it around in 3D.',
+    'f4.h': 'Done in a<br>minute or two', 'f4.d': 'Cards, quizzes and match-ups. You finish knowing one true thing.',
+    'f5.h': 'Want to talk?<br>Just say it', 'f5.d': 'No judgment. It answers calmly on your own device, using set rules.',
+    'f6.h': '30 seconds<br>is enough', 'f6.d': 'Log your mood, your cravings and what helped.',
+    'f7.h': 'See your days<br>add up', 'f7.d': 'A calendar, milestones, badges and your patterns, built only from your own records.',
+    'f8.h': 'Short reads,<br>easy to follow', 'f8.d': 'Nicotine, cravings and withdrawal in short pieces, with sources and video links.',
+    'f9.h': 'Help is there<br>when you need it', 'f9.d': 'Free counseling lines, your own reasons and a letter to your future self.',
+    'f10.h': 'Your records,<br>your call', 'f10.d': 'You choose the check-in reminder, personal settings, and when to download or delete your records.',
     'how.h': 'Start small',
     's1.t': 'Look around', 's1.d': 'Try the demo first, no sign-up.',
     's2.t': 'Your story and plan', 's2.d': 'Answer a few questions and get a starting plan built around your triggers, with a goal in days. You can skip any of them.',
@@ -95,7 +97,7 @@
   if (cfg.apiBase) els.forEach((el) => { const o = ACCT[el.dataset.i]; if (o) { el.__ko = o[0]; EN[el.dataset.i] = o[1]; } });
   const t = (key, lang) => (lang === 'en' ? EN[key] : (KO_EXTRA[key] || null));
   /* screen-reader labels: the markup holds the English text, Korean is swapped in */
-  const ARIA_KO = { 'Sections': '페이지 구간', 'Page sections': '페이지 구간', 'Language': '언어', 'Type': '종류', 'Colour': '색', 'Your vape character': '내 vape 캐릭터', 'Credits': '만든 사람', 'Footer': '푸터' };
+  const ARIA_KO = { 'Features': '기능', 'Sections': '페이지 구간', 'Page sections': '페이지 구간', 'Language': '언어', 'Type': '종류', 'Colour': '색', 'Your vape character': '내 vape 캐릭터', 'Credits': '만든 사람', 'Footer': '푸터' };
   const labelled = Array.from(document.querySelectorAll('[aria-label]')).filter((el) => ARIA_KO[el.getAttribute('aria-label')]);
   labelled.forEach((el) => { el.__en = el.getAttribute('aria-label'); });
 
