@@ -4,6 +4,9 @@
  * (js/vape-art.js) and follows the SAME rules, shrunk to a 10-day goal so it can be played in a minute:
  *   HP = 10 per goal day · each day that passes −7 · each checklist item ticked −1 (3 a day) · goal day → K.O.
  * Nothing here is saved or sent anywhere. Everything is rule-based (no AI).
+ *
+ * Tap the character (or the "3D" button) → the same up-close view as the app (js/spotlight.js + js/vape3d.js): the vape spins into a real 3D model you can drag.
+ * On phones the controls sit below the character, so a small floating preview card follows you while the big one is scrolled out of sight.
  */
 (function () {
   'use strict';
@@ -12,7 +15,7 @@
   if (!A || !stage) return;
   const $ = (id) => document.getElementById(id);
   const el = { char: $('g-char'), tag: $('g-tag'), say: $('g-say'), ko: $('g-ko'), mood: $('g-mood'), sticker: $('g-sticker'), hud: $('g-hud'), win: $('g-win'),
-    build: $('g-build'), play: $('g-play'), shapes: $('g-shapes'), sw: $('g-sw'), fl: null, flName: null, ice: null, rand: $('g-rand'), list: $('g-list'), next: $('g-next'), reset: $('g-reset'), hint: $('g-hint') };
+    build: $('g-build'), play: $('g-play'), shapes: $('g-shapes'), sw: $('g-sw'), fl: null, flName: null, ice: null, rand: $('g-rand'), v3: $('g-3d'), list: $('g-list'), next: $('g-next'), reset: $('g-reset'), hint: $('g-hint') };
   const reduce = () => B.u.reduceMotion();
 
   const GOAL = 10, DAY_HP = 7, HP_DAY = 10, MAX = GOAL * HP_DAY, PER_DAY = 3;
@@ -42,6 +45,7 @@
       win: 'K.O.! 산산조각 났어. 이건 다 네가 해낸 거야.',
       winT: '{name} 격파 성공!', winD: '실제 앱에서는 이 순간이 내 목표일에 와요. 배지 ‘전담 격파’도 받아요.',
       go: '내 vape 진짜로 만나기',
+      v3: '3D로 보기', vz: '크게 보기', v3a: '내 vape를 3D로 크게 보기', vza: '내 vape를 크게 보기', hpL: 'HP',
       sets: [
         ['가방 맨 밑에 숨기기', '피우고 싶을 땐? 초콜릿 한 조각', '4초 들이쉬고 6초 내쉬기'],
         ['충동이 올 때 쓸 간식 챙기기', '피우고 싶을 땐? 젤리 하나', '물 한 잔 천천히 마시기'],
@@ -69,6 +73,7 @@
       win: 'K.O.! I’m in pieces. You did this.',
       winT: 'You beat {name}!', winD: 'In the real app this moment comes on your own goal day — and you earn the “Vape Shattered” badge.',
       go: 'Meet your vape for real',
+      v3: 'View in 3D', vz: 'Up close', v3a: 'See my vape up close, in 3D', vza: 'See my vape up close', hpL: 'HP',
       sets: [
         ['Hide it at the bottom of your bag', 'Want to vape? A piece of chocolate', 'Breathe in for 4, out for 6'],
         ['Pack a snack for urge moments', 'Want to vape? One jelly', 'Slowly drink a glass of water'],
@@ -103,6 +108,7 @@
   function draw(extra) {
     if (stopShatter) return;
     el.char.innerHTML = S.done ? A.pile(opts({ dmg: 1, anim: false })) : A.svg(opts(extra));
+    floatPic();
   }
   function pop(text, fly) {
     const p = document.createElement('span');
@@ -110,6 +116,53 @@
     if (fly) { const r = fly.getBoundingClientRect(); p.style.left = (r.left + r.width / 2) + 'px'; p.style.top = (r.top - 4) + 'px'; document.body.appendChild(p); }
     else el.char.appendChild(p);
     setTimeout(() => p.remove(), 1300);
+  }
+
+  /* ---------- the up-close / 3D view (same one the app opens from My Vape) ---------- */
+  const CUBE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>';
+  const can3d = () => !!(B.vape3d && B.vape3d.available() && !S.done);
+  function open3d() {
+    if (S.busy || stopShatter || !B.spotlight) return;
+    const hp = MAX - (S.done ? MAX : dmg());
+    B.spotlight({
+      svg: () => (S.done ? A.pile(opts({ dmg: 1, anim: false })) : A.svg(opts({ anim: true }))),
+      name: nameOf(), sub: flavName(S.flavor, S.ice),
+      chips: [$('h-dday').textContent, tx().hpL + ' ' + hp + ' / ' + MAX],
+      tint: S.color, flat: S.done, vape3d: S.done ? null : () => opts({ anim: false }),
+    });
+  }
+
+  /* on phones: a small card that floats under the header while the big character is scrolled out of sight (so you keep seeing your vape while you pick a shape, colour, flavour) */
+  const flt = { root: null, btn: null, pic: null, name: null, sub: null, bar: null };
+  function buildFloat() {
+    flt.root = document.createElement('div'); flt.root.className = 'g-float'; flt.root.id = 'g-float';
+    flt.root.innerHTML = '<button type="button" class="gf-btn"><span class="gf-pic" aria-hidden="true"></span><span class="gf-txt"><b class="gf-name"></b><small class="gf-sub"></small><span class="gf-bar" aria-hidden="true"><i></i></span></span><span class="gf-go" aria-hidden="true">' + CUBE + '</span></button>';
+    document.body.appendChild(flt.root);
+    flt.btn = flt.root.firstChild; flt.pic = flt.root.querySelector('.gf-pic'); flt.name = flt.root.querySelector('.gf-name'); flt.sub = flt.root.querySelector('.gf-sub'); flt.bar = flt.root.querySelector('.gf-bar i');
+    flt.btn.addEventListener('click', open3d);
+    const mq = window.matchMedia('(max-width: 960px)');
+    let arenaIn = false, charIn = true;
+    const sync = () => flt.root.classList.toggle('on', mq.matches && arenaIn && !charIn && !S.done && !S.busy);
+    flt.sync = sync;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => { es.forEach((e) => { charIn = e.intersectionRatio >= 0.25; }); sync(); }, { rootMargin: '-64px 0px 0px 0px', threshold: [0, 0.25, 0.5] }).observe(el.char);
+      new IntersectionObserver((es) => { es.forEach((e) => { arenaIn = e.isIntersecting; }); sync(); }, { rootMargin: '-190px 0px 0px 0px', threshold: [0] }).observe($('arena'));
+    }
+    if (mq.addEventListener) mq.addEventListener('change', sync);
+  }
+  function floatPic() {
+    if (!flt.pic) return;
+    flt.pic.innerHTML = S.done ? '' : A.svg(opts({ dmg: ratio(), anim: false, shadow: false, bottle: false, label: '-' }));
+    const sv = flt.pic.firstElementChild; if (sv) { sv.setAttribute('aria-hidden', 'true'); sv.removeAttribute('aria-label'); sv.removeAttribute('role'); }
+  }
+  function renderFloat() {
+    if (!flt.root) return;
+    const hp = MAX - (S.done ? MAX : dmg());
+    flt.name.textContent = nameOf();
+    flt.sub.textContent = $('h-dday').textContent + ' · ' + tx().hpL + ' ' + hp + ' / ' + MAX;
+    flt.bar.style.width = Math.round((hp / MAX) * 100) + '%';
+    flt.btn.setAttribute('aria-label', (can3d() ? tx().v3a : tx().vza) + ' — ' + nameOf());
+    flt.sync();
   }
 
   /* ---------- text that depends on state ---------- */
@@ -135,6 +188,7 @@
     $('h-v1').textContent = S.today.filter(Boolean).length + '/' + PER_DAY; $('h-l1').textContent = w.s1;
     $('h-v2').textContent = fmt(w.times, { n: S.hits }); $('h-l2').textContent = w.s2;
     $('h-v3').textContent = fmt(w.days, { n: S.streak }); $('h-l3').textContent = w.s3;
+    renderFloat();
   }
   function renderChrome() {
     const w = tx();
@@ -142,6 +196,9 @@
     el.mood.textContent = fmt(w.mood, { m: S.done ? w.defeated : w.stages[stageNow()] });
     el.tag.innerHTML = '<b></b>'; el.tag.firstChild.textContent = nameOf();
     el.rand.textContent = w.rand;
+    el.v3.lastElementChild.textContent = can3d() ? w.v3 : w.vz;
+    el.v3.setAttribute('aria-label', can3d() ? w.v3a : w.vza); el.v3.disabled = S.busy;
+    stage.classList.toggle('is-busy', S.busy);
     el.reset.textContent = w.reset;
     const last = S.day >= GOAL - 1;
     el.next.textContent = S.done ? w.again : (last ? w.nextLast : w.next);
@@ -194,10 +251,14 @@
     el.hud.innerHTML = '<div class="h-top"><div class="h-dday" id="h-dday"></div><div class="h-dtext"><b id="h-d1"></b><span id="h-d2"></span></div></div>'
       + '<div class="h-hp"><div class="h-hp-top"><span>HP</span><b id="h-hp"></b></div><div class="bar" role="progressbar" aria-label="HP" aria-valuemin="0" aria-valuemax="' + MAX + '"><i id="h-bar"></i></div></div>'
       + '<ul class="h-stats"><li><b id="h-v1"></b><span id="h-l1"></span></li><li><b id="h-v2"></b><span id="h-l2"></span></li><li><b id="h-v3"></b><span id="h-l3"></span></li></ul>';
+    // the 3D button next to the name tag, and the tap-the-character shortcut
+    el.v3.innerHTML = CUBE + '<span></span>';
+    el.v3.addEventListener('click', open3d); el.char.addEventListener('click', open3d);
+    buildFloat();
     // name
     const nm = document.createElement('input'); nm.id = 'g-name'; nm.className = 'g-name'; nm.maxLength = 12; nm.autocomplete = 'off';
     el.build.insertBefore(nm, el.shapes);
-    nm.addEventListener('input', () => { S.name = nm.value; el.tag.firstChild.textContent = nameOf(); });
+    nm.addEventListener('input', () => { S.name = nm.value; el.tag.firstChild.textContent = nameOf(); renderFloat(); });
     // shapes
     A.DESIGNS.forEach((d) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'g-shape'; b.dataset.design = d.id; b.setAttribute('role', 'radio');

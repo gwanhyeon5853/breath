@@ -24,6 +24,38 @@
 @keyframes koPop { 0% { transform: translateX(-50%) rotate(-14deg) scale(.2); opacity: 0; } 60% { transform: translateX(-50%) rotate(-5deg) scale(1.18); opacity: 1; } 100% { transform: translateX(-50%) rotate(-7deg) scale(1); opacity: 1; } }
 .arena-stage .vh-pop { top: 18%; }
 
+/* tap the character (or the "3D" button) → the up-close / 3D view, same as My Vape in the app */
+.a-char { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.a-char::after { content: ""; position: absolute; right: 1%; top: 6%; width: 36px; height: 36px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 6px 14px -6px rgba(16, 22, 20, .55); transition: transform .25s var(--ease), opacity .2s;
+  background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 7.5v9L12 21l8-4.5v-9z'/%3E%3Cpath d='M4 7.5 12 12l8-4.5M12 12v9'/%3E%3C/svg%3E") center / 19px no-repeat; }
+.a-char:hover::after { transform: scale(1.12) rotate(-8deg); }
+.arena-stage.is-busy .a-char::after, .arena-stage.is-busy .a-3d { opacity: 0; pointer-events: none; }
+.a-who { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+.a-3d { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px 7px 11px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13.5px; font-weight: 750; letter-spacing: -.01em; box-shadow: 0 3px 0 #000; transition: transform .15s, box-shadow .15s; }
+.a-3d:hover { transform: translateY(-2px); box-shadow: 0 5px 0 #000; }
+.a-3d:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
+.a-3d svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.g-tip { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14.5px; font-weight: 650; letter-spacing: -.01em; color: var(--accent-ink); }
+.g-tip svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* phones: a small card that floats under the header while the big character is scrolled away */
+.g-float { position: fixed; z-index: 66; left: 50%; top: calc(var(--hh, 60px) + 8px); width: min(calc(100% - 24px), 430px); transform: translate(-50%, -16px); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: transform .35s var(--ease), opacity .25s ease, visibility 0s linear .35s; }
+.g-float.on { transform: translate(-50%, 0); opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+.gf-btn { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 7px 12px 7px 10px; text-align: left; border-radius: 22px; border: 1.5px solid var(--ink);
+  background: rgba(250, 249, 244, .95); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 4px 0 var(--ink), 0 16px 30px -16px rgba(16, 22, 20, .5); }
+.gf-pic { display: block; width: 58px; height: 77px; }
+.gf-pic svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.gf-txt { display: grid; gap: 4px; min-width: 0; }
+.gf-name { font-size: 16px; font-weight: 800; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gf-sub { font-size: 12.5px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gf-bar { display: block; height: 7px; border-radius: 6px; background: rgba(16, 22, 20, .1); overflow: hidden; }
+.gf-bar i { display: block; height: 100%; width: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--coral), #FF9C86); transition: width .5s var(--ease); }
+.gf-go { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fff; }
+.gf-go svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 961px) { .g-float { display: none; } }
+@media (max-width: 380px), (max-height: 640px) { .gf-pic { width: 46px; height: 61px; } .gf-btn { gap: 10px; padding: 6px 10px 6px 8px; } .gf-go { width: 36px; height: 36px; } }
+
 /* the controls */
 .arena-side { padding: 28px 34px 30px; display: grid; gap: 20px; align-content: start; min-width: 0; }
 .a-hud { display: grid; gap: 14px; }
@@ -118,6 +150,7 @@
   .game .s-box { padding-bottom: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .g-float, .gf-bar i, .a-char::after { transition: none; }
   .gbtn.ready, .a-ko.on { animation: none !important; }
   .a-ko.on { transform: translateX(-50%) rotate(-7deg) scale(1); }
 }

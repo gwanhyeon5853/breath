@@ -13,6 +13,8 @@
 (function () {
   'use strict';
   const B = (window.BREATH = window.BREATH || {});
+  /* where /vendor lives, found from this script's own address (the app is at /, the intro page at /about/ — a relative path would only work from one of them) */
+  const VENDOR = (() => { try { return new URL('../vendor/three/', document.currentScript.src).href; } catch (e) { return 'vendor/three/'; } })();
   const TAU = Math.PI * 2, S = 0.01;                     // one flat-drawing unit = 0.01 world units
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const lerp = (a, b, f) => a + (b - a) * f;
@@ -39,8 +41,8 @@
     console.warn = function (m) { if (typeof m === 'string' && m.indexOf('build/three') > -1) return; return warn.apply(console, arguments); };
     loading = (async () => {
       try {
-        if (!window.THREE) await loadScript('vendor/three/three.min.js');
-        if (!window.THREE.RoomEnvironment) await loadScript('vendor/three/RoomEnvironment.js');
+        if (!window.THREE) await loadScript(VENDOR + 'three.min.js');
+        if (!window.THREE.RoomEnvironment) await loadScript(VENDOR + 'RoomEnvironment.js');
       } finally { console.warn = warn; }
     })().catch((e) => { loading = null; throw e; });
     return loading;
@@ -88,8 +90,8 @@
       dark: phys({ color: C('#2C3438'), roughness: 0.3, metalness: 0.3, clearcoat: 0.6 }),
     };
     const decal = (tex, extra) => own(new T.MeshPhysicalMaterial(Object.assign({
-      map: tex, transparent: true, alphaTest: 0.02, roughness: 0.5, metalness: 0, clearcoat: 0.7, clearcoatRoughness: 0.16, envMapIntensity: 0.55,
-      emissive: new T.Color(0xffffff), emissiveMap: tex, emissiveIntensity: 0.24, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      map: tex, transparent: true, alphaTest: 0.02, roughness: 0.5, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.3,   // a big flat face must not mirror the bright room: it would wash every colour out to pastel (a black vape looked grey)
+      emissive: new T.Color(0xffffff), emissiveMap: tex, emissiveIntensity: 0.06, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     }, extra || {})));
     const frontMat = decal(texF), backMat = decal(texB);
 
@@ -351,7 +353,8 @@
     function frame(now) {
       if (!alive) return;
       raf = requestAnimationFrame(frame);
-      const dt = Math.min(0.05, (now - clock.last) / 1000); clock.last = now; const t = (now - clock.t0) / 1000;
+      /* dt is never negative: the first frame's timestamp can precede the moment mount() took its clock (a negative step made the flash grow instead of fade) */
+      const dt = clamp((now - clock.last) / 1000, 0, 0.05); clock.last = now; const t = (now - clock.t0) / 1000;
       resize();
       /* user spin: inertia, then it drifts back to face you */
       if (!drag) {
@@ -378,7 +381,7 @@
       shadow.material.uniforms.uOp.value = 0.5 * (1 - clamp((y + 0.05) / 0.7, 0, 0.6)) * (trick && trick.name === 'intro' ? clamp((now - trick.t0) / 600, 0, 1) : 1);
       shadow.scale.x = Math.max(built.width, 1.1) * 1.25 * (1 - clamp(y, 0, 0.6) * 0.3);
       /* flash + ring */
-      glowPulse = Math.max(0, glowPulse - dt * 2.2); key.intensity = 1.05 + glowPulse * 1.5;
+      glowPulse = clamp(glowPulse - dt * 2.2, 0, 1); key.intensity = 1.05 + glowPulse * 1.5;
       if (ringT >= 0) { ringT += dt; const f = ringT / 0.8; if (f >= 1) { ringT = -1; ring.visible = false; } else { const r = (0.5 + eOut(f) * 2.6) * Math.max(built.width, 1) * 0.9; ring.scale.set(r, 1, r); ring.material.opacity = 0.75 * Math.pow(1 - f, 1.5); } }
       /* a slow wisp of vapour from the mouthpiece */
       mistT -= dt;
