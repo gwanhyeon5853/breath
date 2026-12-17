@@ -1,7 +1,7 @@
 {
   "name": "BREATH",
   "short_name": "BREATH",
-  "description": "전자담배를 끊고 싶은 사람을 위한 조용한 동반자 · A calm, private companion for quitting vaping.",
+  "description": "전자담배를 끊으려는 사람을 위한 무료 웹 도우미 · A free web app for quitting vaping.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

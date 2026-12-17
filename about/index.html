@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BREATH — 전자담배 끊기 도우미 소개</title>
-  <meta name="description" content="BREATH는 전자담배를 끊고 싶은 사람을 위한 조용한 동반자예요. 내 전담을 캐릭터로 만들어 하루씩 이겨 가고, 충동을 넘기고, 내 패턴을 이해해요.">
+  <meta name="description" content="전자담배를 끊으려는 사람을 위한 무료 웹 도우미, BREATH. 쓰던 전담을 캐릭터로 만들어 하루씩 이겨 가고, 충동이 오면 SOS를 눌러요.">
   <meta name="theme-color" content="#F4F0E8">
   <!-- brand mark: the breathing ring of ten pieces (one coral) with the B — files in img/brand/ -->
   <link rel="icon" href="../img/brand/favicon.ico" sizes="48x48">
@@ -17,7 +17,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BREATH">
   <meta property="og:title" content="BREATH — 전자담배 끊기 도우미 소개">
-  <meta property="og:description" content="내 전담을 캐릭터로 만들어 하루씩 이겨 가요. 충동을 넘기고, 내 패턴을 이해해요.">
+  <meta property="og:description" content="쓰던 전담을 캐릭터로 만들어 하루씩 이겨 가요. 충동이 오면 SOS를 눌러요.">
   <meta property="og:url" content="https://gwanhyeon.kr/breath/about/">
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary">
@@ -57,28 +57,28 @@
       <b>BREATH<i>.</i></b>
     </a>
     <nav class="s-nav" aria-label="Sections">
-      <a href="#what" data-i="nav.what">소개</a>
       <a href="#meet" class="new" data-i="nav.meet">나의 vape</a>
       <a href="#inside" data-i="nav.inside">기능</a>
       <a href="#how" data-i="nav.how">시작 방법</a>
       <a href="#safe" data-i="nav.safe">안전</a>
-      <a href="../index.html#/teens" data-i="nav.teens">청소년</a>
+      <a href="#faq" data-i="nav.faq">FAQ</a>
     </nav>
     <div class="s-head-r">
       <div class="s-lang lang" role="group" aria-label="Language">
         <button type="button" data-lang="ko">한국어</button><button type="button" data-lang="en">EN</button>
       </div>
+      <a class="s-login" href="../index.html#/login" data-i="nav.login">로그인</a>
       <a class="s-btn s-btn-ink s-btn-sm" href="../index.html#/try"><span class="lg" data-i="cta.try">BREATH 사용해보기</span><span class="sm" data-i="dock.try">사용해보기</span></a>
     </div>
   </header>
 
   <nav class="s-rail" aria-label="Page sections">
     <a href="#top"><span data-i="r.top">처음</span></a>
-    <a href="#what"><span data-i="nav.what">소개</span></a>
     <a href="#meet"><span data-i="nav.meet">나의 vape</span></a>
     <a href="#inside"><span data-i="nav.inside">기능</span></a>
     <a href="#how"><span data-i="nav.how">시작 방법</span></a>
     <a href="#safe"><span data-i="nav.safe">안전</span></a>
+    <a href="#faq"><span data-i="nav.faq">FAQ</span></a>
     <a href="#start"><span data-i="r.start">시작</span></a>
   </nav>
 
@@ -87,9 +87,8 @@
     <section class="s-scene s-hero" id="top" data-stage="device:r" data-leave="0.04,0.52">
       <div class="s-wrap">
         <div class="s-panel">
-          <p class="s-hot" data-i="hero.pill">내 전담을 캐릭터로 만들어, 하루씩 이겨 가요</p>
           <h1 class="s-h1">Take a<br>breath<span class="dot">.</span></h1>
-          <p class="s-sub" data-i="hero.sub">충동은 지나가요.<br>내 전담 캐릭터와 함께, 한 번에 한 숨씩.</p>
+          <p class="s-sub" data-i="hero.sub">전자담배를 끊으려는 사람을 위한<br>무료 웹 도우미예요.</p>
           <div class="s-btns">
             <a class="s-btn s-btn-ink s-btn-lg" href="../index.html#/try"><span data-i="cta.try">BREATH 사용해보기</span> <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             <a class="s-btn s-btn-line s-btn-lg" href="#meet" data-i="hero.meet">나의 vape 만나기</a>
@@ -98,45 +97,10 @@
           <p class="s-age"><b>14+</b><span data-i="age.note">BREATH는 아직 만 14세 이상만 이용할 수 있어요.</span></p>
         </div>
       </div>
-      <a class="s-cue" href="#what"><span data-i="cue">스크롤</span></a>
+      <a class="s-cue" href="#meet"><span data-i="cue">스크롤</span></a>
     </section>
 
-    <!-- 1 · what BREATH is: ONE pinned stage, one promise and three things. The 3D picture changes with each step (js/stage.js reads data-seq); the short text sits opposite the picture (js/about-tour.js) -->
-    <section class="s-sticky fx-pin" id="what" data-seq="wave:l,mychar:r,dayring:l,minigame:r" style="--n:4">
-      <div class="s-pin">
-        <div class="s-wrap has-3d">
-          <div class="fx-sheet">
-            <div class="fx-prog" aria-hidden="true"></div>
-            <div class="fx-stack">
-              <div class="fx-step r on fx-intro">
-                <p class="s-eyebrow"><i>01</i><span data-i="e.what">BREATH란</span></p>
-                <h2 class="fx-h fx-h-lg" data-i="what.h">혼자 버티지<br>않아도 돼요</h2>
-                <p class="fx-d" data-i="what.lead">BREATH는 전자담배를 끊으려는 사람이 충동을 넘기고, 내 패턴을 이해하고, 하루씩 쌓아 가도록 돕는 웹 서비스예요.</p>
-                <p class="fx-fine" data-i="what.fine">BREATH는 의료 서비스가 아니에요. 진단이나 처방은 하지 않고, 필요할 땐 금연상담전화(1544-9030)를 안내해요.</p>
-              </div>
-              <div class="fx-step" data-k="p1">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="8" height="14" rx="3"/><path d="M10.5 8V4.5a1.5 1.5 0 0 1 3 0V8M12 18h.01"/></svg></span><b data-i="p1.t">나의 vape</b><i>1 / 3</i></p>
-                <h3 class="fx-h" data-i="p1.h">내 전담이<br>캐릭터가 돼요</h3>
-                <p class="fx-d" data-i="p1.d">쓰던 전담을 캐릭터로 만들어요. 해낸 만큼 금이 가고, 목표일에 산산조각 나요.</p>
-              </div>
-              <div class="fx-step r" data-k="p2">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span><b data-i="p2.t">매일 조금씩</b><i>2 / 3</i></p>
-                <h3 class="fx-h" data-i="p2.h">하루에 조금씩,<br>부담 없이</h3>
-                <p class="fx-d" data-i="p2.d">오늘의 체크리스트와 30초 체크인. 힘들 땐 충동 SOS와 코치가 곁에 있어요.</p>
-              </div>
-              <div class="fx-step" data-k="p3">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg></span><b data-i="p3.t">1분 미니게임</b><i>3 / 3</i></p>
-                <h3 class="fx-h" data-i="p3.h">1분이면<br>하나 알게 돼요</h3>
-                <p class="fx-d" data-i="p3.d">카드, 퀴즈, 밸런스 게임으로 몰랐던 사실을 짧게 알아 가요.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <nav class="fx-nav" aria-label="Steps"></nav>
-      </div>
-    </section>
-
-    <!-- 2 · meet your vape: ONE pinned stage with the real 3D vape you can drag, plus the pickers (type · flavour · colour) and the little game, one step at a time.
+    <!-- 1 · meet your vape: ONE pinned stage with the real 3D vape you can drag, plus the pickers (type · flavour · colour) and the little game, one step at a time.
          The 3D picture is its own canvas inside this section (js/about-game.js + js/vape3d.js + js/fruit3d.js); the shared 3D stage shows nothing here (data-stage="none"). -->
     <section class="s-sticky fx-pin mv-pin" id="meet" data-stage="none:l" style="--n:6">
       <div class="s-pin">
@@ -159,10 +123,10 @@
             <div class="fx-prog" aria-hidden="true"></div>
             <div class="fx-stack">
               <div class="fx-step on fx-intro" data-k="m0">
-                <p class="s-eyebrow"><i>02</i><span data-i="e.play">직접 해 보기</span></p>
+                <p class="s-eyebrow"><i>01</i><span data-i="e.play">직접 해 보기</span></p>
                 <h2 class="fx-h fx-h-lg" data-i="m0.h">나의 vape<br>만나기</h2>
-                <p class="fx-d" data-i="g.lead">내가 떠나보내려는 전담을 캐릭터로 만들어요. 체크리스트를 하나 해낼 때마다 한 대 맞고, 금이 가다가 — 목표일에 산산조각 나요.</p>
-                <p class="g-tip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><span data-i="g.tip">끌어서 돌려 보고, 눌러서 묘기를 시켜 보세요.</span></p>
+                <p class="fx-d" data-i="g.lead">쓰던 전담을 캐릭터로 만들어요. 체크리스트를 하나 끝낼 때마다 캐릭터가 한 대 맞고 금이 가요. 목표일이 되면 산산조각 나요.</p>
+                <p class="g-tip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><span data-i="g.tip">끌면 돌아가고, 누르면 묘기를 부려요.</span></p>
                 <p class="fx-fine" data-i="g.fine">게임은 동기를 돕는 장치일 뿐이에요. HP는 게임 점수이고 건강 수치가 아니에요. 맛과 색은 꾸미기일 뿐, 피우도록 부추기지 않아요. 금연을 보장하거나 의학적 효과를 약속하지 않아요.</p>
                 <p class="a-sticker-row"><span class="a-sticker" id="g-sticker"></span></p>
               </div>
@@ -228,67 +192,47 @@
       </div>
     </section>
 
-    <!-- 3 · what is inside: ONE pinned stage. The 3D picture changes with each feature (js/stage.js reads data-seq) while its short text takes the left or the right side in turn (js/about-tour.js) -->
-    <section class="s-sticky fx-pin" id="inside" data-seq="app:r,sos:l,home:r,vape:l,games:r,coach:l,checkin:r,journey:l,learn:r,support:l,privacy:r" style="--n:11">
+    <!-- 2 · what is inside: ONE pinned stage with six features. The 3D picture changes with each one (js/stage.js reads data-seq) while its short text takes the left or the right side in turn (js/about-tour.js) -->
+    <section class="s-sticky fx-pin" id="inside" data-seq="app:r,sos:l,home:r,coach:l,journey:r,learn:l,support:r" style="--n:7">
       <div class="s-pin">
         <div class="s-wrap has-3d">
           <div class="fx-sheet">
             <div class="fx-prog" aria-hidden="true"></div>
             <div class="fx-stack">
               <div class="fx-step on fx-intro">
-                <p class="s-eyebrow"><i>03</i><span data-i="e.inside">기능</span></p>
+                <p class="s-eyebrow"><i>02</i><span data-i="e.inside">기능</span></p>
                 <h2 class="fx-h fx-h-lg" data-i="inside.h">앱 안에는<br>이런 게 있어요</h2>
-                <p class="fx-d" data-i="inside.lead">앱의 메뉴 열 가지를, 스크롤하면서 하나씩 짧게 보여 드릴게요.</p>
+                <p class="fx-d" data-i="inside.lead">자주 쓰는 여섯 가지만 보여 드려요.</p>
               </div>
               <div class="fx-step r" data-k="sos">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24M14.83 9.17l4.24-4.24M14.83 14.83l4.24 4.24M9.17 14.83l-4.24 4.24"/></svg></span><b data-i="in1.t">갈망 SOS</b><i>1 / 10</i></p>
-                <h3 class="fx-h" data-i="f1.h">충동이 올 땐<br>한 번만 눌러요</h3>
-                <p class="fx-d" data-i="f1.d">호흡, 타이머, 짧은 활동이 바로 나와요.</p>
+                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24M14.83 9.17l4.24-4.24M14.83 14.83l4.24 4.24M9.17 14.83l-4.24 4.24"/></svg></span><b data-i="f1.t">갈망 SOS</b><i>1 / 6</i></p>
+                <h3 class="fx-h" data-i="f1.h">충동이 오면<br>이 버튼부터</h3>
+                <p class="fx-d" data-i="f1.d">누르면 호흡 안내와 타이머, 짧은 활동이 바로 나와요.</p>
               </div>
               <div class="fx-step" data-k="home">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><b data-i="in2.t">홈</b><i>2 / 10</i></p>
-                <h3 class="fx-h" data-i="f2.h">오늘 할 일을<br>한눈에</h3>
-                <p class="fx-d" data-i="f2.d">오늘의 체크리스트와 지켜 온 날, 목표를 한 화면에서 봐요.</p>
-              </div>
-              <div class="fx-step r" data-k="vape">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="8" height="14" rx="3"/><path d="M10.5 8V4.5a1.5 1.5 0 0 1 3 0V8M12 18h.01"/></svg></span><b data-i="in3.t">나의 vape</b><i>3 / 10</i></p>
-                <h3 class="fx-h" data-i="f3.h">해낸 만큼<br>금이 가요</h3>
-                <p class="fx-d" data-i="f3.d">쓰던 전담을 캐릭터로 만들어요. 목표일에는 산산조각 나요. 눌러서 3D로 돌려 볼 수도 있어요.</p>
-              </div>
-              <div class="fx-step" data-k="games">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg></span><b data-i="in4.t">미니 게임</b><i>4 / 10</i></p>
-                <h3 class="fx-h" data-i="f4.h">1~2분이면<br>끝나요</h3>
-                <p class="fx-d" data-i="f4.d">카드, 퀴즈, 짝 맞추기. 끝나면 진짜 사실 하나를 알게 돼요.</p>
+                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span><b data-i="f2.t">홈</b><i>2 / 6</i></p>
+                <h3 class="fx-h" data-i="f2.h">오늘 할 일은<br>여기서 확인해요</h3>
+                <p class="fx-d" data-i="f2.d">오늘의 체크리스트와 30초 체크인, 지켜 온 날수를 한 화면에서 봐요.</p>
               </div>
               <div class="fx-step r" data-k="coach">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><b data-i="in5.t">AI 코치</b><i>5 / 10</i></p>
-                <h3 class="fx-h" data-i="f5.h">말하고 싶을 때<br>말을 걸어요</h3>
-                <p class="fx-d" data-i="f5.d">판단 없이, 내 기기 안에서 정해진 규칙으로 차분하게 답해요.</p>
+                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><b data-i="f3.t">코치</b><i>3 / 6</i></p>
+                <h3 class="fx-h" data-i="f3.h">말하고 싶을 땐<br>코치에게</h3>
+                <p class="fx-d" data-i="f3.d">내 기기 안에서 정해진 규칙으로 답해요. 진짜 AI는 아니어서 할 수 있는 일이 적어요.</p>
               </div>
-              <div class="fx-step" data-k="checkin">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg></span><b data-i="in6.t">하루 체크인</b><i>6 / 10</i></p>
-                <h3 class="fx-h" data-i="f6.h">30초면<br>충분해요</h3>
-                <p class="fx-d" data-i="f6.d">기분, 충동, 도움이 된 것을 기록해요.</p>
+              <div class="fx-step" data-k="journey">
+                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg></span><b data-i="f4.t">나의 여정</b><i>4 / 6</i></p>
+                <h3 class="fx-h" data-i="f4.h">쌓인 날이<br>한눈에 보여요</h3>
+                <p class="fx-d" data-i="f4.d">달력, 이정표, 배지, 내 패턴. 전부 내가 적은 기록으로만 만들어요.</p>
               </div>
-              <div class="fx-step r" data-k="journey">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg></span><b data-i="in7.t">나의 여정</b><i>7 / 10</i></p>
-                <h3 class="fx-h" data-i="f7.h">쌓인 날이<br>한눈에 보여요</h3>
-                <p class="fx-d" data-i="f7.d">달력, 이정표, 배지, 내 패턴까지. 전부 내 기록으로만 만들어요.</p>
+              <div class="fx-step r" data-k="learn">
+                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><b data-i="f5.t">알아보기</b><i>5 / 6</i></p>
+                <h3 class="fx-h" data-i="f5.h">짧은 글과<br>1분 게임</h3>
+                <p class="fx-d" data-i="f5.d">니코틴, 충동, 금단 증상을 짧은 글로 읽고 출처로 확인해요. 카드와 퀴즈로 하는 1분 게임도 있어요.</p>
               </div>
-              <div class="fx-step" data-k="learn">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><b data-i="in8.t">알아보기</b><i>8 / 10</i></p>
-                <h3 class="fx-h" data-i="f8.h">짧은 글로<br>쉽게 알아봐요</h3>
-                <p class="fx-d" data-i="f8.d">니코틴, 충동, 금단 증상을 짧은 글로. 출처와 영상 링크도 있어요.</p>
-              </div>
-              <div class="fx-step r" data-k="support">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><b data-i="in9.t">도움받기</b><i>9 / 10</i></p>
-                <h3 class="fx-h" data-i="f9.h">필요할 땐<br>도움을 받아요</h3>
-                <p class="fx-d" data-i="f9.d">무료 상담전화, 나의 이유, 미래의 나에게 쓰는 편지까지.</p>
-              </div>
-              <div class="fx-step" data-k="privacy">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg></span><b data-i="in10.t">설정 · 개인정보</b><i>10 / 10</i></p>
-                <h3 class="fx-h" data-i="f10.h">내 기록은<br>내가 정해요</h3>
-                <p class="fx-d" data-i="f10.d">체크인 알림, 맞춤 설정, 기록 내려받기와 삭제를 내가 정해요.</p>
+              <div class="fx-step" data-k="support">
+                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><b data-i="f6.t">도움받기</b><i>6 / 6</i></p>
+                <h3 class="fx-h" data-i="f6.h">필요하면<br>도움을 받아요</h3>
+                <p class="fx-d" data-i="f6.d">무료 상담전화 안내, 내가 끊으려는 이유, 미래의 나에게 쓰는 편지가 있어요.</p>
               </div>
             </div>
           </div>
@@ -297,145 +241,65 @@
       </div>
     </section>
 
-    <!-- 4 · how it starts: three steps, the staircase gets one step taller with each -->
-    <section class="s-sticky fx-pin" id="how" data-seq="stairs:l:0.6,demo:r,plan:l,stairs:r:1.2" style="--n:4">
-      <div class="s-pin">
-        <div class="s-wrap has-3d">
-          <div class="fx-sheet">
-            <div class="fx-prog" aria-hidden="true"></div>
-            <div class="fx-stack">
-              <div class="fx-step r on fx-intro">
-                <p class="s-eyebrow"><i>04</i><span data-i="e.how">시작하는 법</span></p>
-                <h2 class="fx-h fx-h-lg" data-i="how.h">작게 시작해요</h2>
-                <p class="fx-d" data-i="how.lead">어렵지 않아요. 딱 세 걸음이면 돼요.</p>
-              </div>
-              <div class="fx-step" data-k="s1">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg></span><b data-i="s1.t">둘러보기</b><i>1 / 3</i></p>
-                <h3 class="fx-h" data-i="s1.h">가입 없이<br>먼저 둘러봐요</h3>
-                <p class="fx-d" data-i="s1.d">가입 없이 데모로 먼저 볼 수 있어요.</p>
-              </div>
-              <div class="fx-step r" data-k="s2">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4"/></svg></span><b data-i="s2.t">내 이야기와 플랜</b><i>2 / 3</i></p>
-                <h3 class="fx-h" data-i="s2.h">몇 가지만<br>답해 주세요</h3>
-                <p class="fx-d" data-i="s2.d">몇 가지 질문에 답하면 내 계기에 맞는 시작 계획과 목표 일수를 정해요. 건너뛰어도 돼요.</p>
-              </div>
-              <div class="fx-step" data-k="s3">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg></span><b data-i="s3.t">하루씩</b><i>3 / 3</i></p>
-                <h3 class="fx-h" data-i="s3.h">하루씩,<br>한 계단씩</h3>
-                <p class="fx-d" data-i="s3.d">체크리스트를 하나씩, 충동이 오면 SOS. 쉬는 시간엔 미니게임 한 판. 나의 vape는 언제든 만들 수 있어요.</p>
-                <div class="s-btns fx-cta">
-                  <a class="s-btn s-btn-ink" href="../index.html#/try"><span data-i="cta.try">BREATH 사용해보기</span> <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-                </div>
-              </div>
-            </div>
-          </div>
+    <!-- 3 · how it starts: one screen, three rows; the staircase is built up -->
+    <section class="s-scene s-one" id="how" data-stage="stairs:r" data-param="full">
+      <div class="s-wrap">
+        <div class="s-panel">
+          <p class="s-eyebrow"><i>03</i><span data-i="e.how">시작 방법</span></p>
+          <h2 class="fx-h fx-h-lg" data-i="how.h">이렇게 시작해요</h2>
+          <ul class="pil">
+            <li><span class="n">01</span><b data-i="how1.t">둘러보기</b><span class="d" data-i="how1.d">가입 없이 데모로 먼저 써 봐요.</span></li>
+            <li><span class="n">02</span><b data-i="how2.t">질문 몇 개</b><span class="d" data-i="how2.d">계획과 목표일을 정해요. 건너뛸 수도 있어요.</span></li>
+            <li><span class="n">03</span><b data-i="how3.t">하루씩</b><span class="d" data-i="how3.d">체크리스트를 하나씩. 충동이 오면 SOS.</span></li>
+          </ul>
         </div>
-        <nav class="fx-nav" aria-label="Steps"></nav>
       </div>
     </section>
 
-    <!-- 5 · facts, privacy and help: short and calm -->
-    <section class="s-sticky fx-pin" id="safe" data-seq="ring:l:0,source:r,nick:l,local:r,help:l" style="--n:5">
-      <div class="s-pin">
-        <div class="s-wrap has-3d">
-          <div class="fx-sheet">
-            <div class="fx-prog" aria-hidden="true"></div>
-            <div class="fx-stack">
-              <div class="fx-step r on fx-intro">
-                <p class="s-eyebrow"><i>05</i><span data-i="e.safe">안전과 개인정보</span></p>
-                <h2 class="fx-h fx-h-lg" data-i="safe.h">겁주지 않고,<br>사실만 말해요</h2>
-                <p class="fx-d" data-i="safe.lead">BREATH가 지키는 네 가지 약속이에요.</p>
-                <p class="fx-fine" data-i="safe.fine">“담배보다 덜 해롭다”는 “안전하다”가 아니에요. BREATH는 만 14세 이상만 이용할 수 있고, 의학적 조언이 아니에요.</p>
-              </div>
-              <div class="fx-step" data-k="sa0">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg></span><b data-i="sa0.t">공식 기관의 내용만</b><i>1 / 4</i></p>
-                <h3 class="fx-h" data-i="sa0.h">출처를 확인할 수<br>있는 내용만</h3>
-                <p class="fx-d" data-i="sa0.d">공식 보건 기관의 공개 자료만 출처와 함께 담았어요. 모르는 건 모른다고 써요.</p>
-              </div>
-              <div class="fx-step r" data-k="sa1">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><b data-i="sa1.t">묻지 않아요</b><i>2 / 4</i></p>
-                <h3 class="fx-h" data-i="sa1.h">닉네임만<br>있으면 돼요</h3>
-                <p class="fx-d" data-i="sa1.d">이름, 학교, 전화번호, 주소, 생년월일은 받지 않아요. 대화와 기분 기록은 광고에 쓰지 않아요.</p>
-              </div>
-              <div class="fx-step" data-k="sa2">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></span><b data-i="sa2.t">기록은 내 기기에</b><i>3 / 4</i></p>
-                <h3 class="fx-h" data-i="sa2.h">기록은<br>내 것이에요</h3>
-                <p class="fx-d" data-i="sa2.d">지금 버전은 서버가 없어서 체크인, 대화, 내 캐릭터가 이 브라우저에만 저장돼요. 설정에서 내려받거나 지울 수 있어요.</p>
-              </div>
-              <div class="fx-step r" data-k="sa4">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg></span><b data-i="sa4.t">힘들 땐 사람에게</b><i>4 / 4</i></p>
-                <h3 class="fx-h" data-i="sa4.h">힘들 땐<br>사람과 이야기해요</h3>
-                <p class="fx-d" data-i="sa4.d">위기엔 사람과 이야기하도록 안내해요. 청소년전화 1388 · 금연상담전화 1544-9030 · 응급 119</p>
-                <p class="fx-link-row"><a class="fx-link" href="../index.html#/privacy"><span data-i="foot.privacy">개인정보 처리방침</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
-              </div>
-            </div>
-          </div>
+    <!-- 4 · what we keep to: four short rows -->
+    <section class="s-scene s-one" id="safe" data-stage="local:l" data-param="full">
+      <div class="s-wrap">
+        <div class="s-panel r">
+          <p class="s-eyebrow"><i>04</i><span data-i="e.safe">안전과 개인정보</span></p>
+          <h2 class="fx-h fx-h-lg" data-i="safe.h">이런 건 지켜요</h2>
+          <ul class="pil">
+            <li><span class="n">01</span><b data-i="sf1.t">공식 자료만 써요</b><span class="d" data-i="sf1.d">공식 기관 자료만, 출처와 함께 담아요.</span></li>
+            <li><span class="n">02</span><b data-i="sf2.t">닉네임이면 돼요</b><span class="d" data-i="sf2.d">이름·학교·전화번호는 안 받고, 기록은 광고에 안 써요.</span></li>
+            <li><span class="n">03</span><b data-i="sf3.t">만 14세 이상이에요</b><span class="d" data-i="sf3.d">만 14세 미만은 아직 쓸 수 없어요.</span></li>
+            <li><span class="n">04</span><b data-i="sf4.t">힘들 땐 사람에게</b><span class="d" data-i="sf4.d">청소년전화 1388 · 금연상담 1544-9030</span></li>
+          </ul>
+          <p class="fx-link-row s-one-link"><a class="fx-link" href="../index.html#/privacy"><span data-i="foot.privacy">개인정보 처리방침</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
         </div>
-        <nav class="fx-nav" aria-label="Steps"></nav>
       </div>
     </section>
 
-    <!-- 6 · a few questions: one pinned stage again, one question (and one picture) at a time -->
-    <section class="s-sticky fx-pin" id="faq" data-seq="faqq:r,notmed:l,free:r,rules:l,teen14:r,backup:l,restart:r" style="--n:7">
-      <div class="s-pin">
-        <div class="s-wrap has-3d">
-          <div class="fx-sheet">
-            <div class="fx-prog" aria-hidden="true"></div>
-            <div class="fx-stack">
-              <div class="fx-step on fx-intro">
-                <p class="s-eyebrow"><i>06</i><span data-i="e.faq">FAQ</span></p>
-                <h2 class="fx-h fx-h-lg" data-i="faq.h">자주 묻는 질문</h2>
-                <p class="fx-d" data-i="faq.lead">궁금한 점을 하나씩, 짧게 답해 드려요.</p>
-              </div>
-              <div class="fx-step r" data-k="q1">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 2h8v6h6v8h-6v6H8v-6H2V8h6z"/></svg></span><b data-i="fq1.t">병원 · 치료</b><i>1 / 6</i></p>
-                <h3 class="fx-h fx-h-q" data-i="q1.q">BREATH는 병원이나 치료를 대신하나요?</h3>
-                <p class="fx-d" data-i="q1.a">아니요. 일반적인 정보와 스스로 돕는 도구를 제공해요. 진단이나 처방은 하지 않아요. 약이나 니코틴 대체 제품은 의사·약사와 상의하세요.</p>
-              </div>
-              <div class="fx-step" data-k="q2">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1"/></svg></span><b data-i="fq2.t">무료 · 가입</b><i>2 / 6</i></p>
-                <h3 class="fx-h fx-h-q" data-i="q2.q">정말 무료인가요? 가입이 꼭 필요한가요?</h3>
-                <p class="fx-d" data-i="q2.a">지금 버전은 무료예요. 가입 없이 데모로 둘러볼 수 있고, 가입할 때는 닉네임과 로그인용 이메일, 비밀번호만 써요.</p>
-              </div>
-              <div class="fx-step r" data-k="q3">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span><b data-i="fq3.t">코치</b><i>3 / 6</i></p>
-                <h3 class="fx-h fx-h-q" data-i="q3.q">코치는 진짜 AI인가요?</h3>
-                <p class="fx-d" data-i="q3.a">지금 공개된 버전의 코치는 내 기기 안에서 정해진 규칙으로 답해요. 그래서 무료이고 비공개이지만, 실제 AI보다는 할 수 있는 일이 제한적이에요. 나의 vape 캐릭터의 대사도 같은 방식이에요.</p>
-              </div>
-              <div class="fx-step" data-k="q4">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><b data-i="fq4.t">청소년</b><i>4 / 6</i></p>
-                <h3 class="fx-h fx-h-q" data-i="q4.q">청소년도 쓸 수 있나요?</h3>
-                <p class="fx-d" data-i="q4.a">네, 만 14세 이상이라면 쓸 수 있어요. 아직 만 14세 미만은 이용할 수 없어요. 말하기 어렵거나 창피할 땐 조용히 시작할 수 있는 청소년 가이드가 따로 있어요. BREATH는 사람을 대신하지 않아요. 준비가 되면 믿을 수 있는 어른에게도 이야기해 보세요.</p>
-              </div>
-              <div class="fx-step r" data-k="q5">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span><b data-i="fq5.t">기록 저장</b><i>5 / 6</i></p>
-                <h3 class="fx-h fx-h-q" data-i="q5.q">기록은 어디에 저장되나요?</h3>
-                <p class="fx-d" data-i="q5.a">지금은 내 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우거나 기기를 바꾸면 사라지니, 설정에서 내려받아 두세요.</p>
-              </div>
-              <div class="fx-step" data-k="q8">
-                <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><b data-i="fq8.t">미끄러졌을 때</b><i>6 / 6</i></p>
-                <h3 class="fx-h fx-h-q" data-i="q8.q">미끄러지면 어떻게 되나요?</h3>
-                <p class="fx-d" data-i="q8.a">벌은 없어요. ‘오늘 다시 시작하기’를 고르면 날짜로 깎인 HP만 돌아오고, 체크리스트로 때린 기록은 남아요. 자동으로 다시 시작하지도 않아요.</p>
-              </div>
-            </div>
-          </div>
+    <!-- 5 · a few questions: a plain sheet over the stage -->
+    <section class="s-sheet s-faqsec" id="faq">
+      <div class="s-box narrow">
+        <p class="s-eyebrow"><i>05</i><span data-i="e.faq">FAQ</span></p>
+        <h2 class="s-h2" data-i="faq.h">자주 묻는 질문</h2>
+        <div class="s-faq">
+          <details><summary data-i="q1.q">병원이나 치료를 대신하나요?</summary><p data-i="q1.a">아니요. 일반적인 정보와 스스로 돕는 도구를 제공해요. 진단이나 처방은 하지 않아요. 약이나 니코틴 대체 제품은 의사·약사와 상의하세요.</p></details>
+          <details><summary data-i="q2.q">무료인가요? 가입해야 하나요?</summary><p data-i="q2.a">지금 버전은 무료예요. 가입 없이 데모로 둘러볼 수 있고, 가입할 때는 닉네임과 로그인용 이메일, 비밀번호만 써요.</p></details>
+          <details><summary data-i="q3.q">코치는 진짜 AI인가요?</summary><p data-i="q3.a">아니요. 내 기기 안에서 정해진 규칙으로 답해요. 그래서 무료이고 비공개이지만, 실제 AI보다 할 수 있는 일이 적어요. 나의 vape 캐릭터의 대사도 같은 방식이에요.</p></details>
+          <details><summary data-i="q4.q">기록은 어디에 저장되나요?</summary><p data-i="q4.a">지금은 내 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우거나 기기를 바꾸면 사라지니, 설정에서 내려받아 두세요.</p></details>
+          <details><summary data-i="q5.q">미끄러지면 어떻게 되나요?</summary><p data-i="q5.a">벌은 없어요. ‘오늘 다시 시작하기’를 고르면 날짜로 깎인 HP만 돌아오고, 체크리스트로 때린 기록은 남아요. 자동으로 다시 시작하지도 않아요.</p></details>
         </div>
-        <nav class="fx-nav" aria-label="Steps"></nav>
       </div>
     </section>
 
-    <!-- 7 · final call to action: the ring becomes one -->
+    <!-- 6 · last screen: the ring becomes one -->
     <section class="s-scene s-dark" id="start" data-stage="ring:r" data-param="fuse" data-nav-end>
       <div class="s-wrap">
         <div class="s-panel fx-end">
-          <p class="s-eyebrow"><i>07</i><span data-i="e.start">시작하기</span></p>
-          <h2 class="fx-h fx-h-lg" data-i="cta.h">숨 한 번에서<br>다시 시작해요</h2>
-          <p class="fx-d" data-i="cta.sub">가입 없이 먼저 둘러볼 수 있어요. 내 vape 캐릭터도 바로 만들어 볼 수 있어요.</p>
+          <p class="s-eyebrow"><i>06</i><span data-i="e.start">시작하기</span></p>
+          <h2 class="fx-h fx-h-lg" data-i="cta.h">가입 없이<br>먼저 써 보세요</h2>
+          <p class="fx-d" data-i="cta.sub">데모에서 내 vape 캐릭터도 바로 만들어 볼 수 있어요.</p>
           <div class="s-btns">
             <a class="s-btn s-btn-light s-btn-lg" href="../index.html#/try"><span data-i="cta.try">BREATH 사용해보기</span> <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             <a class="s-btn s-btn-ghost-l s-btn-lg" href="../index.html#/signup" data-i="cta.signup">회원가입</a>
           </div>
-          <p class="s-note"><a href="../index.html" data-i="cta.home">BREATH 앱 홈으로 가기</a></p>
+          <p class="s-note"><span data-i="cta.have">이미 계정이 있나요?</span> <a href="../index.html#/login" data-i="cta.login">로그인</a></p>
           <p class="s-age"><b>14+</b><span data-i="age.note">BREATH는 아직 만 14세 이상만 이용할 수 있어요.</span></p>
         </div>
       </div>
@@ -446,7 +310,7 @@
     <div class="s-foot-in">
       <div class="s-foot-brand">
         <a class="s-brand" href="#top" aria-label="BREATH"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 5v22"/><path d="M9 5h5a5 5 0 0 1 0 10H9"/><path d="M9 15h6a6 6 0 0 1 0 12H9"/><circle cx="25.5" cy="7" r="1.8"/></svg><b>BREATH<i>.</i></b></a>
-        <p data-i="foot.tag">잠시 숨을 고르세요. 주도권을 되찾으세요.</p>
+        <p data-i="foot.tag">전자담배 끊기 도우미</p>
       </div>
       <ul class="s-credits" id="credits" aria-label="Credits"></ul>
       <div class="s-contact">
@@ -457,22 +321,12 @@
       <nav class="s-links" aria-label="Footer">
         <a href="../index.html#/privacy" data-i="foot.privacy">개인정보 처리방침</a>
         <a href="../index.html#/teens" data-i="foot.teens">청소년 가이드</a>
-        <a href="../index.html" data-i="foot.app">BREATH 앱</a>
+        <a href="../index.html" data-i="foot.app">BREATH 앱 · 로그인</a>
       </nav>
     </div>
     <p class="s-foot-fine" data-i="foot.fine">BREATH는 아직 만 14세 이상만 이용할 수 있어요. BREATH는 일반적인 정보와 스스로 돕는 도구를 제공해요. 의학적 조언, 진단, 치료를 제공하지 않아요. 위기 상황이라면 지역 응급 서비스에 연락하세요(한국: 119 / 112).</p>
     <div class="s-foot-word" aria-hidden="true">BREATH</div>
   </footer>
-
-  <!-- phones: floating dock with the section links the top bar hides -->
-  <nav class="s-dock" id="dock" aria-label="Sections">
-    <a href="#what" data-sec="what" data-i="dock.what">소개</a>
-    <a href="#meet" data-sec="meet" data-i="dock.meet">나의 vape</a>
-    <a href="#how" data-sec="how" data-i="dock.how">시작</a>
-    <a href="#safe" data-sec="safe" data-i="dock.safe">안전</a>
-    <span class="sep" aria-hidden="true"></span>
-    <a class="cta" href="../index.html#/try"><span data-i="dock.try">사용해보기</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></i></a>
-  </nav>
 
   <script src="../js/config.js"></script>
   <script>window.BREATH = window.BREATH || {}; BREATH.u = { reduceMotion: function () { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } };</script>

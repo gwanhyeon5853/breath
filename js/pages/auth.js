@@ -1,7 +1,7 @@
 /* BREATH — the first screen: log in / create an account.
  *
  * One plain card in the middle of the page, like a sign-in page. The address with nothing after it (…/breath/) shows it to anyone who is
- * logged out; #/login and #/signup open the same card on the matching tab. (The long introduction lives on its own page, about/.)
+ * logged out; #/login and #/signup open the same card on the matching tab. (The introduction lives on its own page, about/.)
  * Demo accounts live in this browser; with config apiBase they live on BREATH's server.
  */
 (function () {

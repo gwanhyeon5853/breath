@@ -1,4 +1,4 @@
-/* BREATH — about page: the pinned stories (every section with class "fx-pin": 01 What, 03 Features, 04 How, 05 Safe, 06 FAQ).
+/* BREATH — about page: the pinned stories (every section with class "fx-pin": 01 the studio "meet your vape", 02 the features).
  *
  * A story holds the screen for a while; js/stage.js (data-seq) changes the 3D picture one step after another, and this file shows the matching
  * words — one step at a time, on the side opposite the picture — plus a small button for each step (jump there) and, on phones, a thin progress bar.
