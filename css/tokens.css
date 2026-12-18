@@ -1,12 +1,12 @@
 /* ==========================================================================
    BREATH — design tokens. One source for the app, the landing page and the about page.
-   Warm paper + near-black ink, one living green (breath), one warm coral (the vape / an urge).
+   Neutral light paper + near-black ink, one living green (breath), one warm coral (the vape / an urge).
    ========================================================================== */
 :root {
   /* paper & ink */
-  --paper: #F4F0E8;           /* page */
-  --paper-2: #EAE4D7;         /* a step darker: bands, wells */
-  --paper-3: #FBF9F4;         /* a step lighter: cards, inputs */
+  --paper: #F3F5F3;           /* page */
+  --paper-2: #E6EBE7;         /* a step darker: bands, wells */
+  --paper-3: #FCFDFC;         /* a step lighter: cards, inputs */
   --ink: #101614;
   --ink-2: #2A332F;
 
@@ -31,8 +31,8 @@
   --dark: var(--forest);
   --dark-2: #15251F;
   --dark-3: #1F352D;
-  --line: #E0DACB;
-  --line-2: #CFC8B6;
+  --line: #DCE2DD;
+  --line-2: #C6CEC8;
 
   /* gentle mood palette (never alarming) */
   --m-great: #19B374;

@@ -215,7 +215,7 @@
 @supports (background: color-mix(in srgb, red 50%, transparent)) {
   .spot-glow { background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 46%, transparent), color-mix(in srgb, var(--tint) 14%, transparent) 55%, transparent); }
 }
-.spot-stage { position: relative; width: min(96vw, calc(72vh * .75), 640px); width: min(96vw, calc(72dvh * .75), 640px); aspect-ratio: 3 / 4; transform: scale(.7) translateY(30px); transition: transform .55s cubic-bezier(.2, 1.45, .4, 1); perspective: 900px; cursor: default; }
+.spot-stage { position: relative; width: min(100%, calc(72vh * .75), 640px); width: min(100%, calc(72dvh * .75), 640px); aspect-ratio: 3 / 4; transform: scale(.7) translateY(30px); transition: transform .55s cubic-bezier(.2, 1.45, .4, 1); perspective: 900px; cursor: default; }
 .spot.on .spot-stage { transform: none; }
 .spot-flat .spot-tilt { inset: -26% 0 26% 0; }
 .spot-flat .spot-floor { bottom: 24%; }          /* the wrecked pile lies on the ground of a tall box: lift it to the middle */
@@ -248,7 +248,7 @@
 }
 
 /* ----- the same view in real 3D (js/vape3d.js draws it on a canvas over the flat picture, which fades out) ----- */
-.spot-3d { position: absolute; left: 50%; top: 50%; width: 142%; height: 142%; transform: translate(-50%, -50%); touch-action: none; cursor: grab; opacity: 0; transition: opacity .3s ease; z-index: 2; outline: none; }
+.spot-3d { position: absolute; left: 50%; top: 50%; width: min(142%, 100vw); height: 142%; transform: translate(-50%, -50%); touch-action: none; cursor: grab; opacity: 0; transition: opacity .3s ease; z-index: 2; outline: none; }
 .spot-3d:active { cursor: grabbing; }
 .spot.is3d .spot-3d { opacity: 1; }
 .spot.is3d .spot-char svg, .spot.is3d .spot-floor { opacity: 0; transition: opacity .25s ease; }

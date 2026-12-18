@@ -386,6 +386,11 @@
 .bm:hover { background: var(--bg); color: var(--ink); }
 .bm.on { color: var(--accent-ink); }
 .bm.on .i { fill: var(--accent); }
+.bm.bm-pop .i { animation: bmPop .42s var(--ease); }
+@keyframes bmPop { 0% { transform: scale(.6); } 55% { transform: scale(1.28); } 100% { transform: scale(1); } }
+.ring-num.num-pop { animation: numPop .5s var(--ease) both; }
+@keyframes numPop { from { opacity: 0; transform: translateY(8px) scale(.86); } }
+@media (prefers-reduced-motion: reduce) { .bm.bm-pop .i, .ring-num.num-pop { animation: none; } }
 .art-card h3 { font-size: 19px; line-height: 1.25; }
 .art-card p { font-size: 14.5px; }
 .art-foot { display: flex; align-items: center; gap: 6px; margin-top: 4px; }

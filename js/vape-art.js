@@ -70,6 +70,9 @@
     ['Mint Frost', '#D5FFF0', '#3BC9A8'], ['Lime Fade', '#E4F88A', '#2FBF71'], ['Violet Dusk', '#C9A7FF', '#5B3FB5'], ['Ocean', '#5EE0E8', '#1F4FBF'],
     ['Aurora', '#6FF2C5', '#7A5CF2'], ['Lava', '#FFC24D', '#D12F3C'], ['Midnight', '#5B6B9A', '#12162B'], ['Pastel Sky', '#FFC8F0', '#8FD2FF'],
     ['Mango Glow', '#FFE066', '#FF6A3D'], ['Rose Gold Fade', '#F8D3C4', '#C98A8A'],
+    ['Black & White', '#F4F4F1', '#1F2326'], ['Steel', '#E6EBEF', '#5E6C78'], ['Champagne Gold', '#FFF0C7', '#C9962E'], ['Espresso', '#E9CDA8', '#5A3621'],
+    ['Cherry Cola', '#FF5470', '#4A1222'], ['Neon Night', '#FF4FD8', '#2A1A66'], ['Tropic Fade', '#FFE14D', '#13A89A'], ['Melon Pop', '#FF7088', '#3DBE6E'],
+    ['Fire & Ice', '#FF5A3C', '#4EB8FF'], ['Matcha Latte', '#F3ECD8', '#6E9B4C'],
   ].map(([name, hex, hex2]) => ({ name, hex, hex2 }));
 
   const ACCENTS = [

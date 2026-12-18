@@ -352,7 +352,7 @@
 
             <section class="card card-soft rise" data-seg="journey" style="--d:4" aria-label="Insight">
               ${ins.list.length ? html`<div class="insight-top">${icon(ins.list[0].icon)}<span class="card-title" style="color:var(--accent-ink)">Insight</span></div><p class="insight-text">${ins.list[0].text}</p><p class="xs" style="color:var(--accent-ink)">${ins.list[0].evidence}</p><a class="link small" href="#/journey">See all insights ${icon('arrow-right')}</a>`
-                : html`<div class="insight-top">${icon('sparkles')}<span class="card-title" style="color:var(--accent-ink)">Insights</span></div><p class="insight-text">${ins.total >= 3 ? 'Keep checking in — patterns will appear as you log cravings and what helps.' : `Check in ${ins.needed} more ${ins.needed === 1 ? 'time' : 'times'} and BREATH will start showing your patterns.`}</p><p class="xs" style="color:var(--accent-ink)">Insights only use what you record.</p>`}
+                : html`<div class="insight-top">${icon('bulb')}<span class="card-title" style="color:var(--accent-ink)">Insights</span></div><p class="insight-text">${ins.total >= 3 ? 'Keep checking in — patterns will appear as you log cravings and what helps.' : `Check in ${ins.needed} more ${ins.needed === 1 ? 'time' : 'times'} and BREATH will start showing your patterns.`}</p><p class="xs" style="color:var(--accent-ink)">Insights only use what you record.</p>`}
             </section>
             ${fact ? html`<section class="card fact-card rise" data-seg="journey" style="--d:5" aria-label="Did you know?">
               <div class="insight-top">${icon('info')}<span class="card-title">Did you know?</span></div>
@@ -372,7 +372,19 @@
       const bar = root.querySelector('#vh-bar-i');
       if (bar && st0) { const pct = Math.round((st0.hp / st0.max) * 100); bar.style.width = '0%'; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = pct + '%'; })); }
       if (st0 && st0.reached && !st0.defeated) startVictory();
+      if (!counted) { counted = true; countUp(root.querySelector('.journey-ring .ring-num:not(.dim)')); }
     };
+
+    /* the big day number counts up once when Home opens (not on every redraw); plain number with reduced motion */
+    let counted = false;
+    function countUp(el) {
+      const n = el ? parseInt(el.textContent, 10) : NaN;
+      if (!el || !(n > 0) || u.reduceMotion()) return;
+      const t0 = performance.now(), dur = Math.min(900, 420 + n * 12);
+      el.classList.add('num-pop'); el.textContent = '0';
+      const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = String(Math.round(n * e)); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }
 
     view();
     const rerender = () => view();
@@ -384,7 +396,7 @@
       const v = p.vape, fl = A.flavorOf(v.flavor);
       B.ui.spotlight({
         svg: () => (st.defeated ? A.pile(V.artOpts(p, st, {})) : A.svg(V.artOpts(p, st, { anim: true }))),
-        name: st.name, sub: A.flavorName(fl, v.ice, B.t), tint: v.color, vape3d: st.defeated ? null : () => V.artOpts(p, st, {}),
+        name: st.name, sub: A.flavorName(fl, v.ice, B.t), tint: v.color, vape3d: st.defeated ? null : () => V.artOpts(p, st, {}), fruit: st.defeated ? null : () => ({ id: v.flavor, ice: !!v.ice }),
         chips: st.defeated ? [] : [st.dday, 'HP ' + st.hp + ' / ' + st.max], flat: !!st.defeated,
       });
     }

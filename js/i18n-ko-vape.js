@@ -431,6 +431,16 @@
     "Pastel Sky": "파스텔 스카이",
     "Mango Glow": "망고 글로우",
     "Rose Gold Fade": "로즈골드 페이드",
+    "Black & White": "블랙 & 화이트",
+    "Steel": "스틸",
+    "Champagne Gold": "샴페인 골드",
+    "Espresso": "에스프레소",
+    "Cherry Cola": "체리 콜라",
+    "Neon Night": "네온 나이트",
+    "Tropic Fade": "트로픽 페이드",
+    "Melon Pop": "멜론 팝",
+    "Fire & Ice": "파이어 & 아이스",
+    "Matcha Latte": "말차 라테",
 
     /* ---- 그 밖에 점검 중 발견해서 보완한 문장 ---- */
     "Read: Starting again is allowed": "읽어 보기: 다시 시작해도 괜찮아요",

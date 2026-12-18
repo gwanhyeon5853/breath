@@ -56,9 +56,9 @@
       <section class="tp-hero">
         <span class="tag tag-ok">For teens</span>
         <h1>It’s okay to want to stop — and okay to feel awkward about it.</h1>
-        <p class="lead muted">Lots of teens vape. Lots of them also want to quit and have no idea how to say it out loud. You’re not weak, strange or alone. This page is a quiet place to start.</p>
+        <p class="lead muted">Lots of teens vape. Lots of them also want to quit and have no idea how to say it out loud. You’re not weak, strange or alone. You can start here, on your own terms.</p>
         <div class="tp-cta">
-          <button type="button" class="btn btn-primary btn-lg" id="start">${usr ? 'Open my dashboard' : 'Start privately'} ${icon('arrow-right')}</button>
+          <button type="button" class="btn btn-primary btn-lg" id="start">${usr ? 'Open my dashboard' : 'Start privately'}</button>
           <a class="btn btn-outline btn-lg" href="#say" data-scroll="#say">What could I say to someone?</a>
         </div>
         <p class="tp-lock">${icon('lock')}<span>${B.store.remote() ? 'No real name, school or phone number. Nobody at school, at home or among your friends can see what you do here.' : 'No real name, school or phone number. Nothing here leaves your device.'}</span></p>
@@ -113,9 +113,9 @@
       </section>
 
       <div class="tp-final"><div class="tp-final-in">
-        <h2>A quiet first step is still a step.</h2>
+        <h2>A small first step is still a step.</h2>
         <div class="tp-cta">
-          <button type="button" class="btn btn-primary btn-lg" id="start2">${usr ? 'Open my dashboard' : 'Start privately'} ${icon('arrow-right')}</button>
+          <button type="button" class="btn btn-primary btn-lg" id="start2">${usr ? 'Open my dashboard' : 'Start privately'}</button>
           ${usr ? html`<a class="btn btn-outline btn-lg" style="color:#fff;border-color:rgba(255,255,255,.35)" href="#/learn?cat=teens">More for teens</a>` : ''}
         </div>
       </div></div>

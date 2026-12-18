@@ -19,5 +19,5 @@ window.BREATH_CONFIG = {
   // Shown in the landing footer, Settings and the privacy page. Change here only.
   contactEmail: 'gwanhyeon5853@gmail.com',
   credits: { developer: '안관현', idea: '안관현, 윤준혁', design: '안관현' },
-  linksCheckedOn: '2026-12-14', // when the external links in content.js were last opened and checked
+  linksCheckedOn: '2026-12-18', // when the external links in content.js were last opened and checked
 };

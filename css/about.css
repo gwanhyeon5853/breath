@@ -10,6 +10,9 @@
 .pil { margin-top: 30px; border-top: 1.5px solid var(--fg); }
 .pil li { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 6px; padding: 16px 0 17px; border-bottom: 1px solid var(--rule); }
 .pil .n { grid-row: 1 / span 2; padding-top: 6px; font: 600 12.5px/1 var(--mono); letter-spacing: .1em; color: var(--green-ink); }
+.pil .n.ck { padding-top: 1px; }   /* rows whose order does not matter get a check, not a number */
+.pil .n.ck svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.s-dark .pil .n.ck { color: var(--mint); }
 .pil b { font: 700 clamp(18px, 1.8vw, 23px)/1.3 var(--display); letter-spacing: -.03em; }
 html[lang="ko"] .site .pil b { letter-spacing: -.02em; }
 .pil .d { grid-column: 2; margin-top: 6px; font-size: 15px; line-height: 1.65; color: var(--fg-2); max-width: 36em; }
@@ -56,7 +59,7 @@ html[lang="ko"] .site .fx-h-q { line-height: 1.3; letter-spacing: -.03em; }
 .fx-link:hover svg { transform: translateX(3px); }
 
 /* one small button for each feature: shows where you are, and jumps there */
-.fx-nav { position: absolute; z-index: 3; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 3px; padding: 6px; border-radius: 99px; background: rgba(244, 240, 232, .8); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--line); }
+.fx-nav { position: absolute; z-index: 3; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 3px; padding: 6px; border-radius: 99px; background: rgba(243, 245, 243, .8); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--line); }
 .fx-nav button { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--ink); opacity: .4; transition: opacity .25s, background .25s, color .25s, transform .3s var(--ease); }
 .fx-nav button:hover { opacity: .8; }
 .fx-nav button.done { opacity: .75; color: var(--green-ink); }
@@ -210,12 +213,12 @@ html[lang="ko"] .site .fx-end .fx-h-lg { line-height: 1.12; }
   .fx-sheet::before { display: none; }
   .fx-stack { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .fx-step, .fx-step.r { grid-column: 1; text-align: center; }
-  .fx-tag { display: flex; width: fit-content; max-width: 100%; margin: 0 auto 14px; gap: 8px; padding: 4px 14px 4px 5px; border-radius: 999px; background: var(--mint-soft); }
+  .fx-tag { display: flex; width: fit-content; max-width: 100%; margin: 0 auto 14px; gap: 8px; }
   .fx-tag .ic { width: 28px; height: 28px; }
   .fx-tag .ic svg { width: 15px; height: 15px; }
   .fx-tag b { font-size: 14px; }
   .fx-tag i { gap: 0; margin-left: 2px; font-size: 11.5px; letter-spacing: .06em; }
-  .fx-tag i::before { content: "·"; width: auto; height: auto; margin-right: 8px; background: none; opacity: .7; }
+  .fx-tag i::before { width: 14px; margin-right: 8px; }
   .fx-h, .fx-h-lg { font-size: clamp(28px, 8vw, 35px); line-height: 1.2; letter-spacing: -.035em; }
   .fx-h-q { font-size: clamp(23px, 6.4vw, 28px); line-height: 1.28; }
   .fx-d { max-width: 20.5em; margin: 14px auto 0; font-size: 15.5px; line-height: 1.62; }

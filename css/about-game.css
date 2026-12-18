@@ -93,7 +93,7 @@
 .g-seg button[aria-selected="true"] { background: var(--ink); color: #fff; }
 .swatches { --sw: 38px; --sg: 9px; display: grid; grid-template-columns: repeat(8, var(--sw)); gap: var(--sg); margin: 0; padding: 4px; max-width: 100%; }
 .swatches[hidden] { display: none; }
-.swatches-g { grid-template-columns: repeat(7, var(--sw)); }
+.swatches-g { grid-template-columns: repeat(8, var(--sw)); }
 .swatches-a { grid-template-columns: repeat(9, var(--sw)); }
 .g-sw { width: var(--sw); height: var(--sw); border-radius: 50%; background: var(--c); border: 2.5px solid #fff; box-shadow: 0 0 0 1px rgba(16, 22, 20, .22); transition: transform .2s var(--ease), box-shadow .2s; }
 .g-sw-g { background: linear-gradient(165deg, var(--c), var(--c2)); }

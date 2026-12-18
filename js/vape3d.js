@@ -314,10 +314,10 @@
     /* camera: fit the whole model in the middle ~72% of the canvas height (the studio also leaves room for the fruit beside it and follows the canvas shape) */
     const tanH = Math.tan(FOV * Math.PI / 360);
     let dist = 6, distT = 6, cx = 0, cxT = 0, fl = 0, W = 0, Hh = 0;
-    const fr = { rig: new T.Group(), spin: new T.Group(), group: null, id: '', size: 0.9, x: 1, z: 0.28, age: 9, hop: -1, tok: 0, shadow: null, color: new T.Color('#FFFFFF') };
+    const fr = { rig: new T.Group(), spin: new T.Group(), group: null, id: '', ice: false, size: 0.9, x: 1, z: 0.28, age: 9, hop: -1, tok: 0, shadow: null, color: new T.Color('#FFFFFF') };
     function fit(snap) {
       const aspect = camera.aspect || 1; let x0 = -built.width / 2, x1 = built.width / 2;
-      if (studio && fr.group) { x0 = Math.min(x0, fr.x - fr.size * 0.62); x1 = Math.max(x1, fr.x + fr.size * 0.62); }
+      if (studio && fr.group) { const mg = fr.ice ? 0.95 : 0.62; x0 = Math.min(x0, fr.x - fr.size * mg); x1 = Math.max(x1, fr.x + fr.size * mg); }      // ice cubes circle a little wider
       if (studio) { distT = Math.max((built.height * 1.1 / 0.82) / (2 * tanH), ((x1 - x0) / 0.84) / (2 * tanH * aspect)) + built.width * 0.25; cxT = (x0 + x1) / 2; }
       else { distT = (built.height / 0.7) / (2 * tanH) + built.width * 0.25; cxT = 0; }
       if (snap) { dist = distT; cx = cxT; }
@@ -348,7 +348,7 @@
       fr.rig.add(ice.group);
     }
     function setFruit(id, wantIce) {
-      ice.on = !!wantIce;
+      ice.on = fr.ice = !!wantIce; fit(false);
       if (!studio || !id) return Promise.resolve();
       if (id === fr.id && fr.group) { if (wantIce && ice.k < 0.05) burstAt(fr.rig.position.x, fl + fr.size * 0.6, fr.rig.position.z, 14, 1.8, [new T.Color('#BFE9FF'), new T.Color('#FFFFFF')]); return Promise.resolve(); }
       const tok = ++fr.tok;

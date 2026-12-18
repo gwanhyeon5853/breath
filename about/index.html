@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BREATH — 전자담배 끊기 도우미 소개</title>
   <meta name="description" content="전자담배를 끊으려는 사람을 위한 무료 웹 도우미, BREATH. 쓰던 전담을 캐릭터로 만들어 하루씩 이겨 가고, 충동이 오면 SOS를 눌러요.">
-  <meta name="theme-color" content="#F4F0E8">
+  <meta name="theme-color" content="#F3F5F3">
   <!-- brand mark: the breathing ring of ten pieces (one coral) with the B — files in img/brand/ -->
   <link rel="icon" href="../img/brand/favicon.ico" sizes="48x48">
   <link rel="icon" href="../img/brand/favicon.svg" type="image/svg+xml" sizes="any">
@@ -21,13 +21,13 @@
   <meta property="og:url" content="https://gwanhyeon.kr/breath/about/">
   <meta property="og:locale" content="ko_KR">
   <meta name="twitter:card" content="summary">
-  <!-- Opening film (the same loading screen as the app): plays once per browser session, only when this page is opened without a #hash, never with reduced motion or data-saver. ?intro plays it again. -->
+  <!-- Loading screen: up only while this page is really loading (js/intro.js closes it the moment everything is ready). Not with a #hash, reduced motion or data-saver. ?intro keeps it up a little longer to show it. -->
   <script>
     (function () {
       try {
-        var d = document.documentElement, c = navigator.connection || {}, force = /[?&]intro\b/.test(location.search);
-        if (location.hash === '' && window.self === window.top && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && !c.saveData && (force || !sessionStorage.getItem('breath.intro.about'))) d.className += ' intro-on intro-hold';
-      } catch (e) { /* storage blocked: no film */ }
+        var d = document.documentElement, c = navigator.connection || {};
+        if (location.hash === '' && window.self === window.top && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && !c.saveData) d.className += ' intro-on intro-hold';
+      } catch (e) { /* no loading screen */ }
     })();
   </script>
   <noscript><style>#intro { display: none !important; }</style></noscript>
@@ -40,11 +40,10 @@
   <link rel="stylesheet" href="../css/about-game.css">
 </head>
 <body class="site about">
-  <!-- Opening film: only visible while html.intro-on is set (see the script in <head>); drawn by js/intro.js -->
-  <div id="intro" data-key="breath.intro.about" aria-hidden="true" data-i18n-skip>
+  <!-- Loading screen: only visible while html.intro-on is set (see the script in <head>); drawn by js/intro.js -->
+  <div id="intro" aria-hidden="true" data-i18n-skip>
     <canvas class="in-cv"></canvas>
     <div class="in-mid"><span class="in-word"><i style="--k:0">B</i><i style="--k:1">R</i><i style="--k:2">E</i><i style="--k:3">A</i><i style="--k:4">T</i><i style="--k:5">H</i><i class="dot" style="--k:6">.</i></span></div>
-    <div class="in-below"><p class="in-cue"><i></i><span></span></p><p class="in-tag"></p></div>
     <div class="in-foot"><span class="in-count"><span class="in-n">000</span> %</span><span class="in-skip"></span></div>
     <div class="in-bar"><i></i></div>
   </div>
@@ -93,7 +92,7 @@
             <a class="s-btn s-btn-ink s-btn-lg" href="../index.html#/try"><span data-i="cta.try">BREATH 사용해보기</span> <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             <a class="s-btn s-btn-line s-btn-lg" href="#meet" data-i="hero.meet">나의 vape 만나기</a>
           </div>
-          <p class="s-note" data-i="hero.note">가입 없이 둘러볼 수 있어요 · 무료 · 기록은 내 기기에만 저장돼요</p>
+          <p class="s-note" data-i="hero.note">가입 없이 무료로 둘러볼 수 있고, 기록은 내 기기에만 저장돼요.</p>
           <p class="s-age"><b>14+</b><span data-i="age.note">BREATH는 아직 만 14세 이상만 이용할 수 있어요.</span></p>
         </div>
       </div>
@@ -123,7 +122,7 @@
             <div class="fx-prog" aria-hidden="true"></div>
             <div class="fx-stack">
               <div class="fx-step on fx-intro" data-k="m0">
-                <p class="s-eyebrow"><i>01</i><span data-i="e.play">직접 해 보기</span></p>
+                <p class="s-eyebrow"><span data-i="e.play">직접 해 보기</span></p>
                 <h2 class="fx-h fx-h-lg" data-i="m0.h">나의 vape<br>만나기</h2>
                 <p class="fx-d" data-i="g.lead">쓰던 전담을 캐릭터로 만들어요. 체크리스트를 하나 끝낼 때마다 캐릭터가 한 대 맞고 금이 가요. 목표일이 되면 산산조각 나요.</p>
                 <p class="g-tip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg><span data-i="g.tip">끌면 돌아가고, 누르면 묘기를 부려요.</span></p>
@@ -150,7 +149,7 @@
               <div class="fx-step" data-k="colour">
                 <p class="fx-tag"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z"/><path d="M9.5 14a2.6 2.6 0 0 0 2.5 2.4"/></svg></span><b data-i="m3.t">색</b><i>3 / 5</i></p>
                 <h3 class="fx-h" data-i="m3.h">무슨 색이에요?</h3>
-                <p class="fx-d" data-i="m3.d">단색 56가지와 투톤 14가지. 마음에 드는 색이 없으면 직접 섞어도 돼요.</p>
+                <p class="fx-d" data-i="m3.d">단색 56가지와 투톤 24가지. 마음에 드는 색이 없으면 직접 섞어도 돼요.</p>
                 <div class="a-col">
                   <div class="g-seg" id="g-cmode" role="tablist"></div>
                   <div class="swatches" id="g-sw" role="radiogroup"></div>
@@ -164,7 +163,7 @@
                 <p class="fx-d" data-i="m4.d">줄무늬·물방울·카본 같은 아홉 가지 마감에, 띠·버튼·링에 들어갈 디테일 색까지.</p>
                 <div class="a-sty">
                   <div class="g-pats" id="g-pat" role="radiogroup"></div>
-                  <p class="g-lab"><b data-i="m4.l">디테일 색</b> <span data-i="m4.ls">띠 · 버튼 · 링</span></p>
+                  <p class="g-lab"><b data-i="m4.l">디테일 색</b> <span data-i="m4.ls">띠, 버튼, 링</span></p>
                   <div class="swatches swatches-a" id="g-acc" role="radiogroup"></div>
                   <label class="g-mix"><input type="color" id="g-mix2" value="#FFFFFF"><span id="g-mix2-t"></span></label>
                 </div>
@@ -200,7 +199,7 @@
             <div class="fx-prog" aria-hidden="true"></div>
             <div class="fx-stack">
               <div class="fx-step on fx-intro">
-                <p class="s-eyebrow"><i>02</i><span data-i="e.inside">기능</span></p>
+                <p class="s-eyebrow"><span data-i="e.inside">기능</span></p>
                 <h2 class="fx-h fx-h-lg" data-i="inside.h">앱 안에는<br>이런 게 있어요</h2>
                 <p class="fx-d" data-i="inside.lead">자주 쓰는 여섯 가지만 보여 드려요.</p>
               </div>
@@ -245,7 +244,6 @@
     <section class="s-scene s-one" id="how" data-stage="stairs:r" data-param="full">
       <div class="s-wrap">
         <div class="s-panel">
-          <p class="s-eyebrow"><i>03</i><span data-i="e.how">시작 방법</span></p>
           <h2 class="fx-h fx-h-lg" data-i="how.h">이렇게 시작해요</h2>
           <ul class="pil">
             <li><span class="n">01</span><b data-i="how1.t">둘러보기</b><span class="d" data-i="how1.d">가입 없이 데모로 먼저 써 봐요.</span></li>
@@ -260,13 +258,13 @@
     <section class="s-scene s-one" id="safe" data-stage="local:l" data-param="full">
       <div class="s-wrap">
         <div class="s-panel r">
-          <p class="s-eyebrow"><i>04</i><span data-i="e.safe">안전과 개인정보</span></p>
+          <p class="s-eyebrow"><span data-i="e.safe">안전과 개인정보</span></p>
           <h2 class="fx-h fx-h-lg" data-i="safe.h">이런 건 지켜요</h2>
           <ul class="pil">
-            <li><span class="n">01</span><b data-i="sf1.t">공식 자료만 써요</b><span class="d" data-i="sf1.d">공식 기관 자료만, 출처와 함께 담아요.</span></li>
-            <li><span class="n">02</span><b data-i="sf2.t">닉네임이면 돼요</b><span class="d" data-i="sf2.d">이름·학교·전화번호는 안 받고, 기록은 광고에 안 써요.</span></li>
-            <li><span class="n">03</span><b data-i="sf3.t">만 14세 이상이에요</b><span class="d" data-i="sf3.d">만 14세 미만은 아직 쓸 수 없어요.</span></li>
-            <li><span class="n">04</span><b data-i="sf4.t">힘들 땐 사람에게</b><span class="d" data-i="sf4.d">청소년전화 1388 · 금연상담 1544-9030</span></li>
+            <li><span class="n ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><b data-i="sf1.t">공식 자료만 써요</b><span class="d" data-i="sf1.d">공식 기관 자료만, 출처와 함께 담아요.</span></li>
+            <li><span class="n ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><b data-i="sf2.t">닉네임이면 돼요</b><span class="d" data-i="sf2.d">이름·학교·전화번호는 안 받고, 기록은 광고에 안 써요.</span></li>
+            <li><span class="n ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><b data-i="sf3.t">만 14세 이상이에요</b><span class="d" data-i="sf3.d">만 14세 미만은 아직 쓸 수 없어요.</span></li>
+            <li><span class="n ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><b data-i="sf4.t">힘들 땐 사람에게</b><span class="d" data-i="sf4.d">청소년전화 1388, 금연상담 1544-9030</span></li>
           </ul>
           <p class="fx-link-row s-one-link"><a class="fx-link" href="../index.html#/privacy"><span data-i="foot.privacy">개인정보 처리방침</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
         </div>
@@ -276,7 +274,6 @@
     <!-- 5 · a few questions: a plain sheet over the stage -->
     <section class="s-sheet s-faqsec" id="faq">
       <div class="s-box narrow">
-        <p class="s-eyebrow"><i>05</i><span data-i="e.faq">FAQ</span></p>
         <h2 class="s-h2" data-i="faq.h">자주 묻는 질문</h2>
         <div class="s-faq">
           <details><summary data-i="q1.q">병원이나 치료를 대신하나요?</summary><p data-i="q1.a">아니요. 일반적인 정보와 스스로 돕는 도구를 제공해요. 진단이나 처방은 하지 않아요. 약이나 니코틴 대체 제품은 의사·약사와 상의하세요.</p></details>
@@ -292,7 +289,6 @@
     <section class="s-scene s-dark" id="start" data-stage="ring:r" data-param="fuse" data-nav-end>
       <div class="s-wrap">
         <div class="s-panel fx-end">
-          <p class="s-eyebrow"><i>06</i><span data-i="e.start">시작하기</span></p>
           <h2 class="fx-h fx-h-lg" data-i="cta.h">가입 없이<br>먼저 써 보세요</h2>
           <p class="fx-d" data-i="cta.sub">데모에서 내 vape 캐릭터도 바로 만들어 볼 수 있어요.</p>
           <div class="s-btns">
@@ -314,14 +310,14 @@
       </div>
       <ul class="s-credits" id="credits" aria-label="Credits"></ul>
       <div class="s-contact">
-        <b class="s-foot-h" data-i="foot.contact">의견 · 문의</b>
+        <b class="s-foot-h" data-i="foot.contact">의견과 문의</b>
         <a id="mail" href="#"></a>
         <span data-i="foot.mailnote">건강 정보나 개인 정보는 적지 말아 주세요. 응급 연락처가 아니에요.</span>
       </div>
       <nav class="s-links" aria-label="Footer">
         <a href="../index.html#/privacy" data-i="foot.privacy">개인정보 처리방침</a>
         <a href="../index.html#/teens" data-i="foot.teens">청소년 가이드</a>
-        <a href="../index.html" data-i="foot.app">BREATH 앱 · 로그인</a>
+        <a href="../index.html" data-i="foot.app">BREATH 앱 로그인</a>
       </nav>
     </div>
     <p class="s-foot-fine" data-i="foot.fine">BREATH는 아직 만 14세 이상만 이용할 수 있어요. BREATH는 일반적인 정보와 스스로 돕는 도구를 제공해요. 의학적 조언, 진단, 치료를 제공하지 않아요. 위기 상황이라면 지역 응급 서비스에 연락하세요(한국: 119 / 112).</p>

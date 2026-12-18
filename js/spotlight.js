@@ -1,7 +1,9 @@
 /* BREATH — the "up close" view of the vape character (a dark full-screen stage, just for fun).
  *
- *   B.spotlight({ svg: () => '<svg…>', name, sub, chips: ['D-12', 'HP 127 / 300'], tint: '#FF6A4D', flat: false, vape3d: () => artOptions })
+ *   B.spotlight({ svg: () => '<svg…>', name, sub, chips: ['D-12', 'HP 127 / 300'], tint: '#FF6A4D', flat: false, vape3d: () => artOptions, fruit: () => ({ id, ice }) })
  *
+ * With `fruit`, the 3D view also puts that flavour's 3D fruit beside the vape (ice cubes round it when ice is on). js/fruit3d.js is fetched only then,
+ * from the same folder as this file, so the app does not load it up front.
  * The character sits big in the middle; it tilts towards the pointer / your finger, a tap makes it bounce (with a few sparkles). If `vape3d` is given and the
  * device can do WebGL, js/vape3d.js swaps the flat picture for a real 3D model of the same vape (drag to spin, tap for a trick). Closes with the X, a tap
  * outside the character, or Esc. `svg` is called once, so every opening draws a fresh copy.
@@ -27,8 +29,22 @@
   const reduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const X = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 
+  /* js/fruit3d.js, fetched once and only when a fruit is wanted (the intro page already has it) */
+  const HERE = (document.currentScript && document.currentScript.src) || '';
+  let fruitLoad = null;
+  const loadFruit = () => {
+    if (B.fruit3d) return Promise.resolve(B.fruit3d);
+    if (!fruitLoad) fruitLoad = new Promise((res, rej) => {
+      if (!HERE) { rej(new Error('no path')); return; }
+      const s = document.createElement('script'); s.src = HERE.replace(/spotlight\.js(\?.*)?$/, 'fruit3d.js$1'); s.async = true;
+      s.onload = () => (B.fruit3d ? res(B.fruit3d) : rej(new Error('no fruit3d'))); s.onerror = () => { fruitLoad = null; rej(new Error('load')); };
+      document.head.appendChild(s);
+    });
+    return fruitLoad;
+  };
+
   let spotOpen = null;
-  function spotlight({ svg, name = '', sub = '', chips = [], tint = '#19B374', flat = false, vape3d = null } = {}) {
+  function spotlight({ svg, name = '', sub = '', chips = [], tint = '#19B374', flat = false, vape3d = null, fruit = null } = {}) {
     if (spotOpen) return spotOpen;
     const calm = reduced();
     const last = document.activeElement;
@@ -104,9 +120,10 @@
     if (vape3d && B.vape3d && B.vape3d.available()) {
       setTimeout(() => {
         if (closed) return;
-        let o3; try { o3 = vape3d(); } catch (e) { return; }
+        let o3, fr = null; try { o3 = vape3d(); fr = fruit ? fruit() : null; } catch (e) { return; }
+        if (fr && fr.id) loadFruit().catch(() => { /* the vape alone is fine */ });
         B.vape3d.mount({
-          host: stage, opts: o3, tint, calm, isAlive: () => !closed, onMiss: close,
+          host: stage, opts: o3, tint, calm, isAlive: () => !closed, onMiss: close, studio: !!(fr && fr.id),
           onPulse: () => { if (glow) { glow.classList.remove('pulse'); void glow.offsetWidth; glow.classList.add('pulse'); } },
         }).then((api) => {
           if (!api) return;
@@ -114,6 +131,7 @@
           three = api; el.classList.add('is3d');
           if (hint) { hint.textContent = t('Drag to spin it, tap it for a trick.'); hint.classList.remove('gone'); }
           api.intro();
+          if (fr && fr.id) loadFruit().then(() => { if (!closed && three === api) api.setFruit(fr.id, !!fr.ice); }).catch(() => { /* no fruit, still fine */ });
         }).catch(() => { /* keep the flat picture */ });
       }, 260);
     }

@@ -6,7 +6,7 @@
     { id: 'why', title: 'What brings you to BREATH?', sub: 'There’s no wrong answer — this just helps us start in the right place.', multi: false,
       options: [
         { id: 'quit', label: 'I want to quit vaping.', icon: 'sprout' },
-        { id: 'thinking', label: 'I am thinking about quitting.', icon: 'sparkles' },
+        { id: 'thinking', label: 'I am thinking about quitting.', icon: 'bulb' },
         { id: 'understand', label: 'I want to understand my habits.', icon: 'eye' },
       ] },
     { id: 'motivation', title: 'What motivates you most?', sub: 'Choose any that fit.', multi: true, other: true,
@@ -43,7 +43,7 @@
         { id: 'ai', label: 'AI conversations', icon: 'chat' },
         { id: 'activities', label: 'Practical activities', icon: 'walk' },
         { id: 'tracking', label: 'Progress tracking', icon: 'bars' },
-        { id: 'all', label: 'All of them', icon: 'sparkles' },
+        { id: 'all', label: 'All of them', icon: 'grid' },
       ] },
   ];
 
@@ -63,7 +63,7 @@
     anxiety: { icon: 'activity', title: 'When anxiety is the trigger', body: 'Nicotine can feel calming, but part of that calm is relief from withdrawal — and anxiety often comes back louder afterwards. Start with slow breathing or 5-4-3-2-1 grounding, then talk it through with your coach. If anxiety feels heavy most days, a doctor or counselor can help in ways an app can’t.', tools: ['Breathing exercise', 'Grounding', 'AI coach'] },
     meals: { icon: 'refresh', title: 'When it’s after a meal', body: 'The end of a meal is one of the most automatic cues: the plate is cleared, the habit starts. Keep the cue and swap the routine — brush your teeth right away, take a five-minute walk, or make a cup of tea.', tools: ['Activity list', 'Daily action'] },
     night: { icon: 'moon', title: 'When it’s late at night or you’re alone', body: 'Quiet, tired moments make urges louder. Keep it out of the bedroom — or out of the house — and plan a short wind-down: water, a stretch, one song. If you wake up wanting one, the urge timer works at any hour.', tools: ['Urge timer', 'AI coach'] },
-    other: { icon: 'sparkles', title: 'Other moments', body: 'We’ll learn your pattern together through quick check-ins and SOS notes.', tools: ['Daily check-in'] },
+    other: { icon: 'grid', title: 'Other moments', body: 'We’ll learn your pattern together through quick check-ins and SOS notes.', tools: ['Daily check-in'] },
   };
   const FOCUS = {
     cravings: { icon: 'wind', title: 'Riding out strong cravings', body: 'The SOS tool is one tap away, with guided breathing and urge timers.' },

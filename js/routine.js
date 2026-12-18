@@ -26,7 +26,7 @@
 
   /* reuse the wording of the single "daily action" ideas, so there is one source for those texts */
   const fromAction = (id, o) => {
-    const a = C().ACTIONS.find((x) => x.id === id) || { icon: 'sparkles', title: id, body: '', min: 2 };
+    const a = C().ACTIONS.find((x) => x.id === id) || { icon: 'check-circle', title: id, body: '', min: 2 };
     return Object.assign({ id: 'a-' + id, icon: a.icon, title: a.title, body: a.body, min: a.min, go: a.go, goLabel: a.goLabel }, o);
   };
 
@@ -62,7 +62,7 @@
       title: 'Want to vape? Crunch on something', body: 'An apple, carrot sticks, nuts or ice. Something to chew keeps your mouth busy.' },
     { id: 'u-tea', when: 'urge', icon: 'leaf', min: 5, tags: ['meals', 'night', 'breaks'], modes: ACT,
       title: 'After a meal? Make a cup of tea', body: 'Same cue, new routine: the plate is cleared, the kettle goes on. Sip it slowly.' },
-    { id: 'u-brush', when: 'urge', icon: 'sparkles', min: 2, tags: ['meals', 'habit'], modes: ACT,
+    { id: 'u-brush', when: 'urge', icon: 'droplet', min: 2, tags: ['meals', 'habit'], modes: ACT,
       title: 'After a meal? Brush your teeth right away', body: 'A fresh mouth is a clear signal that the meal is over.' },
     { id: 'u-walk', when: 'urge', icon: 'walk', min: 5, tags: ['stress', 'bored', 'breaks', 'work', 'friends', 'habit'], modes: ACT,
       title: 'Want to vape? Walk for five minutes', body: 'No destination. Count 20 steps, then 20 more, and look up. Come back when the wave has eased.' },

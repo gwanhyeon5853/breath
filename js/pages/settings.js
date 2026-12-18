@@ -86,7 +86,7 @@
           <div class="set-row"><div><b>Made by</b>${B.ui.credits()}</div></div>
         </section>
 
-        ${acct ? '' : html`<section class="card set rise" data-seg="data" style="--d:6"><h2>${icon('sparkles')} Demo tools</h2>
+        ${acct ? '' : html`<section class="card set rise" data-seg="data" style="--d:6"><h2>${icon('file')} Demo tools</h2>
           <div class="set-row"><div><b>Load three weeks of sample data</b><p class="muted small">Fills the app with example check-ins and SOS sessions so you can see charts, the calendar and insights. Replaces your current journey data.</p></div><button class="btn btn-outline btn-sm" id="seed">Load sample</button></div>
         </section>`}
 
@@ -119,7 +119,7 @@
           try { await B.store.deleteAccount(); } catch (ex) { return u.toast(ex.message, { icon: 'alert' }); }
           B.resetShell(); B.go('#/'); u.toast('Your account and data were deleted.', { icon: 'trash' });
         } break;
-        case 'seed': if (await u.confirm({ title: 'Load sample data?', body: html`<p class="muted">This replaces your current check-ins, SOS sessions and dates with example data. You can reset it any time.</p>`, yes: 'Load sample' })) { B.store.seedDemo(); B.go('#/journey'); u.toast('Sample data loaded.', { icon: 'sparkles' }); } break;
+        case 'seed': if (await u.confirm({ title: 'Load sample data?', body: html`<p class="muted">This replaces your current check-ins, SOS sessions and dates with example data. You can reset it any time.</p>`, yes: 'Load sample' })) { B.store.seedDemo(); B.go('#/journey'); u.toast('Sample data loaded.', { icon: 'check-circle' }); } break;
         case 'logout': await B.store.logout(); B.resetShell(); B.go('#/'); u.toast('You’ve been logged out.', { icon: 'logout' }); break;
         default:
       }

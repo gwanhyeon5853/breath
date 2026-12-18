@@ -52,7 +52,7 @@
 .fold-toggle { display: none; }
 @media (max-width: 760px) {
   /* --- the chip row that switches between the screens of one page --- */
-  .seg-bar { display: flex; gap: 6px; position: sticky; top: var(--mtop-h, 56px); z-index: 25; margin: 0 -18px 12px; padding: 6px 18px; background: rgba(244, 240, 232, .94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); overflow-x: auto; scrollbar-width: none; }
+  .seg-bar { display: flex; gap: 6px; position: sticky; top: var(--mtop-h, 56px); z-index: 25; margin: 0 -18px 12px; padding: 6px 18px; background: rgba(243, 245, 243, .94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); overflow-x: auto; scrollbar-width: none; }
   .seg-bar::-webkit-scrollbar { display: none; }
   .seg-b { flex: 1 0 auto; height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted-2); font: 650 14.5px/1 var(--font); white-space: nowrap; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .15s; }
   .seg-b:active { transform: scale(.97); }
@@ -172,7 +172,7 @@
   .vs:not(.vs-first) .page-head p { display: none; }
   .vs-grid { gap: 0; }
   .vs-stage { display: contents; }
-  .vs-hold { position: sticky; top: calc(var(--mtop-h) + var(--seg-h) - 2px); z-index: 22; display: grid; grid-template-columns: 140px minmax(0, 1fr); align-items: center; gap: 4px 16px; margin: 0 -18px 14px; padding: 8px 18px; background: linear-gradient(#E6F2EA, #F4F0E8); border-bottom: 1px solid var(--line); }
+  .vs-hold { position: sticky; top: calc(var(--mtop-h) + var(--seg-h) - 2px); z-index: 22; display: grid; grid-template-columns: 140px minmax(0, 1fr); align-items: center; gap: 4px 16px; margin: 0 -18px 14px; padding: 8px 18px; background: linear-gradient(#E6F2EA, #F3F5F3); border-bottom: 1px solid var(--line); }
   .vs-hold .vs-view { max-width: 140px; }
   .vs-hold .vs-id { justify-items: start; text-align: left; }
   .vs-hold .vs-id b { font-size: 24px; }
@@ -180,11 +180,11 @@
   .vs-hold .vs-bhint { display: none; }
   .vs-fight { margin-bottom: 14px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
   .vs-form { gap: 14px; }
-  .vs-save { position: sticky; bottom: calc(92px + var(--safe-b)); z-index: 20; flex-wrap: nowrap; gap: 8px; padding: 10px; border-radius: 22px; background: rgba(244, 240, 232, .94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 10px 30px -14px rgba(14, 26, 22, .45); }
+  .vs-save { position: sticky; bottom: calc(92px + var(--safe-b)); z-index: 20; flex-wrap: nowrap; gap: 8px; padding: 10px; border-radius: 22px; background: rgba(243, 245, 243, .94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 10px 30px -14px rgba(14, 26, 22, .45); }
   .vs-save .btn-lg { flex: 1; min-width: 0; height: 52px; padding: 0 18px; }
 
   /* Daily check-in: the save button stays within reach */
-  .ci-actions { position: sticky; bottom: calc(92px + var(--safe-b)); z-index: 20; display: grid; gap: 6px; padding: 10px; border-radius: 22px; background: rgba(244, 240, 232, .94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 10px 30px -14px rgba(14, 26, 22, .45); }
+  .ci-actions { position: sticky; bottom: calc(92px + var(--safe-b)); z-index: 20; display: grid; gap: 6px; padding: 10px; border-radius: 22px; background: rgba(243, 245, 243, .94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 10px 30px -14px rgba(14, 26, 22, .45); }
   .ci-actions .btn-lg { width: 100%; height: 52px; }
   .ci-actions .muted { text-align: center; }
   .card.q { padding: 18px 16px; }
@@ -245,7 +245,7 @@
   .ob-opts { margin-top: 10px; gap: 8px; }
   .opt { padding: 12px 14px; border-radius: 18px; }
   .opt-ic { width: 38px; height: 38px; border-radius: 12px; }
-  .ob-foot { position: sticky; bottom: 0; z-index: 4; margin: 14px -18px 0; padding: 22px 18px calc(12px + var(--safe-b)); justify-items: stretch; background: linear-gradient(to top, var(--bg) 0, var(--bg) calc(100% - 24px), rgba(244, 240, 232, 0)); }
+  .ob-foot { position: sticky; bottom: 0; z-index: 4; margin: 14px -18px 0; padding: 22px 18px calc(12px + var(--safe-b)); justify-items: stretch; background: linear-gradient(to top, var(--bg) 0, var(--bg) calc(100% - 24px), rgba(243, 245, 243, 0)); }
   .ob-foot .btn-lg { width: 100%; justify-content: center; min-height: 54px; }
   .ob-foot .btn-lg[disabled] { opacity: .5; }
 }
@@ -254,6 +254,16 @@
   .ob-step > p.muted { font-size: 14px; }
   .opt { padding: 10px 12px; font-size: 15.5px; }
   .opt-ic { width: 34px; height: 34px; }
+}
+
+/* My Vape on phones: a bigger preview of the character on screens with the room for it */
+@media (max-width: 760px) and (min-height: 700px) {
+  .vs-hold { grid-template-columns: 176px minmax(0, 1fr); padding: 4px 18px; }
+  .vs-hold .vs-view { max-width: 176px; }
+}
+@media (max-width: 380px) and (min-height: 700px) {
+  .vs-hold { grid-template-columns: 150px minmax(0, 1fr); gap: 4px 12px; }
+  .vs-hold .vs-view { max-width: 150px; }
 }
 
 /* Phones: a few last comfort details */

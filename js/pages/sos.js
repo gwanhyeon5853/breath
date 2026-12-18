@@ -10,7 +10,7 @@
     { id: 'talk', icon: 'chat', title: 'Talk to BREATH AI', body: 'Say what’s going on and get a calm, practical reply.' },
     { id: 'breathing', icon: 'wind', title: 'Try a breathing exercise', body: 'Follow a gentle circle for about a minute.' },
     { id: 'break', icon: 'timer', title: 'Take a short break', body: 'Ride the wave with a timer and a few reminders.' },
-    { id: 'activity', icon: 'sparkles', title: 'Find another activity', body: 'Pick a quick thing for your hands or your head.' },
+    { id: 'activity', icon: 'activity', title: 'Find another activity', body: 'Pick a quick thing for your hands or your head.' },
   ];
   const SUGGEST = { stress: 'breathing', anxiety: 'breathing', bored: 'activity', habit: 'activity', friends: 'break', other: 'talk' };
   const STEP_NAMES = ['Understand the moment', 'Choose your support', 'Do it together', 'Reflect'];
@@ -196,7 +196,7 @@
           <h1>Find another activity.</h1>
           <p class="muted">Pick one small thing to do for the next few minutes.</p>
           <div class="act-grid">${ordered.map((a, i) => html`<button class="act" data-a="${a.id}"><span class="act-ic">${icon(a.icon)}</span><span><b>${a.title}</b><small>about ${a.min} min</small></span>${i === 0 && fits.length ? html`<span class="tag tag-ok sup-tag">Suggested</span>` : ''}</button>`)}</div>
-          <div class="row row-center" style="margin-top:20px"><button class="btn btn-outline" id="rand">${icon('sparkles')} Pick one for me</button></div>
+          <div class="row row-center" style="margin-top:20px"><button class="btn btn-outline" id="rand">${icon('shuffle')} Pick one for me</button></div>
         </section>`, { step: 3, back: step2 });
       const go = (id) => { S.activityId = id; activity(); };
       u.$('.act-grid', root).addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b) go(b.dataset.a); });

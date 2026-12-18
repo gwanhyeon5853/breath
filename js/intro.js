@@ -1,14 +1,14 @@
-/* BREATH — the opening film of the app's front page (the "loading screen").
+/* BREATH — the loading screen of the intro page (about/).
  *
- * What you see: a dark forest-green screen, ten rounded pieces drawing a ring, a breath in and a breath out (particles gather on the
- * ring, then drift away), the word BREATH inside it, a count that follows the REAL loading (page · fonts · 3D scene · everything else),
- * and, when all of that is ready, the ten pieces close ranks into ONE ring — the same thing the page's 3D ring does on the last screen —
- * and the film dissolves into the page, whose ring then builds itself.
+ * It is shown only while the page is really loading, and it goes away the moment the page is ready — no fixed length, no film to sit through.
+ * What you see: a dark forest-green screen, ten rounded pieces drawing a ring that breathes slowly, the word BREATH inside it, and a count
+ * that follows the REAL loading (page · fonts · 3D scene · everything else). When all of that is ready, the ten pieces close ranks into ONE
+ * ring (the same thing the page's 3D ring does on the last screen) and the screen dissolves into the page.
+ * If the page is ready before the ring has even started to draw (a fast or cached load), the screen just fades away.
  *
- * When it plays (the inline script in about/index.html's <head> decides and sets html.intro-on):
- *   only on the intro page (about/), once per browser session (session mark = data-key on #intro), only when the page is opened without a #hash, not with reduced motion or data-saver.
- *   The app itself (index.html) opens straight on the login card and does not play it.
- *   ?intro in the address forces it again (to show it to someone).  A tap, click, Esc, Enter or Space skips it.
+ * When it is used (the inline script in about/index.html's <head> decides and sets html.intro-on):
+ *   on every load of the intro page opened without a #hash, not with reduced motion or data-saver, not inside a frame.
+ *   ?intro in the address keeps it up for at least 2.4 s (to show it to someone).  A tap, click, Esc, Enter or Space skips it.
  * Fail-safes: it never waits longer than MAX seconds for anything; if this script dies, css/intro.css clears the screen after 16 s.
  * The page (about/) talks to it through window.BreathIntro:  active · stageReady() · onReveal(fn).
  */
@@ -26,9 +26,9 @@
   var cv = el.querySelector('.in-cv'), ctx = cv && cv.getContext && cv.getContext('2d');
   if (!ctx) { revealed = true; html.classList.remove('intro-on', 'intro-hold'); return; }
   api.active = true;
-  try { sessionStorage.setItem(el.getAttribute('data-key') || 'breath.intro', '1'); } catch (e) { /* private mode */ }       // each page (the app, the intro page) has its own "already shown" mark
 
-  var TAU = Math.PI * 2, MIN = 2.0, MAX = 8, PERIOD = 2.4, T0 = 0.35;
+  var FORCE = /[?&]intro\b/.test(location.search);
+  var TAU = Math.PI * 2, MIN = FORCE ? 2.4 : 0, MAX = 6, PERIOD = 2.4, T0 = 0.35, FUSE = 0.45;
   var clamp = function (x, a, b) { return Math.min(b, Math.max(a, x)); };
   var lerp = function (a, b, f) { return a + (b - a) * f; };
   var sstep = function (a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -92,16 +92,16 @@
 
     /* breath: 0 = all out, 1 = all in; the first breath in starts a moment after the ring has begun to draw */
     var x = (t - T0) / PERIOD, br = t < T0 ? 0 : 0.5 - 0.5 * Math.cos(TAU * x), inhale = t < T0 || (x - Math.floor(x)) < 0.5;
-    var fuse = fin ? sstep(0, 0.75, (now - tFin) / 1000) : 0, brE = fin ? lerp(br, 0.72, fuse) : br;
+    var fuse = fin ? sstep(0, FUSE, (now - tFin) / 1000) : 0, brE = fin ? lerp(br, 0.72, fuse) : br;
 
-    /* the count follows the real loading, but never runs ahead of the film; the last stretch waits for everything */
+    /* the count is the real loading: page drawn, fonts in, window loaded, 3D scene ready */
     var all = fl.dom && fl.fonts === true && fl.stage && fl.load;
-    var real = 0.1 + (fl.dom ? 0.28 : 0) + (fl.fonts ? 0.2 : 0) + (fl.stage ? 0.32 : 0), cap = 0.9 * sstep(0.1, MIN, t), tgt = Math.min(cap, real);
-    if (all && t >= MIN) tgt = 1; else if (t >= MIN) tgt = Math.min(real, 0.9 + 0.07 * (1 - Math.exp(-(t - MIN) / 2.5)));
+    var real = 0.08 + (fl.dom ? 0.25 : 0) + (fl.fonts ? 0.15 : 0) + (fl.load ? 0.2 : 0) + (fl.stage ? 0.32 : 0), tgt = all && t >= MIN ? 1 : Math.min(real, 0.96);
     if (outT) tgt = 1;
-    shown += (tgt - shown) * (1 - Math.exp(-dt * (all && t >= MIN ? 6.5 : 4.5))); if (shown > 0.9985) shown = 1;   // once everything is ready the last stretch is quicker
+    shown += (tgt - shown) * (1 - Math.exp(-dt * (all ? 9 : 5))); if (shown > 0.9985) shown = 1;
+    if (!fin && !outT && all && t >= MIN && t < 0.5) { startOut(true); return; }                 // ready before the ring has drawn: just fade away
     if (!fin && !outT && all && t >= MIN && shown >= 0.985) { fin = true; tFin = now; shown = 1; el.classList.add('fin'); }
-    if (fin && !outT && (now - tFin) / 1000 > 1.05) startOut(false);
+    if (fin && !outT && (now - tFin) / 1000 > FUSE + 0.1) startOut(false);
 
     el.style.setProperty('--br', brE.toFixed(3)); el.style.setProperty('--p', shown.toFixed(3));
     var n = fin || outT ? 100 : Math.floor(shown * 100);
@@ -174,7 +174,7 @@
   }
   function startOut(fast) {
     if (outT || done) return;
-    outT = performance.now(); outDur = fast ? 450 : 850;
+    outT = performance.now(); outDur = fast ? 350 : 550;
     el.classList.add('out'); if (fast) el.classList.add('fast');
     release();                                                                                  // the page's text and its 3D ring come in while the film dissolves
     setTimeout(end, outDur + 160);

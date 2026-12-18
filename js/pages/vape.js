@@ -72,7 +72,7 @@
             <label for="vs-dmg">Preview the fight <span class="muted">— how it looks as the days pass</span></label>
             <input type="range" id="vs-dmg" min="0" max="97" value="0" aria-valuetext="Fresh">
             <div class="vs-range"><span>Brand new</span><span>Almost broken</span></div>
-            <div class="vs-btns"><button type="button" class="btn btn-outline btn-sm" id="vs-ko">${icon('play')} Play the K.O.</button><button type="button" class="btn btn-ghost btn-sm" id="vs-rand">${icon('sparkles')} Surprise me</button></div>
+            <div class="vs-btns"><button type="button" class="btn btn-outline btn-sm" id="vs-ko">${icon('play')} Play the K.O.</button><button type="button" class="btn btn-ghost btn-sm" id="vs-rand">${icon('shuffle')} Surprise me</button></div>
           </div>
         </aside>
 
@@ -127,7 +127,7 @@
           </section>
 
           <div class="vs-save rise" style="--d:6">
-            <button type="button" class="btn btn-primary btn-lg" id="vs-save">${first ? 'Create my vape' : next ? 'Start the next fight' : 'Save changes'} ${icon('arrow-right')}</button>
+            <button type="button" class="btn btn-primary btn-lg" id="vs-save">${first ? 'Create my vape' : next ? 'Start the next fight' : 'Save changes'}</button>
             <button type="button" class="btn btn-ghost" id="vs-skip">${first ? 'Skip for now' : 'Cancel'}</button>
           </div>
           <p class="xs muted">${B.store.account() ? 'Your character is saved to your account.' : 'Your character lives only on this device.'} The look is cosmetic and the game never claims anything medical — your real progress is what counts.</p>
@@ -142,7 +142,7 @@
     const zoomBadge = '<span class="vh-zoom" aria-hidden="true">' + icon('expand') + '</span>';
     const drawPreview = (o) => { if (stop) { stop(); stop = null; } view.innerHTML = A.svg(opts(Object.assign({ anim: true }, o))) + zoomBadge; };
     /* tap the preview → it comes up big on its own stage (just for fun) */
-    const zoomIt = () => B.ui.spotlight({ svg: () => A.svg(opts({ anim: true })), name: u.$('#vs-nm', root).textContent, sub: flName(), tint: d.color, vape3d: () => opts({}) });
+    const zoomIt = () => B.ui.spotlight({ svg: () => A.svg(opts({ anim: true })), name: u.$('#vs-nm', root).textContent, sub: flName(), tint: d.color, vape3d: () => opts({}), fruit: () => ({ id: d.flavor, ice: d.ice }) });
     view.addEventListener('click', zoomIt);
     view.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); zoomIt(); } });
     const drawThumbs = () => u.$$('.vs-thumb', root).forEach((el) => { el.innerHTML = thumb(el.dataset.t); });

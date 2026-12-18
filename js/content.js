@@ -39,7 +39,7 @@
     { id: 'anxiety', label: 'Anxiety', icon: 'activity' },
     { id: 'friends', label: 'Social pressure', icon: 'users' },
     { id: 'habit', label: 'Habit', icon: 'refresh' },
-    { id: 'other', label: 'Other', icon: 'sparkles' },
+    { id: 'other', label: 'Other', icon: 'grid' },
   ];
   const labelOf = (list, id) => (list.find((x) => x.id === id) || { label: id }).label;
 
@@ -56,7 +56,7 @@
     { id: 'line', icon: 'users', title: 'Plan your line for the next time someone offers', body: 'Pick one sentence you’re comfortable with — “I’m good, thanks” works.', min: 2, tags: ['friends'] },
     { id: 'sleep', icon: 'moon', title: 'Wind down 20 minutes earlier tonight', body: 'Short sleep can make cravings feel louder. A little earlier is enough.', min: 20, tags: ['stress', 'anxiety', 'night', 'any'] },
     { id: 'hands', icon: 'pencil', title: 'Keep your hands busy', body: 'Doodle, fidget, or squeeze something during the moments that are usually hardest.', min: 5, tags: ['bored', 'breaks', 'habit', 'night'] },
-    { id: 'notice', icon: 'sparkles', title: 'Notice one thing that feels better', body: 'Taste, sleep, energy, money — name one change, however small.', min: 1, tags: ['any'] },
+    { id: 'notice', icon: 'eye', title: 'Notice one thing that feels better', body: 'Taste, sleep, energy, money — name one change, however small.', min: 1, tags: ['any'] },
     { id: 'playlist', icon: 'music', title: 'Make a “hard moments” playlist', body: 'Five songs that shift your mood. Press play the next time an urge shows up.', min: 10, tags: ['stress', 'bored'] },
     { id: 'checkin', icon: 'calendar-check', title: 'Do your daily check-in', body: 'Thirty seconds to notice how today is going.', min: 1, tags: ['any'], go: '#/checkin', goLabel: 'Open check-in' },
     { id: 'read', icon: 'book', title: 'Read one short article', body: 'Understanding cravings makes them easier to ride out.', min: 3, tags: ['any'], go: '#/learn', goLabel: 'Browse Learn' },
@@ -129,6 +129,9 @@
     stw: { label: 'Smokefree Teen — Vaping addiction and nicotine withdrawal', url: 'https://teen.smokefree.gov/quit-vaping/vaping-addiction-nicotine-withdrawal' },
     cochrane: { label: 'Cochrane Library — systematic reviews', url: 'https://www.cochranelibrary.com/' },
     bmj: { label: 'Taylor et al., BMJ (2014) — Change in mental health after smoking cessation (systematic review)' },
+    cdcEvali: { label: 'U.S. CDC (2020) — CDC, states update number of hospitalized EVALI cases and EVALI deaths', url: 'https://archive.cdc.gov/www_cdc_gov/media/releases/2020/s0225-EVALI-cases-deaths.html' },
+    cdcEvaliOut: { label: 'U.S. CDC — Outbreak of lung injury associated with the use of e-cigarette, or vaping, products', url: 'https://archive.cdc.gov/www_cdc_gov/tobacco/basic_information/e-cigarettes/severe-lung-disease.html' },
+    opss: { label: 'UK Office for Product Safety and Standards — Take charge of battery safety when using e-cigarettes', url: 'https://www.gov.uk/government/news/take-charge-of-battery-safety-when-using-e-cigarettes' },
   };
   const ARTICLES = [
     { id: 'nic-brain', cat: 'nicotine', title: 'What nicotine does in your brain', min: 2,
@@ -188,6 +191,16 @@
       ],
       take: ['Part of vaping’s calm is relief from withdrawal.', 'Mood often steadies after stopping nicotine (evidence mostly from smoking).', 'Heavy stress deserves real support.'],
       src: [S.bmj, S.nhs] },
+    { id: 'hlth-evali', cat: 'health', title: 'The 2019 lung-injury outbreak (EVALI)', min: 2,
+      summary: 'What happened, what investigators found, and what it does and doesn’t tell us.',
+      body: [
+        { p: 'In 2019, U.S. hospitals began seeing people, many of them young adults, with severe lung injury after vaping. The CDC named it EVALI: e-cigarette, or vaping, product use-associated lung injury.' },
+        { p: 'By February 2020, 2,807 hospitalized cases or deaths had been reported, including 68 deaths. Most cases were linked to THC-containing vaping products, often bought from informal sources, and an additive called vitamin E acetate was strongly linked to the outbreak.' },
+        { p: 'EVALI is not the same as everyday nicotine vaping, and the CDC said other chemicals could not be ruled out. What it does show is how little you can know about what is in a liquid you breathe in, especially from unregulated or modified products.' },
+        { p: 'If you vape and notice shortness of breath, chest pain, a cough or a fever, see a doctor and tell them that you vape.' },
+      ],
+      take: ['EVALI was a serious 2019–2020 lung-injury outbreak in the U.S.', 'It was strongly linked to vitamin E acetate in mostly THC-containing products.', 'With breathing symptoms, see a doctor and say that you vape.'],
+      src: [S.cdcEvali, S.cdcEvaliOut] },
 
     { id: 'crv-wave', cat: 'cravings', title: 'Cravings come in waves', min: 2,
       summary: 'An urge rises, peaks and falls. You can ride it out.',
@@ -227,6 +240,15 @@
       ],
       take: ['Withdrawal symptoms are common and usually ease with time.', 'Everyone’s timeline is different.', 'Ask for help if it feels like too much.'],
       src: [S.cdc, S.sf, S.nhs] },
+    { id: 'wd-sleep', cat: 'withdrawal', title: 'Sleep, appetite and mood in the first weeks', min: 2,
+      summary: 'Three common changes when nicotine stops, and small things that help.',
+      body: [
+        { p: 'When you stop nicotine, trouble sleeping, feeling hungrier and a shorter temper are among the most commonly reported withdrawal symptoms. They are uncomfortable, but they are common and tend to ease as your body adjusts.' },
+        { ul: ['Sleep: keep a regular bedtime, put the phone away a little earlier, and go easy on caffeine later in the day.', 'Appetite: eat regular meals, keep water and easy snacks like fruit nearby, and check whether “hungry” is really an urge.', 'Mood: expect a few short-tempered days. Tell the people around you, move a little, and breathe slowly when it builds.'] },
+        { p: 'If your mood gets very low, or sleep problems go on and on, talk to a doctor or the quit-line (Korea: 1544-9030). Asking for help is part of the plan, not a sign it failed.' },
+      ],
+      take: ['Sleep, appetite and mood changes are common withdrawal symptoms.', 'Small routines help: a bedtime, regular meals, a little movement.', 'If it gets very hard, ask a professional for help.'],
+      src: [S.sfw, S.nhs] },
     { id: 'wd-slip', cat: 'withdrawal', title: 'A slip isn’t failure', min: 2,
       summary: 'Most people need more than one try. What you do next matters most.',
       body: [
@@ -290,6 +312,15 @@
       ],
       take: ['Know your high-risk moments.', 'Have a line, an exit and something to hold.', 'Rehearse once — it helps.'],
       src: [S.sf, S.nida] },
+    { id: 'stay-drinks', cat: 'staying', title: 'Drinks, parties and nights out', min: 2,
+      summary: 'Nights out mix alcohol, friends and habit. A plan made beforehand makes them easier.',
+      body: [
+        { p: 'Drinking lowers your guard, and nights out often come with friends who vape, so they are among the most common moments for a slip. That doesn’t mean staying home forever. It means going in with a plan.' },
+        { ul: ['Decide before you go that tonight is a no, and tell one friend.', 'Keep a drink in your hand and something to do with your hands.', 'Have one easy line ready: “I’m good, thanks.”', 'Know when you’ll step outside for air, and who you’ll go with.', 'In the first weeks, it’s fine to skip some nights or leave early.'] },
+        { p: 'If a night doesn’t go to plan, treat it as information, not failure. Notice what made it hard and adjust the plan for next time.' },
+      ],
+      take: ['Alcohol plus friends who vape is a common trigger.', 'Decide before you go, and have a line ready.', 'A slip is information for the next plan.'],
+      src: [S.sf, S.nhs] },
     { id: 'stay-tell', cat: 'staying', title: 'Tell someone — the right someone', min: 2,
       summary: 'Support from people around you can make a real difference.',
       body: [
@@ -405,6 +436,15 @@
       ],
       take: ['Exhaled aerosol can expose people nearby.', 'Nicotine during pregnancy can harm fetal development.', 'Add the people you care about to your reasons.'],
       src: [S.whoq, S.cdc] },
+    { id: 'body-battery', cat: 'body', title: 'Batteries: fires, burns and throwing a vape away', min: 2,
+      summary: 'Vape batteries rarely fail, but when they do it can hurt. And a vape never belongs in the household rubbish.',
+      body: [
+        { p: 'Vapes run on lithium batteries. There have been rare incidents of vapes exploding or catching fire and seriously injuring people, and battery problems are thought to be one cause.' },
+        { ul: ['Charge it only with the charger it came with, on a flat surface away from anything that can burn, and not overnight.', 'Don’t remove or disable safety features, and keep spare batteries in a case, away from keys and coins.', 'Stop using it if it is damaged, leaking or not working properly.', 'Keep it out of direct sun, hot cars and freezing cold.'] },
+        { p: 'When you quit, don’t put the device in the household rubbish: a battery that gets crushed or damaged can catch fire. Take it to a battery or small-electronics collection point. In Korea, your local community centre or district office can tell you how your area collects them.' },
+      ],
+      take: ['Vape battery fires are rare but can cause serious injuries.', 'Use the original charger and don’t charge overnight.', 'Dispose of a vape at a battery or e-waste collection point, not in the rubbish.'],
+      src: [S.opss] },
     { id: 'body-better', cat: 'body', title: 'What gets better when you stop', min: 3,
       summary: 'The first weeks are the hardest. After that, things tend to settle.',
       body: [
@@ -452,6 +492,14 @@
     { type: 'tool', title: 'What you should know about e-cigarettes and vaping', org: 'American Lung Association', lang: 'en', desc: 'A clear overview of the lung-health picture and quitting options.', url: 'https://www.lung.org/quit-smoking/e-cigarettes-vaping/what-you-should-know' },
     { type: 'tool', title: 'Vaping addiction and nicotine withdrawal', org: 'Smokefree Teen', lang: 'en', desc: 'What withdrawal feels like and how to get through it, written for teens.', url: 'https://teen.smokefree.gov/quit-vaping/vaping-addiction-nicotine-withdrawal' },
     { type: 'tool', title: '금연길라잡이', org: '한국건강증진개발원', lang: 'ko', desc: '금연 프로그램과 내 주변의 금연 서비스를 찾아볼 수 있는 공식 사이트예요.', url: 'https://www.nosmokeguide.go.kr/' },
+    { type: 'news', title: '2026년 청소년건강행태조사 결과 발표', org: '질병관리청 · 2026-11-26', lang: 'ko', desc: '중·고생의 담배제품 사용률은 3.3%로 줄었지만, 두 종류 이상을 함께 쓰는 비율은 65.1%로 늘었다는 발표예요.', url: 'https://www.kdca.go.kr/bbs/kdca/41/313568/artclView.do' },
+    { type: 'news', title: '달콤함에 속고, 중독에 갇히다! 가향담배의 위험한 진실', org: '질병관리청 · 2026-05-26', lang: 'ko', desc: '처음 담배를 쓴 청소년의 77.3%가 맛과 향이 있는 제품으로 시작했다는 조사와 카드뉴스예요.', url: 'https://www.kdca.go.kr/bbs/kdca/42/311173/artclView.do' },
+    { type: 'news', title: '24일부터 액상형 전자담배 규제…금연구역 흡연 시 10만원', org: '뉴시스 · 2026-04-19', lang: 'ko', desc: '합성 니코틴 액상형 전자담배도 법적으로 담배가 되어, 금연구역 사용 금지와 경고 그림 표시가 적용된다는 기사예요.', url: 'https://mobile.newsis.com/view/NISX20260419_0003597103' },
+    { type: 'news', title: '여학생 담배 사용, 액상형 전자담배가 궐련 처음으로 추월', org: '질병관리청 · 2025-07-29', lang: 'ko', desc: '2019년부터 같은 학생들을 따라간 조사에서 액상형 전자담배 사용이 늘고 있다는 결과예요.', url: 'https://www.kdca.go.kr/bbs/kdca/42/215343/artclView.do' },
+    { type: 'news', title: 'New federal study highlights progress on youth e-cigarette use, but nicotine addiction risks remain', org: 'Truth Initiative · 2026-06-24', lang: 'en', desc: 'U.S. youth vaping fell to its lowest level in nearly a decade, but the risk of nicotine dependence remains.', url: 'https://truthinitiative.org/press/press-release/new-federal-study-highlights-progress-youth-e-cigarette-use-nicotine-addiction' },
+    { type: 'news', title: 'Study links flavored tobacco bans to lower youth vaping in California', org: 'San Diego State University · 2026-04-13', lang: 'en', desc: 'A study of more than 2.8 million students, published in JAMA Health Forum, found less youth vaping after local flavor bans.', url: 'https://www.sdsu.edu/news/2026/04/sdsu-uc-san-diego-study-links-flavored-tobacco-bans-to-lower-youth-vaping-in-california' },
+    { type: 'report', title: 'CDC, states update number of hospitalized EVALI cases and EVALI deaths', org: 'U.S. CDC · 2020-02-25', lang: 'en', desc: 'The final national count from the 2019 lung-injury outbreak linked to vaping products.', url: 'https://archive.cdc.gov/www_cdc_gov/media/releases/2020/s0225-EVALI-cases-deaths.html' },
+    { type: 'tool', title: 'Take charge of battery safety when using e-cigarettes', org: 'UK Office for Product Safety and Standards', lang: 'en', desc: 'Charging and storage tips, and where vape batteries should go when you’re done.', url: 'https://www.gov.uk/government/news/take-charge-of-battery-safety-when-using-e-cigarettes' },
   ];
 
   B.content = { MOODS, CRAVING, TRIGGERS, HELPED, SOS_FEELINGS, ACTIONS, ACTIVITIES, URGE_PROMPTS, ENCOURAGEMENTS, CATEGORIES, ARTICLES, FACTS, LINKS, labelOf };

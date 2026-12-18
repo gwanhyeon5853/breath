@@ -10,16 +10,22 @@
   const { html, icon } = u;
   const ABOUT = location.protocol === 'file:' ? 'about/index.html' : 'about/';
 
+  /* the eye: shows or hides the password (the icon swaps); a note appears while Caps Lock is on */
   function eyeToggle(root) {
-    const btn = u.$('#pw-toggle', root), inp = u.$('#pw', root);
+    const btn = u.$('#pw-toggle', root), inp = u.$('#pw', root), caps = u.$('#caps', root);
     btn.addEventListener('click', () => {
       const show = inp.type === 'password'; inp.type = show ? 'text' : 'password';
-      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); btn.firstElementChild.style.opacity = show ? 1 : .6;
+      btn.classList.toggle('on', show); btn.setAttribute('aria-pressed', String(show));
+      btn.setAttribute('aria-label', B.t(show ? 'Hide password' : 'Show password'));
     });
+    const capsCheck = (e) => { if (caps && e.getModifierState) caps.hidden = !e.getModifierState('CapsLock'); };
+    inp.addEventListener('keydown', capsCheck); inp.addEventListener('keyup', capsCheck);
+    inp.addEventListener('blur', () => { if (caps) caps.hidden = true; });
   }
   const pwField = (auto, hint) => html`
     <div class="field"><label for="pw">Password</label>
-      <div class="pw-wrap"><input class="input" id="pw" type="password" autocomplete="${auto}" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" required minlength="8" placeholder="${hint}"><button type="button" id="pw-toggle" class="pw-toggle" aria-label="Show password">${icon('eye')}</button></div>
+      <div class="pw-wrap"><input class="input" id="pw" type="password" autocomplete="${auto}" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" required minlength="8" placeholder="${hint}"><button type="button" id="pw-toggle" class="pw-toggle" aria-label="Show password" aria-pressed="false"><span class="pw-i pw-show">${icon('eye')}</span><span class="pw-i pw-hide">${icon('eye-off')}</span></button></div>
+      <span class="hint au-caps" id="caps" hidden>Caps Lock is on.</span>
     </div>`;
   const emailField = () => html`<div class="field"><label for="email">Email</label><input class="input" id="email" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" required placeholder="you@example.com"></div>`;
 
@@ -28,7 +34,7 @@
       ${emailField()}
       ${pwField('current-password', 'Your password')}
       <p class="error-text" id="err" role="alert" hidden></p>
-      <button class="btn btn-primary btn-lg btn-block au-go" id="go" type="submit">Log in ${icon('arrow-right')}</button>
+      <button class="btn btn-primary btn-lg btn-block au-go" id="go" type="submit">Log in</button>
     </form>
     <p class="au-fine">${B.store.remote() ? 'There’s no password reset yet, so please keep your password somewhere safe.' : 'Demo accounts are stored in this browser only, so there’s no password reset.'}</p>`;
 
@@ -50,7 +56,7 @@
       <label class="check"><input type="checkbox" id="consent"><span>${B.th('I’ve read and agree to the {link}. My AI chats and mood records are never used for advertising.', { link: html`<a class="link" href="#/privacy" target="_blank">${B.t('Privacy Policy')}</a>` })}</span></label>
       ${B.store.remote() ? html`<label class="check"><input type="checkbox" id="consent2"><span>I agree that BREATH saves the health-related information I enter (check-ins, mood, cravings, vaping habits) on its server, so I can use it on my other devices. I can withdraw this at any time by deleting my account.</span></label>` : ''}
       <p class="error-text" id="err" role="alert" hidden></p>
-      <button class="btn btn-primary btn-lg btn-block au-go" id="go" type="submit">Create account ${icon('arrow-right')}</button>
+      <button class="btn btn-primary btn-lg btn-block au-go" id="go" type="submit">Create account</button>
     </form>
     <p class="au-fine">${icon('lock')} ${B.store.remote() ? 'Your account is saved securely, so you can log in from any device.' : 'Your records stay on your device in this demo.'}</p>`;
 
@@ -61,7 +67,7 @@
       <main class="au-main" id="main">
         <div class="au-card">
           <div class="au-brand">
-            <img src="img/brand/favicon.svg" alt="" width="56" height="56">
+            <span class="au-mark" aria-hidden="true"><img src="img/brand/favicon.svg" alt="" width="56" height="56"></span>
             <b>BREATH<i>.</i></b>
             <p class="au-tag">A companion for quitting vaping</p>
           </div>
@@ -117,10 +123,31 @@
         actions: [{ label: 'Close', kind: 'btn-primary' }],
       });
     });
+    /* the logo tile leans a little toward the mouse (computers only; nothing moves with reduced motion) */
+    const mark = u.$('.au-mark', root), calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (mark && fineBrowser && !calm) {
+      let raf = 0, tx = 0, ty = 0;
+      root.addEventListener('pointermove', (e) => {
+        const r = mark.getBoundingClientRect(); if (!r.width) return;
+        tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 420)); ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 420));
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; mark.style.setProperty('--ry', (tx * 18).toFixed(1) + 'deg'); mark.style.setProperty('--rx', (-ty * 14).toFixed(1) + 'deg'); });
+      });
+      root.addEventListener('pointerleave', () => { mark.style.setProperty('--ry', '0deg'); mark.style.setProperty('--rx', '0deg'); });
+    }
     show(mode, false, true);
   }
 
-  const showErr = (err) => { try { err.scrollIntoView({ block: 'center', behavior: B.u.reduceMotion && B.u.reduceMotion() ? 'auto' : 'smooth' }); } catch (e) { /* old browser */ } };
+  /* a wrong entry: the message comes into view and the card gives a small shake */
+  const showErr = (err) => {
+    const card = err.closest('.au-card');
+    if (card) { card.classList.remove('au-shake'); void card.offsetWidth; card.classList.add('au-shake'); setTimeout(() => card.classList.remove('au-shake'), 500); }
+    try { err.scrollIntoView({ block: 'center', behavior: B.u.reduceMotion && B.u.reduceMotion() ? 'auto' : 'smooth' }); } catch (e) { /* old browser */ }
+  };
+  /* it worked: the button turns into a check for a moment, then the next screen opens */
+  const done = (btn, label, go) => {
+    btn.classList.add('au-ok'); btn.innerHTML = icon('check') + '<span>' + u.esc(B.t(label)) + '</span>';
+    setTimeout(go, B.u.reduceMotion && B.u.reduceMotion() ? 0 : 520);
+  };
 
   function wireSignup(root) {
     let age = '';
@@ -144,7 +171,7 @@
       goBtn.disabled = true;
       try {
         await B.store.signup(Object.assign({}, fields, { consent: { privacy: true, health: c2 ? c2.checked : false } }));
-        B.go('#/onboarding');
+        done(goBtn, 'Account created', () => B.go('#/onboarding'));
       } catch (ex) { err.textContent = ex.message; err.hidden = false; goBtn.disabled = false; showErr(err); }
     });
   }
@@ -157,7 +184,7 @@
       try {
         await B.store.login(u.$('#email', root).value, u.$('#pw', root).value);
         const next = query.next && /^#\//.test(query.next) ? query.next : '#/dashboard';
-        B.go(B.store.p().onboarded ? next : '#/onboarding');
+        done(btn, 'Logged in', () => B.go(B.store.p().onboarded ? next : '#/onboarding'));
       } catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; showErr(err); }
     });
   }

@@ -152,7 +152,7 @@
     { id: 'cards', title: 'Why do people vape?', blurb: 'Ten flip cards on the real reasons — and what to try instead.', time: '2 min', ic: 'book' },
     { id: 'quiz', title: 'True or myth?', blurb: 'Eight quick statements. The answer, the source and the story behind each one.', time: '1 min', ic: 'check-circle' },
     { id: 'match', title: 'Match up', blurb: 'Pair each moment with its swap — or each myth with its fact — against the clock.', time: '1 min', ic: 'zap' },
-    { id: 'balance', title: 'Would you rather', blurb: 'Eight honest either-or choices, including vape or cigarette.', time: '2 min', ic: 'sparkles' },
+    { id: 'balance', title: 'Would you rather', blurb: 'Eight honest either-or choices, including vape or cigarette.', time: '2 min', ic: 'shuffle' },
     { id: 'story', title: 'My vape story', blurb: 'Six taps about your first puff, your favorite flavor and what it all added up to.', time: '2 min', ic: 'vape' },
   ];
 
@@ -267,7 +267,7 @@
       const pl = store(); pl.cards = Object.assign({}, pl.cards, { plays: ((pl.cards && pl.cards.plays) || 0) + 1, lastNew: st.fresh.length }); commit();
       const n = st.fresh.length;
       ui.stage.innerHTML = html`<div class="pg-done card">
-        <span class="pg-done-ic">${icon('sparkles')}</span>
+        <span class="pg-done-ic">${icon('award')}</span>
         <h2>${n ? t('You picked up {n} new things', { n }) : t('You already knew them all — nice.')}</h2>
         <p class="muted">${n ? t('Knowing the real story makes the next urge a little easier to read. Here’s what was new:') : t('That’s a lot of knowledge. Try the quiz — or share a card with a friend who is still guessing.')}</p>
         ${n ? html`<ul class="pg-list">${st.fresh.map((c) => html`<li><b>${c.term}</b><a class="pg-more" href="#/learn/${c.art}">${t('Read more')} ${icon('arrow-right')}</a></li>`)}</ul>` : ''}

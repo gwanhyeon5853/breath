@@ -11,8 +11,8 @@
  *   wave    (automatic)         an "urge" swell travels across, peaks and flattens out — urges pass
  *   stairs  data-steps="N"      one more step for each highlighted step  (data-param="full": every step and the flag)
  *   ring    data-param="fuse"   the segments close ranks and melt into ONE ring with a breathing core (driven by how near the page end is)
- * Opening film (js/intro.js, front page only): the page calls  stage.hold()  before the scene is ready, so nothing builds behind the film;
- *   the scene's materials are pre-compiled (compileAsync) while the film plays, and  stage.entry()  — called when the film starts to fade —
+ * Loading screen (js/intro.js, intro page only): the page calls  stage.hold()  before the scene is ready, so nothing builds behind it;
+ *   the scene's materials are pre-compiled (compileAsync) while it is up, and  stage.entry()  — called when it starts to fade —
  *   lets the first object assemble itself over ~1.9 s. A 14 s timer starts it anyway if entry() never comes.
  *   data-seq="app:r,sos:l,home:r,…" on a pinned (.s-sticky) section: a tour — the section holds the screen while one shape after another takes the stage
  *     (each shape gets an equal share of the scroll, the change happens around the boundary between two shares), and each shape's own progress runs 0..1 over its share.
@@ -127,7 +127,7 @@
     const amtOf = (st, d) => st.mode === 0 ? 1 : st.flat ? (st.mode === 1 ? 1 - st.u : st.u) : st.mode === 1 ? 1 - clamp((st.u - 0.4 * d) / 0.6, 0, 1) : clamp((st.u - 0.4 * (1 - d)) / 0.6, 0, 1);
 
     /* ======== device: a friendly, brand-less pod vape — and the "My Vape" character ======== */
-    const dv = actor('device', { W: 2.5, H: 4.95, k: 1.02, km: 0.96, gy: -2.7, gw: 2.4, gc: 0xFFC8AE, gs: 8.5, sh: 1 });
+    const dv = actor('device', { W: 2.5, H: 4.95, k: 1.02, km: 0.96, gy: -2.7, gw: 2.4, gc: 0xDCE8E1, gs: 8.5, sh: 1 });
     const faceTex = (blink) => {
       const c = document.createElement('canvas'); c.width = 256; c.height = 368; const g = c.getContext('2d');
       const bg = g.createLinearGradient(0, 0, 0, 368); bg.addColorStop(0, '#1b2a24'); bg.addColorStop(1, '#0a100e'); g.fillStyle = bg; g.fillRect(0, 0, 256, 368);
@@ -315,7 +315,7 @@
       const fz = rw > 0.001 ? (rwA * e.pa + rwB * e.pb) / rw : 0;
       /* backdrop: a soft glow behind, a soft shadow under */
       const fa = e.hideA ? 0 : 1, fb = e.hideB ? 0 : 1, vis = ((1 - bb) * fa + bb * fb) * sstep(0, 0.7, en);
-      glow.material.uniforms.uColor.value.setHex(A.gc).lerp(C.setHex(Bq.gc), bb); glow.material.uniforms.uOpacity.value = 0.8 * vis; glow.scale.setScalar(lerp(A.gs, Bq.gs, bb));
+      glow.material.uniforms.uColor.value.setHex(A.gc).lerp(C.setHex(Bq.gc), bb); glow.material.uniforms.uOpacity.value = 0.4 * vis;     // only a hint of light behind the object, not a big blurry halo glow.scale.setScalar(lerp(A.gs, Bq.gs, bb));
       const gw = lerp(A.gw, Bq.gw, bb); shadow.position.y = lerp(A.gy, Bq.gy, bb); shadow.scale.set(gw, gw * 0.22, 1); shadow.material.uniforms.uOpacity.value = 0.16 * vis * lerp(A.sh, Bq.sh, bb) * (1 - 0.9 * sstep(0.3, 1, fz) * rw);
     }
 

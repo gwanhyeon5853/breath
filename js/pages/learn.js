@@ -22,6 +22,10 @@
     'body-time': { label: 'See your progress', go: '#/journey', ic: 'mountain' },
     'body-others': { label: 'Write your reasons', go: '#/community?tab=story', ic: 'pen' },
     'body-better': { label: 'Log a check-in', go: '#/checkin', ic: 'calendar-check' },
+    'wd-sleep': { label: 'Try a breathing exercise', go: '#/sos?activity=breathing', ic: 'wind' },
+    'stay-drinks': { label: 'Ask the coach about it', go: '#/coach', ic: 'message' },
+    'hlth-evali': { label: 'See support options', go: '#/community', ic: 'users' },
+    'body-battery': { label: 'Open My Journey', go: '#/journey', ic: 'mountain' },
   };
   const LINK_TYPE = {
     video: { label: 'Video', ic: 'play' },
@@ -57,7 +61,7 @@
         <button class="chip" id="saved" aria-pressed="false">${icon('bookmark')} Saved <span class="count">${p.saved.length}</span></button>
       </div>
       <div class="cats rise" style="--d:2" id="cats" role="group" aria-label="Categories">
-        <button class="cat" data-cat="all" aria-pressed="true">${icon('sparkles')}<span>All topics</span></button>
+        <button class="cat" data-cat="all" aria-pressed="true">${icon('grid')}<span>All topics</span></button>
         ${C().CATEGORIES.map((c) => html`<button class="cat" data-cat="${c.id}" aria-pressed="false">${icon(c.icon)}<span>${c.title}</span></button>`)}
       </div>
       <div class="art-grid rise" style="--d:3" id="grid"></div>
@@ -88,6 +92,7 @@
       e.preventDefault(); const id = b.dataset.bm; const i = p.saved.indexOf(id);
       i >= 0 ? p.saved.splice(i, 1) : p.saved.push(id); B.store.save();
       u.$('.count', root).textContent = p.saved.length; draw();
+      if (i < 0) { const nb = u.$('[data-bm="' + id + '"]', root); if (nb) nb.classList.add('bm-pop'); }   // a small pop when something is saved
       u.toast(i >= 0 ? 'Removed from saved.' : 'Saved for later.', { icon: 'bookmark' });
     });
   }

@@ -105,7 +105,7 @@
       const wo = diff.filter((e) => !(e.helped || []).includes(h)).map((e) => e.difficulty);
       if (w.length >= 2 && wo.length >= 2) { const gap = u.avg(wo) - u.avg(w); if (gap >= 0.5 && (!best || gap > best.gap)) best = { h, gap, a: u.avg(w), b: u.avg(wo), nw: w.length }; }
     });
-    if (best) out.push({ id: 'helps', icon: 'sparkles', title: 'Something that seems to help', text: `Your daily check-ins show that ${HELP_PHRASE[best.h]} has been helpful — days with it averaged a difficulty of ${best.a.toFixed(1)} vs ${best.b.toFixed(1)} on other days.`, evidence: `Based on ${diff.length} check-ins` });
+    if (best) out.push({ id: 'helps', icon: 'bulb', title: 'Something that seems to help', text: `Your daily check-ins show that ${HELP_PHRASE[best.h]} has been helpful — days with it averaged a difficulty of ${best.a.toFixed(1)} vs ${best.b.toFixed(1)} on other days.`, evidence: `Based on ${diff.length} check-ins` });
 
     // 3. SOS effect
     const rated = p.sos.filter((s) => s.done && typeof s.intensityBefore === 'number' && typeof s.intensityAfter === 'number');

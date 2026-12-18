@@ -14,7 +14,7 @@
     'cta.try': 'Try BREATH', 'dock.try': 'Try it',
     'hero.sub': 'A free web app for people<br>who want to quit vaping.',
     'hero.meet': 'Meet your vape',
-    'hero.note': 'Look around without signing up · Free · Your records stay on your device',
+    'hero.note': 'Look around for free, without signing up. Your records stay on your device.',
     'age.note': 'BREATH is for ages 14 and older for now.',
     /* 01 · the studio */
     'e.play': 'Try it',
@@ -23,8 +23,8 @@
     'g.tip': 'Drag to spin it, tap for a trick.',
     'm1.t': 'Type', 'm1.h': 'What does it look like?', 'm1.d': 'Pick one of seven. Give it a name too.',
     'm2.t': 'Flavour', 'm2.h': 'Which flavour?', 'm2.d': 'All 54 are 3D. Flavours are decoration only.',
-    'm3.t': 'Colour', 'm3.h': 'Which colour?', 'm3.d': '56 solid colours and 14 two-tones. Nothing you like? Mix your own.',
-    'm4.t': 'Pattern', 'm4.h': 'Pattern & details', 'm4.d': 'Nine finishes — stripes, dots, carbon and more — plus a detail colour for the band, button and ring.', 'm4.l': 'Detail colour', 'm4.ls': 'band · button · ring',
+    'm3.t': 'Colour', 'm3.h': 'Which colour?', 'm3.d': '56 solid colours and 24 two-tones. Nothing you like? Mix your own.',
+    'm4.t': 'Pattern', 'm4.h': 'Pattern & details', 'm4.d': 'Nine finishes — stripes, dots, carbon and more — plus a detail colour for the band, button and ring.', 'm4.l': 'Detail colour', 'm4.ls': 'band, button, ring',
     'm5.t': 'Day by day', 'm5.h': 'Let the days pass', 'm5.d': 'Every item you tick lands a hit. Every day that passes takes more HP.',
     'g.fine': 'The game is just a way to help you stay motivated. HP is a game score, not a health measure. Flavours and colours are decoration — nothing here pushes you to vape, promises you will quit, or claims a medical effect.',
     /* 02 · what is inside */
@@ -47,7 +47,7 @@
     'sf1.t': 'Official sources only', 'sf1.d': 'Only official health agencies, with sources.',
     'sf2.t': 'A nickname is enough', 'sf2.d': 'No name, school or phone number. Records are never used for ads.',
     'sf3.t': 'Ages 14 and up', 'sf3.d': 'Under 14 can’t use it yet.',
-    'sf4.t': 'A person, when it’s hard', 'sf4.d': 'Youth line 1388 · Quit line 1544-9030 (Korea)',
+    'sf4.t': 'A person, when it’s hard', 'sf4.d': 'Youth line 1388, Quit line 1544-9030 (Korea)',
     /* 05 · questions */
     'e.faq': 'FAQ', 'faq.h': 'Frequently asked questions',
     'q1.q': 'Does BREATH replace a doctor or treatment?',
@@ -69,16 +69,16 @@
     'foot.tag': 'A companion for quitting vaping',
     'foot.contact': 'Feedback & contact',
     'foot.mailnote': 'Please don’t put health details or personal information in an email. This is not an emergency line.',
-    'foot.privacy': 'Privacy policy', 'foot.teens': 'Teen guide', 'foot.app': 'BREATH app · Log in',
+    'foot.privacy': 'Privacy policy', 'foot.teens': 'Teen guide', 'foot.app': 'Log in to the BREATH app',
     'foot.fine': 'BREATH is for ages 14 and older for now. BREATH offers general information and self-help tools. It does not provide medical advice, diagnosis or treatment. If you are in crisis, contact local emergency services (Korea: 119 / 112).',
     'credit.developer': 'Developer', 'credit.idea': 'Idea', 'credit.design': 'Design',
     'mail.subject': '[BREATH] Feedback or question',
   };
-  const KO_EXTRA = { 'credit.developer': '개발자', 'credit.idea': '아이디어', 'credit.design': '디자인', 'mail.subject': '[BREATH] 의견 · 문의' };
+  const KO_EXTRA = { 'credit.developer': '개발자', 'credit.idea': '아이디어', 'credit.design': '디자인', 'mail.subject': '[BREATH] 의견과 문의' };
 
   /* Once the account server is switched on (config apiBase), these lines describe saving to an account instead of "this browser only". */
   const ACCT = {
-    'hero.note': ['가입 없이 둘러볼 수 있어요 · 무료 · 계정을 만들면 어느 기기에서든 이어서 써요', 'Look around without signing up · Free · An account lets you continue on any device'],
+    'hero.note': ['가입 없이 무료로 둘러볼 수 있고, 계정을 만들면 어느 기기에서든 이어서 써요.', 'Look around for free, without signing up. An account lets you continue on any device.'],
     'q2.a': ['지금 버전은 무료예요. 가입 없이 데모로 둘러볼 수 있고, 가입할 땐 닉네임, 이메일, 비밀번호, 연령대(만 14–17세 또는 만 18세 이상)만 써요.', 'This version is free. You can look around with the demo without signing up. If you do sign up, it only asks for a nickname, a login email, a password and an age group (14–17 or 18+).'],
     'q4.a': ['계정을 만들면 기록이 BREATH 서버에 저장돼서 다른 기기에서도 이어 쓸 수 있어요. 코치와의 대화는 늘 이 기기에만 남고, 가입 없이 둘러볼 땐 이 브라우저에만 저장돼요. 설정에서 내려받거나 계정과 함께 지울 수 있어요.', 'With an account, your records are saved on BREATH’s server, so you can continue on another device. Chats with the coach always stay on this device, and without an account records stay in this browser. You can download them or delete them with your account in Settings.'],
   };
@@ -141,7 +141,7 @@
   /* scroll behaviours (header, reveal, sticky step lists, rail) + the 3D stage */
   if (window.BREATH && BREATH.site) BREATH.site.init(document);
   if (window.BREATH && BREATH.stage) {
-    const st = BREATH.stage.start({ base: '../' }), film = window.BreathIntro;       // the opening film (js/intro.js): while it plays the 3D scene waits, then builds itself as the film lifts
+    const st = BREATH.stage.start({ base: '../' }), film = window.BreathIntro;       // the loading screen (js/intro.js): while it is up the 3D scene waits, then builds itself as it lifts
     if (film && film.active && st.hold) st.hold();
     st.ready.then((ok) => { if (ok && st.refresh) st.refresh(); if (film) film.stageReady(); });
     if (film) film.onReveal(() => { if (st.entry) st.entry(); });

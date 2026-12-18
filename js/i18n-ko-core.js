@@ -18,7 +18,7 @@
     "Journey": "여정",
     "Learn & Discover": "알아보기",
     "Support": "도움받기",
-    "Settings & Privacy": "설정 · 개인정보",
+    "Settings & Privacy": "설정과 개인정보",
     "Craving SOS": "갈망 SOS",
     "SOS": "SOS",
     "More": "더보기",
@@ -478,6 +478,8 @@
     "Open SOS": "SOS 열기",
     "Hi, {name}. I’m your BREATH coach. I’m here to listen, help you make sense of urges, and suggest small things to try — without judgment or pressure.\n\nWhat’s on your mind today?": "{name}님, 안녕하세요. 저는 BREATH 코치예요. 이야기를 들어 드리고, 충동이 왜 오는지 함께 살펴보고, 해 볼 만한 작은 것들을 제안해 드려요. 판단하거나 재촉하지 않아요.\n\n오늘 마음속에 무슨 생각이 있나요?",
     "Hi. I’m your BREATH coach. I’m here to listen, help you make sense of urges, and suggest small things to try — without judgment or pressure.\n\nWhat’s on your mind today?": "안녕하세요. 저는 BREATH 코치예요. 이야기를 들어 드리고, 충동이 왜 오는지 함께 살펴보고, 해 볼 만한 작은 것들을 제안해 드려요. 판단하거나 재촉하지 않아요.\n\n오늘 마음속에 무슨 생각이 있나요?",
+    "You can also ask me about nicotine, withdrawal, or how BREATH works.": "니코틴, 금단 증상, BREATH 사용법도 물어볼 수 있어요.",
+    "What can you do?": "뭘 할 수 있어요?",
 
     /* ---------- data tables: moods · cravings · triggers · helped ---------- */
     "Great": "아주 좋아요",

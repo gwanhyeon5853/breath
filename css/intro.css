@@ -1,7 +1,7 @@
 /* ==========================================================================
-   BREATH — the opening film (loading screen) of the app's front page.
-   Markup: #intro in index.html · script: js/intro.js (draws the ring on a canvas, counts the real loading, hands over to the page).
-   It shows once per browser session, only when the page is opened on its front page, never with reduced motion or data-saver
+   BREATH — the loading screen of the intro page (about/).
+   Markup: #intro in about/index.html · script: js/intro.js (draws the ring on a canvas, counts the real loading, hands over to the page).
+   It is up only while the page is really loading (no fixed length), never with reduced motion or data-saver
    (the inline script in <head> decides — without it html never gets .intro-on and none of this is visible).
    ========================================================================== */
 #intro { display: none; }
@@ -47,8 +47,8 @@ html.intro-on #intro {
 @keyframes inFade { to { opacity: 1; } }
 
 /* the way out: the ring opens up around you while the whole screen dissolves into the page */
-#intro.out { opacity: 0; pointer-events: none; transition: opacity .85s ease .05s; }
-#intro.out.fast { transition-duration: .45s; transition-delay: 0s; }
+#intro.out { opacity: 0; pointer-events: none; transition: opacity .55s ease; }
+#intro.out.fast { transition-duration: .35s; }
 #intro.out .in-mid { opacity: 0; transform: translate(-50%, -50%) scale(1.5); filter: blur(6px); }
 #intro.out .in-below, #intro.out .in-foot { opacity: 0; }
 
