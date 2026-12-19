@@ -84,6 +84,8 @@
   const PATTERNS = [
     { id: 'none', label: 'Plain' }, { id: 'stripes', label: 'Stripes' }, { id: 'dots', label: 'Dots' }, { id: 'checks', label: 'Checks' },
     { id: 'zigzag', label: 'Zigzag' }, { id: 'brushed', label: 'Brushed metal' }, { id: 'carbon', label: 'Carbon' }, { id: 'camo', label: 'Camo' },
+    { id: 'hearts', label: 'Hearts' }, { id: 'stars', label: 'Stars' }, { id: 'waves', label: 'Waves' }, { id: 'grid', label: 'Grid' },
+    { id: 'plaid', label: 'Plaid' }, { id: 'terrazzo', label: 'Terrazzo' }, { id: 'marble', label: 'Marble' }, { id: 'holo', label: 'Holographic' },
     { id: 'clear', label: 'See-through' },
   ];
 
@@ -476,6 +478,27 @@
       const d1 = shade(c, -0.2), d2 = shade(c, 0.16), d3 = mix(c, '#20281F', 0.5);
       return `<pattern id="${u}p" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M6,20Q20,2 38,14Q50,26 34,38Q14,44 6,20Z" fill="${d1}" opacity=".6"/><path d="M46,50Q62,34 76,48Q80,66 62,72Q44,70 46,50Z" fill="${d2}" opacity=".55"/><path d="M52,4Q68,-4 74,12Q70,26 56,22Q46,14 52,4Z" fill="${d3}" opacity=".6"/><path d="M4,56Q18,50 26,62Q22,76 8,74Q-2,68 4,56Z" fill="${d3}" opacity=".55"/><path d="M30,60Q40,52 46,62Q42,72 32,70Z" fill="${d1}" opacity=".5"/></pattern>`;
     }
+    /* the newer finishes: small repeat tiles in the detail colour, a plaid and terrazzo built from the body colour, veined marble and a rainbow film */
+    const heart = (x, y, s) => `<path d="M${f1(x)} ${f1(y + 5 * s)}C${f1(x - 3 * s)} ${f1(y + 2.6 * s)} ${f1(x - 6 * s)} ${f1(y + 0.6 * s)} ${f1(x - 6 * s)} ${f1(y - 2 * s)}A${f1(3 * s)} ${f1(3 * s)} 0 0 1 ${f1(x)} ${f1(y - 2 * s)}A${f1(3 * s)} ${f1(3 * s)} 0 0 1 ${f1(x + 6 * s)} ${f1(y - 2 * s)}C${f1(x + 6 * s)} ${f1(y + 0.6 * s)} ${f1(x + 3 * s)} ${f1(y + 2.6 * s)} ${f1(x)} ${f1(y + 5 * s)}Z"/>`;
+    const star = (x, y, r) => `<path d="M${Array.from({ length: 10 }, (_, i) => { const t = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.45 : r; return f1(x + Math.cos(t) * q) + ' ' + f1(y + Math.sin(t) * q); }).join('L')}Z"/>`;
+    if (id === 'hearts') return `<pattern id="${u}p" width="26" height="24" patternUnits="userSpaceOnUse"><g fill="${color}" opacity="${o + 0.14}">${heart(7, 7, 0.72)}${heart(20, 19, 0.72)}</g></pattern>`;
+    if (id === 'stars') return `<pattern id="${u}p" width="28" height="28" patternUnits="userSpaceOnUse"><g fill="${color}" opacity="${o + 0.16}">${star(7, 7.5, 4.6)}${star(21, 21.5, 4.6)}</g></pattern>`;
+    if (id === 'waves') return `<pattern id="${u}p" width="28" height="13" patternUnits="userSpaceOnUse"><path d="M0 7Q7 1.5 14 7T28 7" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" opacity="${o + 0.14}"/></pattern>`;
+    if (id === 'grid') return `<pattern id="${u}p" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 .8H14M.8 0V14" fill="none" stroke="${color}" stroke-width="1.6" opacity="${o + 0.12}"/></pattern>`;
+    if (id === 'plaid') {
+      const dk = shade(c, -0.32);
+      return `<pattern id="${u}p" width="34" height="34" patternUnits="userSpaceOnUse"><rect y="5" width="34" height="9" fill="${color}" opacity=".3"/><rect x="5" width="9" height="34" fill="${color}" opacity=".3"/><rect y="22" width="34" height="2.4" fill="${dk}" opacity=".45"/><rect x="22" width="2.4" height="34" fill="${dk}" opacity=".45"/><rect y="28" width="34" height="1.2" fill="#fff" opacity=".35"/><rect x="28" width="1.2" height="34" fill="#fff" opacity=".35"/></pattern>`;
+    }
+    if (id === 'terrazzo') {
+      const t1 = color, t2 = shade(c, -0.28), t3 = mix(c, '#ffffff', 0.62), t4 = '#FF6A4D';
+      const chips = [[6, 8, 'l5-2 2 5-5 2z', t1], [22, 4, 'l7 1-2 5-6-1z', t2], [40, 10, 'l4 4-5 3-2-5z', t3], [54, 4, 'l5 2-3 4z', t4], [10, 26, 'l6-1 1 6-5 1z', t3], [30, 24, 'l4-3 4 4-4 3z', t1], [48, 28, 'l8 2-3 5-6-2z', t2], [4, 46, 'l5 1-1 5-5-1z', t4], [20, 44, 'l7-2 1 4-6 2z', t2], [38, 46, 'l5 3-4 4-3-4z', t1], [52, 50, 'l6-1 1 5-6 1z', t3], [26, 58, 'l4 1-2 3z', t1]];
+      return `<pattern id="${u}p" width="64" height="64" patternUnits="userSpaceOnUse">${chips.map((q) => `<path d="M${q[0]} ${q[1]}${q[2]}" fill="${q[3]}" opacity=".72"/>`).join('')}</pattern>`;
+    }
+    if (id === 'marble') {
+      const dk = shade(c, -0.3);
+      return `<pattern id="${u}p" width="120" height="150" patternUnits="userSpaceOnUse"><path d="M-10 30C20 18 34 58 62 48S104 16 130 38" fill="none" stroke="#fff" stroke-width="2.4" opacity=".6"/><path d="M-10 104C26 92 44 132 80 116S112 96 130 110" fill="none" stroke="#fff" stroke-width="1.5" opacity=".5"/><path d="M24 -10C34 30 12 62 28 92S44 138 32 160" fill="none" stroke="${dk}" stroke-width="1.1" opacity=".35"/><path d="M84 -10C78 24 98 50 90 80" fill="none" stroke="#fff" stroke-width="1" opacity=".45"/></pattern>`;
+    }
+    if (id === 'holo') return `<linearGradient id="${u}p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9AD5" stop-opacity=".46"/><stop offset=".3" stop-color="#9AE8FF" stop-opacity=".42"/><stop offset=".55" stop-color="#FFF4A0" stop-opacity=".4"/><stop offset=".8" stop-color="#B9A6FF" stop-opacity=".44"/><stop offset="1" stop-color="#9AFFD8" stop-opacity=".42"/></linearGradient>`;
     return '';
   }
 

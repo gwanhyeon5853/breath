@@ -359,10 +359,10 @@
   };
 
   const SRC = {
-    'CDC — Tobacco and e-cigarette information': 'CDC(미국 질병통제예방센터) — 담배·전자담배 정보',
-    'NIDA (U.S. National Institute on Drug Abuse) — nicotine & vaping': 'NIDA(미국 국립약물남용연구소) — 니코틴과 전자담배',
+    'CDC — Tobacco and e-cigarette information': 'CDC(미국 질병통제예방센터)의 담배·전자담배 정보',
+    'NIDA (U.S. National Institute on Drug Abuse) — nicotine & vaping': 'NIDA(미국 국립약물남용연구소)의 니코틴과 전자담배 정보',
     'Smokefree.gov — U.S. National Cancer Institute': 'Smokefree.gov — 미국 국립암연구소',
-    'NHS — Quit smoking / stop vaping support': 'NHS(영국 국민보건서비스) — 금연·전자담배 끊기 지원',
+    'NHS — Quit smoking / stop vaping support': 'NHS(영국 국민보건서비스)의 금연·전자담배 끊기 안내 지원',
     'WHO — Tobacco': 'WHO(세계보건기구) — 담배',
     'U.S. FDA — Tobacco products': '미국 FDA — 담배 제품',
     '금연길라잡이 (Korea) — nosmokeguide.go.kr': '금연길라잡이(한국) — nosmokeguide.go.kr',

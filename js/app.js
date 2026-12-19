@@ -74,7 +74,7 @@
           <li><b>No password reset yet.</b> BREATH doesn’t send emails, so please keep your password somewhere safe.</li>
           <li><b>You’re in control.</b> Download or delete everything in Settings. Logging out removes the copy from this device.</li>
         </ul>`,
-      actions: [{ label: 'Read the privacy policy', onClick: () => { B.go('#/privacy'); } }, { label: 'Got it', kind: 'btn-primary' }],
+      actions: [{ label: 'Privacy policy', onClick: () => { B.go('#/privacy'); } }, { label: 'Got it', kind: 'btn-primary' }],
     });
     u.modal({
       title: 'What is demo mode?',
@@ -85,7 +85,7 @@
           <li><b>Accounts are for the demo.</b> There is no email verification or password reset, so please don’t reuse a password from another site.</li>
           <li><b>Nothing you type is sent anywhere.</b> Not to the developer, and not to any other service.</li>
         </ul>`,
-      actions: [{ label: 'Read the privacy policy', onClick: () => { B.go('#/privacy'); } }, { label: 'Got it', kind: 'btn-primary' }],
+      actions: [{ label: 'Privacy policy', onClick: () => { B.go('#/privacy'); } }, { label: 'Got it', kind: 'btn-primary' }],
     });
   }
   function openMore() {

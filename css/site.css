@@ -113,7 +113,6 @@ html[lang="ko"] .site .s-h3 { line-height: 1.32; letter-spacing: -.02em; }
 .s-eyebrow { display: flex; align-items: center; gap: 12px; margin: 0 0 26px; font: 600 12.5px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fg-3); }
 .s-eyebrow i { font-style: normal; color: var(--green-ink); font-weight: 700; }
 .s-dark .s-eyebrow i { color: var(--mint); }
-.s-eyebrow::after { content: ""; width: 34px; height: 1.5px; background: currentColor; opacity: .35; }
 html[lang="ko"] .site .s-eyebrow { letter-spacing: .02em; text-transform: none; font: 650 13.5px/1.2 var(--font); }
 html[lang="ko"] .site .s-eyebrow i { font: 700 12.5px/1 var(--mono); letter-spacing: .08em; }
 .s-hot { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 26px; padding: 7px 14px 7px 12px; border-radius: var(--r); background: var(--ink); color: var(--paper-3); font-size: 13.5px; font-weight: 650; letter-spacing: -.005em; }

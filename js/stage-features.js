@@ -1,7 +1,7 @@
 /* BREATH — the pictures of the about page's feature tour (js/stage.js plugs them in through BREATH.stageKits).
  *
  * Eleven small, clean 3D objects in the same clay-and-gloss style as the hero character, one per step of the tour:
- *   app      a phone showing the ten menu tiles (the tour's opening)
+ *   app      an iPhone-like phone with the BREATH home screen, a notification and a small widget (the tour's opening)
  *   sos      the big SOS button, ripples spreading, a breathing ring, a timer and a spark that come with it
  *   home     today's checklist ticking off, a row of kept days, a flag at the goal
  *   vape     the My Vape character: cracks grow and its HP bar drains as you scroll
@@ -79,41 +79,156 @@
     const mat = (c, o) => M(c, o);
     const PAPER = 0xFFFBF3, STEEL = 0xCFC9BB, STEEL2 = 0xD9D4C7, INK = 0x17201C;
 
-    /* ================================================================== app: a phone with the ten menu tiles */
-    const ap = actor('app', { W: 3.1, H: 5.4, k: 1, km: 1, gy: -2.85, gw: 2.6, gc: 0xBFEBD3, gs: 9, sh: 1 });
-    const TILES = ['sos', 'home', 'vape', 'games', 'coach', 'checkin', 'journey', 'learn', 'support', 'privacy'];
-    const TW = 164, TH = 128, TX = [28, 208], TY0 = 118, TG = 14;
-    const screen = cv(400, 880, (g, w, h) => {
-      rr(g, 0, 0, w, h, 46); g.clip();
-      const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#FBF8F1'); bg.addColorStop(1, '#EDE8DC'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
-      g.fillStyle = '#101614'; rr(g, 140, 18, 120, 30, 15); g.fill();
-      g.fillStyle = '#19B374'; g.beginPath(); g.arc(46, 84, 9, 0, TAU); g.fill();
-      g.fillStyle = '#101614'; rr(g, 66, 78, 96, 12, 6); g.fill();
-      TILES.forEach((n, i) => {
-        const x = TX[i % 2], y = TY0 + ((i / 2) | 0) * (TH + TG), sos = i === 0;
-        g.save(); g.shadowColor = 'rgba(16,22,20,.14)'; g.shadowBlur = 16; g.shadowOffsetY = 6; g.fillStyle = sos ? '#FF6A4D' : '#FFFFFF'; rr(g, x, y, TW, TH, 28); g.fill(); g.restore();
-        g.fillStyle = sos ? 'rgba(255,255,255,.24)' : '#A9EBCB'; g.beginPath(); g.arc(x + 46, y + 46, 29, 0, TAU); g.fill();
-        ico(g, ICO[n], x + 46 - 16, y + 46 - 16, 32, sos ? '#FFFFFF' : '#0E7A52', 2.1);
-        g.fillStyle = sos ? 'rgba(255,255,255,.6)' : 'rgba(16,22,20,.16)'; rr(g, x + 20, y + 92, 96, 9, 4.5); g.fill(); rr(g, x + 20, y + 108, 58, 9, 4.5); g.fill();
-      });
-      g.fillStyle = 'rgba(16,22,20,.3)'; rr(g, 150, 846, 100, 7, 3.5); g.fill();
-    });
-    const cursorTex = cv(256, 210, (g) => { g.shadowColor = 'rgba(25,179,116,.95)'; g.shadowBlur = 14; g.strokeStyle = '#19B374'; g.lineWidth = 8; rr(g, 14, 14, 228, 182, 38); g.stroke(); });
-    const AP = {
-      body: part(ap, mesh(bx(2.3, 4.7, 0.36, 0.38, 9), mat(0x17201C, { roughness: 0.28, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08 })), { ex: [0, -0.3, 0], d: 0.1 }),
-      screen: part(ap, decal(2.0, 4.4, screen), { ex: [0, 0, 0.8], d: 0.4 }),
-      cursor: part(ap, decal(0.988, 0.811, cursorTex), { ex: [0, 0, 1.0], d: 0.6 })
+    /* ================================================================== app: an iPhone-like phone with the BREATH home screen
+       The phone is built like the real thing: a flat-sided metal frame with softly rounded edges, a black glass front with thin bezels, the side buttons,
+       and a screen that shows the app as it really looks (status bar, Dynamic Island, the SOS banner, the eight menu tiles with their names, the tab bar).
+       A glass reflection slides over the screen as the phone turns, and two things float in front of it: a notification and a small "days" widget.
+       Every word on the screen follows the page language (redrawn when it changes, and again once the web font has arrived). */
+    const FONT = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    const LANG = () => (document.documentElement.lang === 'en' ? 'en' : 'ko');
+    const live = [];                                                          // canvases whose words depend on the language
+    const lcv = (w, h, draw) => {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+      const paint = () => { const g = c.getContext('2d'); g.clearRect(0, 0, w, h); g.save(); draw(g, w, h, LANG()); g.restore(); t.needsUpdate = true; };
+      paint(); live.push(paint); return t;
     };
-    const PEB = [[-1.5, 1.6, 0.6, 0.22, 'coral'], [1.55, -1.15, 0.6, 0.3, 'mint'], [-1.45, -1.85, 0.5, 0.16, 'amber'], [1.45, 1.9, 0.4, 0.14, 'mint3'], [-1.6, 0.2, 0.3, 0.12, 'mint2']].map((q, i) => ({ q, pt: part(ap, mesh(new T.SphereGeometry(1, 28, 18), mat(col[q[4]], { roughness: 0.18 })), { d: 0.5 + i * 0.1 }) }));
+    const repaint = () => live.forEach((f) => f());
+    try { new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) { /* old browser: the words stay in the first language */ }
+    const fontsFor = (text) => { if (!document.fonts || !document.fonts.load) return; Promise.all(['600', '700', '800'].map((wt) => document.fonts.load(wt + ' 30px "Pretendard Variable"', text))).then(repaint, () => {}); };
+    const txt = (g, s, x, y, size, weight, color, align) => { g.font = (weight || 600) + ' ' + size + 'px ' + FONT; g.fillStyle = color; g.textAlign = align || 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); };
+
+    /* the phone itself: frame, glass front and buttons in one group (w × h, the frame is d deep) */
+    const rrShape = (w, h, r) => {
+      const s = new T.Shape(), x = -w / 2, y = -h / 2;
+      s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -PI / 2, 0, false);
+      s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, PI / 2, false);
+      s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, PI / 2, PI, false);
+      s.lineTo(x, y + r); s.absarc(x + r, y + r, r, PI, PI * 1.5, false);
+      return s;
+    };
+    const softG = (g) => {                                                   // one smooth surface: the rounded edges catch the light in one soft roll
+      const p = g.attributes.position, map = new Map(), pos = [], idx = [];
+      for (let i = 0; i < p.count; i++) { const key = p.getX(i).toFixed(4) + ',' + p.getY(i).toFixed(4) + ',' + p.getZ(i).toFixed(4); let j = map.get(key); if (j === undefined) { j = pos.length / 3; map.set(key, j); pos.push(p.getX(i), p.getY(i), p.getZ(i)); } idx.push(j); }
+      const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); o.setIndex(idx); o.computeVertexNormals(); return o;
+    };
+    const slabG = (w, h, d, r, b) => { const g = new T.ExtrudeGeometry(rrShape(w - 2 * b, h - 2 * b, Math.max(0.01, r - b)), { depth: d, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 6, curveSegments: 28 }); g.translate(0, 0, -d / 2); return softG(g); };
+    const TITAN = mat(0x55595E, { metalness: 0.92, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.18, envMapIntensity: 1.25 });
+    const GLASS = mat(0x07090A, { metalness: 0, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.6 });
+    const iphone = (w, h, d) => {
+      const r = w * 0.17, g = new T.Group(), b = d * 0.32;
+      g.add(mesh(slabG(w, h, d, r, b), TITAN));                                                        // the frame (flat sides, soft edges); its face is at d/2 + b
+      const gl = mesh(slabG(w - 0.05, h - 0.05, 0.012, r - 0.025, 0.006), GLASS); gl.position.z = d / 2 + b + 0.006; g.add(gl);   // the black glass front, just proud of the frame
+      const btn = (x, y, len) => { const m = mesh(bx(0.05, len, d * 0.46, 0.022, 3), TITAN); m.position.set(x, y, 0); g.add(m); };
+      btn(-w / 2 - 0.014, h * 0.3, 0.16); btn(-w / 2 - 0.014, h * 0.19, 0.3); btn(-w / 2 - 0.014, h * 0.11, 0.3);   // action button, volume up, volume down
+      btn(w / 2 + 0.014, h * 0.17, 0.46);                                                                // side button
+      return g;
+    };
+    /* the glass reflection: a soft diagonal band of light that slides over the screen as the phone turns */
+    const glareTex = cv(256, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, h * 0.15, w, h * 0.55);
+      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.42, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,.1)'); gr.addColorStop(0.62, 'rgba(255,255,255,.03)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    });
+    const glare = (w, h, rr0) => {
+      const t = glareTex.clone(); t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.repeat.set(0.62, 0.62); t.needsUpdate = true;
+      const alpha = cv(128, 256, (g, cw, ch) => { g.fillStyle = '#fff'; rr(g, 0, 0, cw, ch, rr0 * cw); g.fill(); });
+      return mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, alphaMap: alpha, transparent: true, depthWrite: false, toneMapped: false, blending: T.AdditiveBlending }));
+    };
+    /* status bar + Dynamic Island, shared by both phone screens (canvas units: the screen is w px wide) */
+    const statusBar = (g, w, dark) => {
+      const k = w / 600, ink = dark ? '#fff' : '#101614';
+      g.fillStyle = '#000'; rr(g, w / 2 - 96 * k, 22 * k, 192 * k, 56 * k, 28 * k); g.fill();
+      txt(g, '9:41', 78 * k, 62 * k, 31 * k, 700, ink, 'center');
+      g.fillStyle = ink; [0, 1, 2, 3].forEach((i) => { const bh = (9 + i * 5) * k; rr(g, (432 + i * 11) * k, 60 * k - bh, 7 * k, bh, 2 * k); g.fill(); });
+      g.strokeStyle = ink; g.lineWidth = 3.4 * k; g.lineCap = 'round';
+      [17, 11, 5].forEach((rad, i) => { g.beginPath(); g.arc(499 * k, 62 * k, rad * k, -PI * 0.75, -PI * 0.25); if (i < 2) g.stroke(); else { g.lineTo(499 * k, 62 * k); g.fillStyle = ink; g.fill(); } });
+      g.globalAlpha = 0.45; g.lineWidth = 2.2 * k; rr(g, 524 * k, 42 * k, 44 * k, 22 * k, 7 * k); g.stroke(); g.globalAlpha = 1;
+      g.fillStyle = ink; rr(g, 527.5 * k, 45.5 * k, 32 * k, 15 * k, 4 * k); g.fill(); rr(g, 570 * k, 49 * k, 3.5 * k, 8 * k, 1.7 * k); g.fill();
+    };
+
+    const ap = actor('app', { W: 3.9, H: 5.6, k: 1, km: 1, gy: -2.85, gw: 2.6, gc: 0xBFEBD3, gs: 9, sh: 1 });
+    const PW = 2.3, PH = 4.78, PD = 0.2, PSW = PW - 0.15, PSH = PH - 0.15, CW = 600, CH = Math.round(CW * PSH / PSW), KP = PSW / CW;
+    const NAME = {
+      ko: { title: '오늘', hello: '다시 오셨네요', sos: '지금 도움이 필요해요', sosD: '숨 고르기, 타이머, 짧은 활동', vape: '나의 vape', games: '미니 게임', coach: 'AI 코치', checkin: '하루 체크인', journey: '나의 여정', learn: '알아보기', support: '도움받기', privacy: '설정', tHome: '홈', tCoach: '코치', tSos: 'SOS', tJourney: '여정', tMore: '더보기',
+        nT: 'BREATH', nNow: '지금', nMsg: '숨 한 번 같이 고르고 갈까요?', nSub: '1분이면 돼요.', wTop: 'vape 없이', wNum: '18일', wSub: '목표 30일' },
+      en: { title: 'Today', hello: 'Welcome back', sos: 'I need help now', sosD: 'Breathing, timers, quick activities', vape: 'My Vape', games: 'Mini games', coach: 'AI Coach', checkin: 'Check-in', journey: 'Journey', learn: 'Learn', support: 'Support', privacy: 'Settings', tHome: 'Home', tCoach: 'Coach', tSos: 'SOS', tJourney: 'Journey', tMore: 'More',
+        nT: 'BREATH', nNow: 'now', nMsg: 'Take one slow breath with me?', nSub: 'It only takes a minute.', wTop: 'Vape-free', wNum: '18 days', wSub: 'Goal: 30 days' }
+    };
+    fontsFor(Object.keys(NAME.ko).map((q) => NAME.ko[q] + NAME.en[q]).join(''));
+    const TILES = ['vape', 'games', 'coach', 'checkin', 'journey', 'learn', 'support', 'privacy'];
+    const GX = 36, GW = 528, TG = 18, TW = (GW - TG) / 2, TH = 150, TY0 = 400, TS = TH + 18, SOSY = 258, SOSH = 118;
+    const screen = lcv(CW, CH, (g, w, h, L) => {
+      const n = NAME[L];
+      rr(g, 0, 0, w, h, 62); g.clip();
+      g.fillStyle = '#F3F5F3'; g.fillRect(0, 0, w, h);
+      statusBar(g, w, false);
+      txt(g, n.hello, 40, 160, 24, 600, '#656D67'); txt(g, n.title, 38, 222, 58, 800, '#101614');
+      g.fillStyle = '#E3E8E4'; g.beginPath(); g.arc(528, 196, 30, 0, TAU); g.fill(); txt(g, 'F', 528, 207, 28, 700, '#0B7A4B', 'center');
+      /* the SOS banner */
+      const sg = g.createLinearGradient(GX, SOSY, GX + GW, SOSY + SOSH); sg.addColorStop(0, '#FF7B5E'); sg.addColorStop(1, '#F45437');
+      g.save(); g.shadowColor = 'rgba(244,84,55,.35)'; g.shadowBlur = 22; g.shadowOffsetY = 8; g.fillStyle = sg; rr(g, GX, SOSY, GW, SOSH, 24); g.fill(); g.restore();
+      g.fillStyle = 'rgba(255,255,255,.22)'; rr(g, GX + 22, SOSY + 22, 74, 74, 20); g.fill(); ico(g, ICO.sos, GX + 39, SOSY + 39, 40, '#FFFFFF', 2.2);
+      txt(g, n.sos, GX + 118, SOSY + 56, 30, 700, '#FFFFFF'); txt(g, n.sosD, GX + 118, SOSY + 92, 21, 500, 'rgba(255,255,255,.86)');
+      /* the eight menu tiles, each with its real name */
+      TILES.forEach((id, i) => {
+        const x = GX + (i % 2) * (TW + TG), y = TY0 + ((i / 2) | 0) * TS;
+        g.save(); g.shadowColor = 'rgba(16,22,20,.08)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.fillStyle = '#FFFFFF'; rr(g, x, y, TW, TH, 24); g.fill(); g.restore();
+        g.fillStyle = '#DCEEDF'; rr(g, x + 22, y + 22, 64, 64, 18); g.fill(); ico(g, ICO[id], x + 36, y + 36, 36, '#0B7A4B', 2.1);
+        txt(g, n[id], x + 22, y + 124, 26, 700, '#101614');
+      });
+      /* the tab bar and the home indicator */
+      const ty = h - 186;
+      g.fillStyle = 'rgba(255,255,255,.94)'; g.fillRect(0, ty, w, 186); g.fillStyle = 'rgba(16,22,20,.08)'; g.fillRect(0, ty, w, 1.5);
+      [['home', n.tHome, '#0B7A4B'], ['coach', n.tCoach, '#656D67'], [null, n.tSos], ['journey', n.tJourney, '#656D67'], ['privacy', n.tMore, '#656D67']].forEach((q, i) => {
+        const cx = 60 + i * 120;
+        if (!q[0]) { g.fillStyle = '#101614'; rr(g, cx - 40, ty - 22, 80, 80, 22); g.fill(); ico(g, ICO.sos, cx - 19, ty - 1, 38, '#A9EBCB', 2.2); txt(g, q[1], cx, ty + 92, 19, 700, '#101614', 'center'); return; }
+        ico(g, ICO[q[0]], cx - 17, ty + 26, 34, q[2], 2); txt(g, q[1], cx, ty + 92, 19, 600, q[2], 'center');
+      });
+      g.fillStyle = '#101614'; rr(g, w / 2 - 92, h - 30, 184, 10, 5); g.fill();
+    });
+    const cursorTex = cv(256, 160, (g) => { g.strokeStyle = 'rgba(25,179,116,.22)'; g.lineWidth = 14; rr(g, 12, 12, 232, 136, 26); g.stroke(); g.strokeStyle = '#19B374'; g.lineWidth = 5; rr(g, 12, 12, 232, 136, 26); g.stroke(); });
+    /* the notification that pops out of the phone, and the little widget */
+    const noteTex = lcv(880, 236, (g, w, h, L) => {
+      const n = NAME[L];
+      g.fillStyle = '#101614'; rr(g, 30, 44, 96, 96, 26); g.fill(); txt(g, 'B', 78, 115, 62, 800, '#7FE0B0', 'center');
+      txt(g, n.nT, 152, 82, 30, 700, '#101614'); txt(g, n.nNow, w - 34, 82, 26, 500, '#8A928C', 'right');
+      txt(g, n.nMsg, 152, 132, 32, 600, '#101614'); txt(g, n.nSub, 152, 178, 27, 500, '#656D67');
+    });
+    const widgetTex = lcv(400, 400, (g, w, h, L) => {
+      const n = NAME[L];
+      txt(g, n.wTop, 40, 78, 32, 600, '#656D67');
+      txt(g, n.wNum, 40, 196, 92, 800, '#0B7A4B');
+      g.lineCap = 'round'; g.lineWidth = 20; g.strokeStyle = '#E3E8E4'; g.beginPath(); g.moveTo(40, 280); g.lineTo(360, 280); g.stroke();
+      g.strokeStyle = '#19B374'; g.beginPath(); g.moveTo(40, 280); g.lineTo(40 + 320 * 0.6, 280); g.stroke();
+      txt(g, n.wSub, 40, 352, 28, 600, '#656D67');
+    });
+    const CARD = mat(0xFFFFFF, { roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 0.7 });
+    const AP = {
+      body: part(ap, iphone(PW, PH, PD), { ex: [0, -0.3, 0], d: 0.1 }),
+      screen: part(ap, decal(PSW, PSH, screen), { ex: [0, 0, 0.8], d: 0.4 }),
+      cursor: part(ap, decal(256 * KP, 160 * KP, cursorTex), { ex: [0, 0, 1.0], d: 0.6 }),
+      glare: part(ap, glare(PSW, PSH, 62 / CW), { d: 0.45 }),
+      note: part(ap, grp([mesh(slabG(2.2, 0.6, 0.04, 0.17, 0.02), CARD), at(decal(2.2, 2.2 * 236 / 880, noteTex), 0, 0, 0.045)]), { ex: [0.6, 0.6, 1.2], d: 0.7 }),
+      widget: part(ap, grp([mesh(slabG(1.06, 1.06, 0.05, 0.2, 0.022), CARD), at(decal(1.0, 1.0, widgetTex), 0, 0, 0.05)]), { ex: [-0.6, -0.4, 1.2], d: 0.8 })
+    };
+    AP.screen.mesh.renderOrder = 1; AP.glare.mesh.renderOrder = 2; AP.cursor.mesh.renderOrder = 3;   // see-through layers on one face: always screen, then glass light, then the highlight
+    /* where each tap target is (canvas px → world): the SOS banner, then the tiles */
+    const TARGETS = [[GX + GW / 2, SOSY + SOSH / 2, GW, SOSH]].concat(TILES.map((_, i) => [GX + (i % 2) * (TW + TG) + TW / 2, TY0 + ((i / 2) | 0) * TS + TH / 2, TW, TH]));
+    const pwx = (x) => (x - CW / 2) * KP, pwy = (y) => (CH / 2 - y) * KP, SC = new T.Vector3();
     ap.fill = function (p, t) {
       sway(ap, t, 0.04, 0.3, 0.26);
-      put(AP.body, 0, 0, 0); put(AP.screen, 0, 0, 0.187);
-      const f = t / 1.25, i = Math.floor(f) % 10, j = (i + 1) % 10, e = sstep(0.55, 1, f - Math.floor(f));
-      const pos = (n) => [(TX[n % 2] + TW / 2 - 200) * 0.005, (440 - (TY0 + ((n / 2) | 0) * (TH + TG) + TH / 2)) * 0.005];
-      const a = pos(i), b = pos(j);
-      put(AP.cursor, lerp(a[0], b[0], e), lerp(a[1], b[1], e), 0.2, 1 + 0.03 * Math.sin(t * 5));
-      PEB.forEach((b2, n) => put(b2.pt, b2.q[0] + Math.sin(t * 0.7 + n) * 0.06, b2.q[1] + Math.sin(t * 0.9 + n * 1.7) * 0.1, b2.q[2], b2.q[3] * (1 + 0.04 * Math.sin(t * 1.3 + n))));
+      const fz = faceZ(PD);
+      put(AP.body, 0, 0, 0); put(AP.screen, 0, 0, fz); put(AP.glare, 0, 0, fz + 0.004);
+      const tx = AP.glare.mesh.material.map; if (tx) tx.offset.set(0.2 - ap.root.rotation.y * 0.9 + Math.sin(t * 0.3) * 0.04, 0.2 + ap.root.rotation.x * 0.6);
+      const f = t / 1.3, i = Math.floor(f) % TARGETS.length, j = (i + 1) % TARGETS.length, e = sstep(0.55, 1, f - Math.floor(f));
+      const a = TARGETS[i], b = TARGETS[j], cw = lerp(a[2], b[2], e) + 8, ch = lerp(a[3], b[3], e) + 8;
+      put(AP.cursor, pwx(lerp(a[0], b[0], e)), pwy(lerp(a[1], b[1], e)), fz + 0.003, SC.set(cw / 232, ch / 136, 1));
+      put(AP.note, 0.6, 2.0 + Math.sin(t * 1.1) * 0.05, 0.62, 1, 0.05, -0.16, 0);
+      put(AP.widget, -1.32, -1.3 + Math.sin(t * 1.1 + 1.6) * 0.05, 0.55, 1, -0.04, 0.22, 0);
     };
+    const faceZ = (d) => d / 2 + d * 0.32 + 0.028;                     // where a phone's screen sits: just in front of its glass
+    k.phoneKit = { faceZ, iphone, glare, statusBar, lcv, txt, fontsFor, FONT };   // the safety scene builds the same phone
 
     /* ================================================================== sos: one press, and help spreads out */
     const so = actor('sos', { W: 5.0, H: 4.5, k: 0.98, km: 1, gy: -2.25, gw: 4.6, gc: 0xFFC9B8, gs: 9, sh: 1 });

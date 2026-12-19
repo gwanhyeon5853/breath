@@ -99,7 +99,7 @@
               <button role="radio" data-v="later" aria-pressed="${u.tf(startChoice === 'later')}">Not yet</button>
             </div>
             <div id="date-wrap" ${startChoice === 'date' ? '' : 'hidden'} style="margin-top:12px;max-width:260px"><input type="date" class="input" id="date" value="${startDate}" aria-label="Quit date"></div>
-            <div class="label" style="margin-top:22px">A first goal <span class="muted" style="font-weight:400">— you can change it any time</span></div>
+            <div class="label" style="margin-top:22px">A first goal <span class="muted" style="font-weight:400">(you can change it any time)</span></div>
             <div class="chips" id="goals" role="radiogroup" aria-label="Goal in days">${[7, 14, 30, 60, 90].map((d) => html`<button class="chip" role="radio" data-d="${d}" aria-pressed="${u.tf(goal === d)}">${d} days</button>`)}</div>
           </div>` : ''}
           <div class="ob-foot">

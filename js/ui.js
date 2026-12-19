@@ -42,7 +42,7 @@
       const mood = m && C().MOODS.find((x) => x.v === m);
       const hgt = m ? 22 + (m / 4) * (H - 22) : 8;
       const cr = e && e.craving > 0;
-      return html`<div class="wbar-col" title="${u.fmtLong(d.key)}${e ? ' — ' + B.t(mood ? mood.label : 'checked in') + (cr ? ', ' + B.t('craving: {level}', { level: B.t(C().CRAVING[e.craving].label).toLowerCase() }) : '') : ' — ' + B.t('no check-in')}">
+      return html`<div class="wbar-col" title="${u.fmtLong(d.key)}${e ? ', ' + B.t(mood ? mood.label : 'checked in') + (cr ? ', ' + B.t('craving: {level}', { level: B.t(C().CRAVING[e.craving].label).toLowerCase() }) : '') : ', ' + B.t('no check-in')}">
         <div class="wbar-dot" style="opacity:${cr ? 1 : 0}"></div>
         <div class="wbar-track" style="height:${H}px"><div class="wbar ${m ? '' : 'wbar-empty'}" style="height:${hgt}px;${mood ? 'background:' + mood.color : ''}"></div></div>
         <div class="wbar-day ${d.key === u.today() ? 'today' : ''}">${u.weekday(d.key, 'narrow')}</div>
@@ -54,7 +54,7 @@
   function moodStrip(days) {
     return html`<div class="mstrip" role="img" aria-label="Mood over the last ${days.length} days">${days.map((d) => {
       const m = d.e && d.e.mood && C().MOODS.find((x) => x.v === d.e.mood);
-      return html`<span class="mdot ${m ? '' : 'none'}" style="${m ? 'background:' + m.color : ''}" title="${u.fmtDate(d.key)} — ${m ? B.t(m.label) : B.t('no check-in')}"></span>`;
+      return html`<span class="mdot ${m ? '' : 'none'}" style="${m ? 'background:' + m.color : ''}" title="${u.fmtDate(d.key)}, ${m ? B.t(m.label) : B.t('no check-in')}"></span>`;
     })}</div>`;
   }
 

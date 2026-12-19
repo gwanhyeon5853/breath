@@ -37,7 +37,6 @@ html[lang="ko"] .site .pil b { letter-spacing: -.02em; }
 .fx-tag b { font: 700 clamp(16px, 1.4vw, 19px)/1.2 var(--display); letter-spacing: -.02em; }
 .fx-tag b { min-width: 0; }
 .fx-tag i { display: inline-flex; align-items: center; flex: none; gap: 12px; white-space: nowrap; font: 600 12.5px/1 var(--mono); letter-spacing: .1em; font-style: normal; color: var(--fg-3); }
-.fx-tag i::before { content: ""; width: 26px; height: 1.5px; background: currentColor; opacity: .38; }
 .fx-h { font: 700 clamp(36px, 4.7vw, 70px)/1.1 var(--display); letter-spacing: -.045em; text-wrap: balance; }
 .fx-h-lg { font-size: clamp(40px, 5.6vw, 82px); line-height: 1.02; }
 html[lang="ko"] .site .fx-h { line-height: 1.17; letter-spacing: -.035em; }
@@ -213,7 +212,6 @@ html[lang="ko"] .site .fx-end .fx-h-lg { line-height: 1.12; }
   .fx-tag .ic svg { width: 15px; height: 15px; }
   .fx-tag b { font-size: 14px; }
   .fx-tag i { gap: 0; margin-left: 2px; font-size: 11.5px; letter-spacing: .06em; }
-  .fx-tag i::before { width: 14px; margin-right: 8px; }
   .fx-h, .fx-h-lg { font-size: clamp(28px, 8vw, 35px); line-height: 1.2; letter-spacing: -.035em; }
   .fx-h-q { font-size: clamp(23px, 6.4vw, 28px); line-height: 1.28; }
   .fx-d { max-width: 20.5em; margin: 14px auto 0; font-size: 15.5px; line-height: 1.62; }

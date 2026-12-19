@@ -96,7 +96,7 @@
     "Questions, privacy requests, feedback or ideas — email {mail}. Your email app sends it from your own account, so the message and your address reach the developer’s inbox; that is separate from the data in this app. Please don’t include health details or other personal information.": "질문, 개인정보 요청, 의견, 아이디어는 이메일로 보내 주세요: {mail}. 이메일 앱이 내 계정으로 메일을 보내기 때문에, 메시지와 내 이메일 주소가 개발자의 받은편지함에 도착해요. 이 앱 안의 데이터와는 별개예요. 건강 정보나 그 밖의 개인 정보는 적지 말아 주세요.",
     "Feedback & contact": "의견 · 문의",
     "Tell the developer what you think": "개발자에게 생각을 들려주세요",
-    "Feedback, feature requests, bug reports or questions — each button opens your email app with a short template. Please don’t include health details or personal information. This is not an emergency line: if you are in crisis, call 1388 (youth) or 119.": "의견, 기능 요청, 오류 신고, 질문 — 버튼을 누르면 이메일 앱이 짧은 양식과 함께 열려요. 건강 정보나 개인 정보는 적지 말아 주세요. 응급 연락처가 아니에요. 위기 상황이라면 1388(청소년전화)이나 119로 연락하세요.",
+    "Feedback, feature requests, bug reports or questions — each button opens your email app with a short template. Please don’t include health details or personal information. This is not an emergency line: if you are in crisis, call 1388 (youth) or 119.": "의견, 기능 요청, 오류 신고, 질문 모두 받아요. 버튼을 누르면 이메일 앱이 짧은 양식과 함께 열려요. 건강 정보나 개인 정보는 적지 말아 주세요. 응급 연락처가 아니에요. 위기 상황이라면 1388(청소년전화)이나 119로 연락하세요.",
 
     /* ---- 새 트리거 ---- */
     "Work or school": "직장 · 학교",
@@ -193,7 +193,7 @@
     "General wellbeing ideas, not medical advice.": "일반적인 건강·웰빙 아이디어예요. 의학적 조언이 아니에요.",
     "All clear for today.": "오늘 할 일을 다 끝냈어요.",
     "That counts. If an urge shows up later, SOS is one tap away.": "그것만으로 충분해요. 나중에 충동이 오면 SOS가 한 번의 터치로 열려요.",
-    "Cleared — nice.": "해냈어요 — 잘했어요.",
+    "Cleared. Nice work.": "해냈어요. 잘했어요.",
     "All clear for today. That counts.": "오늘 할 일을 다 끝냈어요. 그것만으로 충분해요.",
     "First step": "첫 걸음",
     "Morning": "아침",
@@ -250,7 +250,7 @@
     "What was happening right before? Where do you feel it in your body? You don’t have to fight it or act on it.": "직전에 무슨 일이 있었나요? 몸 어디에서 느껴지나요? 맞서 싸우거나 따라 하지 않아도 돼요.",
     "Try the SOS tools once while you feel calm": "마음이 편할 때 SOS 도구 한 번 써 보기",
     "Practising when you don’t need it makes it much easier when you do.": "필요하지 않을 때 연습해 두면 정말 필요할 때 훨씬 쉬워져요.",
-    "Think of one person you could tell — when you’re ready": "말할 수 있는 사람 한 명 떠올려 보기 — 준비가 됐을 때",
+    "When you’re ready, think of one person you could tell": "준비가 됐을 때, 말할 수 있는 사람 한 명 떠올려 보기",
     "No pressure and no deadline. The teen guide has sentences you can copy and use.": "서두르지 않아도 되고 기한도 없어요. 청소년 가이드에 복사해서 쓸 수 있는 문장이 있어요.",
     "Features": "기능",
     "More to explore": "더 둘러보기",

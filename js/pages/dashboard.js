@@ -282,8 +282,8 @@
         </header>
         ${seg.bar()}
 
-        ${usr.ageGroup === 'under18' ? html`<div class="banner rise" data-seg="today" style="--d:1">${icon('users')}<div><b>Does asking for help feel awkward?</b><span class="muted small"> — That’s really common. Here’s how to start quietly, and what to say when you’re ready.</span></div><a class="btn btn-sm btn-dark" href="#/teens">Teen guide</a></div>` : ''}
-        ${showReminder && !hasVape ? html`<div class="banner rise" data-seg="today" style="--d:1">${icon('calendar-check')}<div><b>Time for your daily check-in</b><span class="muted small"> — it only takes thirty seconds.</span></div><a class="btn btn-sm btn-dark" href="#/checkin">Check in</a></div>` : ''}
+        ${usr.ageGroup === 'under18' ? html`<div class="banner rise" data-seg="today" style="--d:1">${icon('users')}<div><b>Does asking for help feel awkward?</b><span class="muted small"> That’s really common. Here’s how to start quietly, and what to say when you’re ready.</span></div><a class="btn btn-sm btn-dark" href="#/teens">Teen guide</a></div>` : ''}
+        ${showReminder && !hasVape ? html`<div class="banner rise" data-seg="today" style="--d:1">${icon('calendar-check')}<div><b>Time for your daily check-in</b><span class="muted small"> It only takes thirty seconds.</span></div><a class="btn btn-sm btn-dark" href="#/checkin">Check in</a></div>` : ''}
 
         <section class="card vh rise ${hasVape ? '' : 'vh-none'}" data-seg="today" style="--d:1" id="vh" aria-label="${hasVape ? 'Your vape character' : 'Meet your vape'}">${heroInner()}</section>
 
@@ -433,7 +433,7 @@
           B.routine.complete(p, id); refreshPlan();
           const left = B.routine.view(p, usr).pending.length;
           if (before && !before.defeated) { hitFx(before); u.toast(B.t('Hit! {name} lost 1 HP.', { name: before.name }), { icon: 'zap' }); }
-          else u.toast(left ? 'Cleared — nice.' : 'All clear for today. That counts.', { icon: 'sprout' });
+          else u.toast(left ? 'Cleared. Nice work.' : 'All clear for today. That counts.', { icon: 'sprout' });
         };
         if (li && !u.reduceMotion()) { li.classList.add('clearing'); later(finish, 340); } else finish();
       }

@@ -14,7 +14,7 @@
     <div class="doc">
       <header class="doc-top"><a href="#/" class="doc-logo">${u.logo()}</a><span class="tp-top-r">${B.i18n.switcher()}<a class="btn btn-ghost btn-sm" href="${B.store.user() ? '#/settings' : '#/'}">${icon('arrow-left')} Back</a></span></header>
       <main class="doc-main pv">
-        <span class="tag tag-demo">Draft — to be reviewed by legal counsel before public launch</span>
+        <span class="tag tag-demo">Draft. To be reviewed by legal counsel before public launch.</span>
         <h1>Privacy policy</h1>
         <p class="lead muted">The short version: BREATH collects as little as possible, keeps it private, and never uses your chats or mood records for advertising.</p>
 

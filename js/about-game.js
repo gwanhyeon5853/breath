@@ -3,7 +3,7 @@
  * It is the My Vape game from the app, shrunk to a 10-day goal so it can be played in a minute, and it follows the SAME rules:
  *   HP = 10 per goal day · each day that passes −7 · each checklist item ticked −1 (3 a day) · goal day → K.O.
  * What you see is the real thing: the character is the app's 3D vape (js/vape3d.js — drag it round, tap it for a trick), the flavour you pick is a 3D fruit that stands next
- * beside it (js/fruit3d.js — all 54 flavours, also used as the picture on each button), the shape, colour (56 solid · 24 two-tone · your own mix), pattern (9 finishes) and detail colour (18 + your own) change the model on the spot, every tick makes it wobble and
+ * beside it (js/fruit3d.js — all 54 flavours, also used as the picture on each button), the shape, colour (56 solid · 24 two-tone · your own mix), pattern (17 finishes) and detail colour (18 + your own) change the model on the spot, every tick makes it wobble and
  * crack, and on the goal day it bursts into pieces that fall and pile up. Where WebGL is not available (or data saver is on) the flat drawing of the app (js/vape-art.js)
  * stands in, with the same buttons and the same rules. Nothing here is saved or sent anywhere. Everything is rule-based (no AI).
  *
@@ -32,7 +32,7 @@
     'Sky Fade': '스카이 페이드', Sunset: '선셋', 'Pink Haze': '핑크 헤이즈', 'Peach Glow': '피치 글로우', 'Mint Frost': '민트 프로스트', 'Lime Fade': '라임 페이드',
     'Violet Dusk': '바이올렛 더스크', Ocean: '오션', Aurora: '오로라', Lava: '라바', Midnight: '미드나이트', 'Pastel Sky': '파스텔 스카이', 'Mango Glow': '망고 글로우', 'Rose Gold Fade': '로즈골드 페이드',
     'Black & White': '블랙 & 화이트', 'Steel': '스틸', 'Champagne Gold': '샴페인 골드', 'Espresso': '에스프레소', 'Cherry Cola': '체리 콜라', 'Neon Night': '네온 나이트', 'Tropic Fade': '트로픽 페이드', 'Melon Pop': '멜론 팝', 'Fire & Ice': '파이어 & 아이스', 'Matcha Latte': '말차 라테' };
-  const PAT_KO = { none: '무늬 없음', stripes: '줄무늬', dots: '물방울', checks: '체크', zigzag: '지그재그', brushed: '브러시드 메탈', carbon: '카본', camo: '카모', clear: '투명 (속이 비쳐요)' };
+  const PAT_KO = { none: '무늬 없음', stripes: '줄무늬', dots: '물방울', checks: '체크', zigzag: '지그재그', brushed: '브러시드 메탈', carbon: '카본', camo: '카모', hearts: '하트', stars: '별', waves: '물결', grid: '격자', plaid: '타탄 체크', terrazzo: '테라조', marble: '마블', holo: '홀로그램', clear: '투명 (속이 비쳐요)' };
 
   /* ---------- words (Korean is the page default; English is swapped in with the language button) ---------- */
   const T = {

@@ -45,7 +45,7 @@
   --accent-on-dark: #7FE0B0;
 
   /* one corner rounding for every component (buttons, cards, inputs, chips, icon tiles, menus) */
-  --r: 14px;
+  --r: 10px;           /* small enough that even a 28px tag keeps visible corners, so tags, chips, buttons and cards all read as the same shape */
   --r-xs: var(--r);
   --r-sm: var(--r);
   --r-md: var(--r);

@@ -104,7 +104,7 @@
     { id: 'a-practice', when: 'anytime', icon: 'buoy', min: 3, tags: ['any'], modes: ACT, go: '#/sos?activity=breathing', goLabel: 'Try it',
       title: 'Try the SOS tools once while you feel calm', body: 'Practising when you don’t need it makes it much easier when you do.' },
     { id: 't-person', when: 'anytime', icon: 'users', min: 3, tags: ['any'], teen: true, go: '#/teens', goLabel: 'Open teen guide',
-      title: 'Think of one person you could tell — when you’re ready', body: 'No pressure and no deadline. The teen guide has sentences you can copy and use.' },
+      title: 'When you’re ready, think of one person you could tell', body: 'No pressure and no deadline. The teen guide has sentences you can copy and use.' },
 
     /* ---- evening ---- */
     fromAction('checkin', { id: 'e-checkin', when: 'evening', tags: ['any'], auto: 'checkin' }),

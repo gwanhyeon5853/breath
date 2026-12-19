@@ -24,9 +24,9 @@
     'm1.t': 'Type', 'm1.h': 'What does it look like?', 'm1.d': 'Pick one of seven. Give it a name too.',
     'm2.t': 'Flavour', 'm2.h': 'Which flavour?', 'm2.d': 'All 54 are 3D. Flavours are decoration only.',
     'm3.t': 'Colour', 'm3.h': 'Which colour?', 'm3.d': '56 solid colours and 24 two-tones. Nothing you like? Mix your own.',
-    'm4.t': 'Pattern', 'm4.h': 'Pattern & details', 'm4.d': 'Nine finishes — stripes, dots, carbon and more — plus a detail colour for the band, button and ring.', 'm4.l': 'Detail colour', 'm4.ls': 'band, button, ring',
+    'm4.t': 'Pattern', 'm4.h': 'Pattern & details', 'm4.d': 'Seventeen finishes, from stripes and hearts to marble and holographic, plus a detail colour for the band, button and ring.', 'm4.l': 'Detail colour', 'm4.ls': 'band, button, ring',
     'm5.t': 'Day by day', 'm5.h': 'Let the days pass', 'm5.d': 'Every item you tick lands a hit. Every day that passes takes more HP.',
-    'g.fine': 'The game is just a way to help you stay motivated. HP is a game score, not a health measure. Flavours and colours are decoration — nothing here pushes you to vape, promises you will quit, or claims a medical effect.',
+    'g.fine': 'The game is just a way to help you stay motivated. HP is a game score, not a health measure. Flavours and colours are decoration. Nothing here pushes you to vape, promises you will quit, or claims a medical effect.',
     /* 02 · what is inside */
     'e.inside': 'Features',
     'inside.h': 'Here’s what’s<br>inside the app',

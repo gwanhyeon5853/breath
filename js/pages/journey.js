@@ -120,7 +120,7 @@
           <div class="badges">${B.stats.BADGES.map((b) => B.ui.badgeCard(b, p.badges[b.id]))}</div>
           <p class="xs muted" style="margin-top:12px">Badges are never taken away — not even if you start again.</p></section>
 
-        ${(p.resets || []).length ? html`<section class="card card-soft rise" data-seg="ach" style="margin-top:28px"><div class="card-title" style="color:var(--accent-ink)">Fresh starts</div><p>${B.t('You’ve started again {times}. Each one is part of the story — and every stretch taught you something.', { times: u.plural(p.resets.length, 'time') })}</p><ul class="resets">${p.resets.slice().reverse().map((r) => html`<li><b>${u.fmtDate(r.at, { month: 'short', day: 'numeric', year: 'numeric' })}</b>${r.prevDays ? ' · ' + B.t('after {days}', { days: u.plural(r.prevDays, 'day') }) : ''}${r.note ? html` — <i>“${r.note}”</i>` : ''}</li>`)}</ul></section>` : ''}
+        ${(p.resets || []).length ? html`<section class="card card-soft rise" data-seg="ach" style="margin-top:28px"><div class="card-title" style="color:var(--accent-ink)">Fresh starts</div><p>${B.t('You’ve started again {times}. Each one is part of the story — and every stretch taught you something.', { times: u.plural(p.resets.length, 'time') })}</p><ul class="resets">${p.resets.slice().reverse().map((r) => html`<li><b>${u.fmtDate(r.at, { month: 'short', day: 'numeric', year: 'numeric' })}</b>${r.prevDays ? ', ' + B.t('after {days}', { days: u.plural(r.prevDays, 'day') }) : ''}${r.note ? html` <i>“${r.note}”</i>` : ''}</li>`)}</ul></section>` : ''}
       </div>`.s;
 
       seg.apply();

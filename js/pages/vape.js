@@ -69,7 +69,7 @@
             <div class="vs-id"><b id="vs-nm" data-i18n-skip>${d.name || 'Puff'}</b><span id="vs-meta"></span><span class="vs-bhint" id="vs-bhint"></span></div>
           </div>
           <div class="vs-fight" data-seg="fight">
-            <label for="vs-dmg">Preview the fight <span class="muted">— how it looks as the days pass</span></label>
+            <label for="vs-dmg">Preview the fight <span class="muted">(how it looks as the days pass)</span></label>
             <input type="range" id="vs-dmg" min="0" max="97" value="0" aria-valuetext="Fresh">
             <div class="vs-range"><span>Brand new</span><span>Almost broken</span></div>
             <div class="vs-btns"><button type="button" class="btn btn-outline btn-sm" id="vs-ko">${icon('play')} Play the K.O.</button><button type="button" class="btn btn-ghost btn-sm" id="vs-rand">${icon('shuffle')} Surprise me</button></div>
