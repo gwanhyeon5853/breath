@@ -39,15 +39,15 @@
     'f6.t': 'Support', 'f6.h': 'Get help<br>when you need it', 'f6.d': 'Free counseling lines, your own reasons for quitting, and a letter to your future self.',
     /* 03 · how it starts */
     'e.how': 'How to start', 'how.h': 'Here’s how to start',
-    'how1.t': 'Look around', 'how1.d': 'Try the demo first, no sign-up.',
-    'how2.t': 'A few questions', 'how2.d': 'Set a plan and a goal date. You can skip them.',
-    'how3.t': 'One day at a time', 'how3.d': 'Tick the checklist. Tap SOS when an urge hits.',
+    'how1.t': 'Look around first', 'how1.d': 'You can try every feature in the demo without signing up.',
+    'how2.t': 'Answer a few questions', 'how2.d': 'Pick a quit date and how long your goal is. Skip anything you’d rather not answer.',
+    'how3.t': 'Take it one day at a time', 'how3.d': 'Do one checklist item each day, and tap SOS when you want to vape.',
     /* 04 · what we keep to */
     'e.safe': 'Safety & privacy', 'safe.h': 'What we stick to',
-    'sf1.t': 'Official sources only', 'sf1.d': 'Only official health agencies, with sources.',
-    'sf2.t': 'A nickname is enough', 'sf2.d': 'No name, school or phone number. Records are never used for ads.',
-    'sf3.t': 'Ages 14 and up', 'sf3.d': 'Under 14 can’t use it yet.',
-    'sf4.t': 'A person, when it’s hard', 'sf4.d': 'Youth line 1388, Quit line 1544-9030 (Korea)',
+    'sf1.t': 'We only use official sources', 'sf1.d': 'Each fact comes from a health agency, with its source.',
+    'sf2.t': 'A nickname is enough', 'sf2.d': 'We don’t ask for your name, school or phone number, and never use your records for ads.',
+    'sf3.t': 'For ages 14 and up', 'sf3.d': 'For now, people under 14 can’t use BREATH.',
+    'sf4.t': 'Talk to a person when it’s hard', 'sf4.d': 'Counsellors at 1388 (youth) and 1544-9030 (quit line, Korea) will listen.',
     /* 05 · questions */
     'e.faq': 'FAQ', 'faq.h': 'Frequently asked questions',
     'q1.q': 'Does BREATH replace a doctor or treatment?',

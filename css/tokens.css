@@ -44,11 +44,13 @@
   --on-dark-muted: #9FB2A8;
   --accent-on-dark: #7FE0B0;
 
-  --r-xs: 8px;
-  --r-sm: 12px;
-  --r-md: 16px;
-  --r-lg: 22px;
-  --r-xl: 30px;
+  /* one corner rounding for every component (buttons, cards, inputs, chips, icon tiles, menus) */
+  --r: 14px;
+  --r-xs: var(--r);
+  --r-sm: var(--r);
+  --r-md: var(--r);
+  --r-lg: var(--r);
+  --r-xl: var(--r);
 
   --shadow-sm: 0 1px 0 rgba(16, 22, 20, .04);
   --shadow-md: 0 1px 0 rgba(16, 22, 20, .04), 0 14px 30px -20px rgba(16, 22, 20, .28);

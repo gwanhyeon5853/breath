@@ -28,7 +28,7 @@ html.intro-on #intro {
 #intro .in-below { position: absolute; left: 0; right: 0; top: calc(var(--cy, 45%) + var(--R, 110px) * 1.2 + clamp(18px, 4.5svh, 40px)); display: grid; justify-items: center; padding: 0 28px; text-align: center; transition: opacity .5s ease; }
 #intro .in-cue, #intro .in-tag { grid-area: 1 / 1; transition: opacity .55s ease, transform .6s cubic-bezier(.22, .8, .24, 1); }
 #intro .in-cue { display: inline-flex; align-items: center; gap: 11px; height: 1.4em; font: 600 12.5px / 1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .24em; text-transform: uppercase; color: #A9EBCB; opacity: 0; animation: inFade .9s ease .9s forwards; }
-#intro .in-cue i { width: 8px; height: 8px; border-radius: 50%; background: #A9EBCB; transform: scale(calc(.6 + .9 * var(--br, 0))); opacity: calc(.45 + .55 * var(--br, 0)); }
+#intro .in-cue i { width: 8px; height: 8px; border-radius: var(--r); background: #A9EBCB; transform: scale(calc(.6 + .9 * var(--br, 0))); opacity: calc(.45 + .55 * var(--br, 0)); }
 #intro .in-cue span { transition: opacity .22s ease; }
 #intro .in-cue.sw span { opacity: 0; }
 #intro .in-tag { margin: 0; max-width: 16em; font: 650 clamp(18px, 4.9vw, 27px) / 1.34 "Space Grotesk", "Pretendard Variable", system-ui, sans-serif; letter-spacing: -.02em; color: #EAF2EC; opacity: 0; transform: translateY(12px); text-wrap: balance; }
