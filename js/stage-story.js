@@ -236,22 +236,22 @@
     /* ================================================================== 05 · local: a phone with a shield, and its records */
     const lc = actor('local', { W: 6, H: 5.2, k: 1, km: 1, gy: -2.55, gw: 4, gc: 0xBFEBD3, gs: 9, sh: 1 });
     /* the same iPhone as the feature tour (js/stage-features.js leaves its parts in k.phoneKit); its screen lists my records, each with a small lock */
-    const PK = k.phoneKit, LW = 2.0, LH = 4.16, LD = 0.18, LSW = LW - 0.13, LSH = LH - 0.13, LCW = 520, LCH = Math.round(LCW * LSH / LSW);
+    const PK = k.phoneKit, LW = 2.0, LH = 4.16, LD = 0.18, LS = PK.screenOf(LW, LH), LSW = LS.w, LSH = LS.h, LCW = 520, LCH = Math.round(LCW * LSH / LSW), LCR = Math.round(LS.r * LCW / LSW);
     const LNAME = { ko: { title: '내 기록', sub: '광고에 쓰지 않아요', rows: ['하루 체크인', 'SOS 기록', '코치와의 대화', '나의 vape'] },
                     en: { title: 'My records', sub: 'Never used for ads', rows: ['Check-ins', 'SOS sessions', 'Coach chats', 'My Vape'] } };
     PK.fontsFor(LNAME.ko.title + LNAME.ko.sub + LNAME.ko.rows.join('') + LNAME.en.title + LNAME.en.sub + LNAME.en.rows.join(''));
     const localScreen = PK.lcv(LCW, LCH, (g, w, h, L) => {
       const n = LNAME[L];
-      rr(g, 0, 0, w, h, 56); g.clip();
+      rr(g, 0, 0, w, h, LCR); g.clip();
       g.fillStyle = '#F3F5F3'; g.fillRect(0, 0, w, h);
-      PK.statusBar(g, w, false);
-      g.fillStyle = '#DCEEDF'; rr(g, w / 2 - 64, 150, 128, 128, 34); g.fill(); ico(g, ICO.lock, w / 2 - 34, 180, 68, '#0B7A4B', 2);
+      PK.statusBar(g, w);
+      g.fillStyle = '#DCEEDF'; rr(g, w / 2 - 64, 150, 128, 128, 14); g.fill(); ico(g, ICO.lock, w / 2 - 34, 180, 68, '#0B7A4B', 2);
       PK.txt(g, n.title, w / 2, 350, 50, 800, '#101614', 'center'); PK.txt(g, n.sub, w / 2, 396, 25, 500, '#656D67', 'center');
       const ic = [ICO.checkin, ICO.sos, ICO.coach, ICO.vape];
       n.rows.forEach((label, i) => {
         const y = 450 + i * 104;
-        g.save(); g.shadowColor = 'rgba(16,22,20,.07)'; g.shadowBlur = 12; g.shadowOffsetY = 3; g.fillStyle = '#fff'; rr(g, 30, y, w - 60, 88, 22); g.fill(); g.restore();
-        g.fillStyle = '#DCEEDF'; rr(g, 50, y + 16, 56, 56, 16); g.fill(); ico(g, ic[i], 62, y + 28, 32, '#0B7A4B', 2.1);
+        g.save(); g.shadowColor = 'rgba(16,22,20,.07)'; g.shadowBlur = 12; g.shadowOffsetY = 3; g.fillStyle = '#fff'; rr(g, 30, y, w - 60, 88, 14); g.fill(); g.restore();
+        g.fillStyle = '#DCEEDF'; rr(g, 50, y + 16, 56, 56, 14); g.fill(); ico(g, ic[i], 62, y + 28, 32, '#0B7A4B', 2.1);
         PK.txt(g, label, 128, y + 54, 27, 700, '#101614'); ico(g, ICO.lock, w - 84, y + 30, 28, '#8A928C', 2);
       });
       g.fillStyle = '#101614'; rr(g, w / 2 - 80, h - 26, 160, 9, 4.5); g.fill();
@@ -266,16 +266,16 @@
     const LC = {
       body: part(lc, PK.iphone(LW, LH, LD), { ex: [0, -0.3, 0], d: 0.1 }),
       screen: part(lc, decal(LSW, LSH, localScreen), { ex: [0, 0, 0.8], d: 0.4 }),
-      glare: part(lc, PK.glare(LSW, LSH, 56 / LCW), { d: 0.45 }),
+      glare: part(lc, PK.glare(LSW, LSH, LCR / LCW), { ex: [0, 0, 0.8], d: 0.45 }),
       shield: part(lc, mesh(shieldGeo, mat(HEX.green, { roughness: 0.2, clearcoat: 1, emissive: HEX.green, emissiveIntensity: 0.08 })), { d: 0.7 }),
       sc: part(lc, decal(0.9, 0.9, tickWhite), { d: 0.75 })
     };
     LC.screen.mesh.renderOrder = 1; LC.glare.mesh.renderOrder = 2;
     const DISC = [HEX.mint3, HEX.amber, HEX.mint].map((c, i) => part(lc, mesh(new T.CylinderGeometry(0.62, 0.62, 0.22, 44), mat(c, { roughness: 0.22 })), { d: 0.8 + i * 0.05 }));
     lc.fill = function (p, t) {
-      sway(lc, t, 0.04, 0.3, 0.18);
+      sway(lc, t, 0.03, 0.24, 0.09);
       put(LC.body, 0.5, 0, 0, 1, 0, 0, -0.04); put(LC.screen, 0.5, 0, PK.faceZ(LD), 1, 0, 0, -0.04); put(LC.glare, 0.5, 0, PK.faceZ(LD) + 0.004, 1, 0, 0, -0.04);
-      const gm = LC.glare.mesh.material.map; if (gm) gm.offset.set(0.2 - lc.root.rotation.y * 0.9 + Math.sin(t * 0.3) * 0.04, 0.2 + lc.root.rotation.x * 0.6);
+      PK.glide(LC.glare, lc.root, t);
       const sp = pop(p, 0.3, 0.2);
       put(LC.shield, 2.0, -1.0 + bob(t, 1, 0.05), 0.8, 0.82 * sp, 0, -0.25, 0); put(LC.sc, 2.0, -1.0 + bob(t, 1, 0.05), 1.07, 0.82 * sp, 0, -0.25, 0);
       DISC.forEach((d, i) => { const f = sstep(0.05 + i * 0.1, 0.5 + i * 0.1, p); put(d, lerp(-3.0, -1.9, f), 1.5 - i * 0.62 + bob(t, i * 1.3, 0.05), 0.2 + 0.3 * f, 1, 0.5, 0, 0.1); });
