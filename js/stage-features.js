@@ -221,7 +221,7 @@
       const fz = faceZ(PD);
       put(AP.body, 0, 0, 0); put(AP.screen, 0, 0, fz); put(AP.glare, 0, 0, fz + 0.004);
       const tx = AP.glare.mesh.material.map; if (tx) tx.offset.set(0.2 - ap.root.rotation.y * 0.9 + Math.sin(t * 0.3) * 0.04, 0.2 + ap.root.rotation.x * 0.6);
-      const f = t / 1.3, i = Math.floor(f) % TARGETS.length, j = (i + 1) % TARGETS.length, e = sstep(0.55, 1, f - Math.floor(f));
+      const f = Math.max(0, t || 0) / 1.3, n = TARGETS.length, i = ((Math.floor(f) % n) + n) % n, j = (i + 1) % n, e = sstep(0.55, 1, f - Math.floor(f));   // t can start below 0: keep the index in range
       const a = TARGETS[i], b = TARGETS[j], cw = lerp(a[2], b[2], e) + 8, ch = lerp(a[3], b[3], e) + 8;
       put(AP.cursor, pwx(lerp(a[0], b[0], e)), pwy(lerp(a[1], b[1], e)), fz + 0.003, SC.set(cw / 232, ch / 136, 1));
       put(AP.note, 0.6, 2.0 + Math.sin(t * 1.1) * 0.05, 0.62, 1, 0.05, -0.16, 0);
