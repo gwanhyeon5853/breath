@@ -39,7 +39,7 @@
           <h1 id="qt">${q.title}</h1>
           <p class="muted">${q.sub}</p>
           <div class="ob-opts" role="${q.multi ? 'group' : 'radiogroup'}" aria-labelledby="qt">
-            ${q.options.map((o) => html`<button class="opt" role="${q.multi ? 'checkbox' : 'radio'}" aria-checked="${u.tf(isSel(o.id))}" data-id="${o.id}"><span class="opt-ic">${icon(o.icon)}</span><span class="opt-t">${o.label}</span><span class="opt-check">${icon('check')}</span></button>`)}
+            ${q.options.map((o) => html`<button class="opt" role="${q.multi ? 'checkbox' : 'radio'}" aria-checked="${u.tf(isSel(o.id))}" data-id="${o.id}"><span class="opt-t">${o.label}</span><span class="opt-check">${icon('check')}</span></button>`)}
           </div>
           ${q.other ? html`<div class="ob-other" id="other" ${isSel('other') ? '' : 'hidden'}><input class="input" id="other-in" maxlength="140" placeholder="Tell us in a few words (optional)" value="${a[q.id + 'Other'] || ''}"></div>` : ''}
           <div class="ob-foot">
@@ -81,7 +81,7 @@
       const plan = B.plan.build(a);
       const showStart = !redo;
       if (!redo) { goal = plan.goalSuggestion; startChoice = plan.mode === 'quit' ? 'today' : 'later'; }
-      const sec = (title, cards) => html`<div class="plan-sec"><h2>${title}</h2><div class="plan-grid">${cards.map((c) => html`<div class="plan-card"><div class="plan-ic">${icon(c.icon)}</div><div><h3>${c.title}</h3><p class="muted">${c.body}</p>${c.tools ? html`<div class="chips" style="margin-top:10px">${c.tools.map((t) => html`<span class="tag tag-ok">${t}</span>`)}</div>` : ''}</div></div>`)}</div></div>`;
+      const sec = (title, cards) => html`<div class="plan-sec"><h2>${title}</h2><div class="plan-grid">${cards.map((c) => html`<div class="plan-card"><div><h3>${c.title}</h3><p class="muted">${c.body}</p>${c.tools ? html`<div class="chips" style="margin-top:10px">${c.tools.map((t) => html`<span class="tag tag-ok">${t}</span>`)}</div>` : ''}</div></div>`)}</div></div>`;
       frame(html`
         <section class="ob-plan rise">
           <span class="pill pill-dot">Your BREATH plan</span>

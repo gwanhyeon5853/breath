@@ -46,7 +46,6 @@
 
 /* ---------- the steps ---------- */
 .g-tip { display: flex; align-items: center; gap: 9px; margin-top: 20px; font-size: 15px; font-weight: 650; letter-spacing: -.01em; color: var(--accent-ink); }
-.g-tip svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .mv-pin .fx-d { max-width: 28em; }
 .mv-pin .fx-step[data-k="shape"] .fx-d, .mv-pin .fx-step[data-k="flavour"] .fx-d, .mv-pin .fx-step[data-k="colour"] .fx-d, .mv-pin .fx-step[data-k="style"] .fx-d, .mv-pin .fx-step[data-k="play"] .fx-d { margin-top: 12px; font-size: clamp(15.5px, 1.2vw, 17.5px); line-height: 1.6; }
 .mv-pin .fx-step[data-k="shape"] .fx-h, .mv-pin .fx-step[data-k="flavour"] .fx-h, .mv-pin .fx-step[data-k="colour"] .fx-h, .mv-pin .fx-step[data-k="style"] .fx-h, .mv-pin .fx-step[data-k="play"] .fx-h { font-size: clamp(32px, 3.6vw, 52px); }
@@ -269,7 +268,6 @@ html.no-gl .mv-pin .fx-stack .fx-step { margin-bottom: 0; }
   .mv-pin .fx-step[data-k="shape"] .fx-d, .mv-pin .fx-step[data-k="colour"] .fx-d, .mv-pin .fx-step[data-k="style"] .fx-d { display: none; }
   .mv-pin .fx-step[data-k="flavour"] .fx-d { margin-top: 4px; font-size: 12.5px; }
   .mv-pin .fx-step[data-k="shape"] .fx-tag, .mv-pin .fx-step[data-k="flavour"] .fx-tag, .mv-pin .fx-step[data-k="colour"] .fx-tag, .mv-pin .fx-step[data-k="style"] .fx-tag, .mv-pin .fx-step[data-k="play"] .fx-tag { margin-bottom: 6px; }
-  .mv-pin .fx-step .fx-tag .ic { width: 30px; height: 30px; }
   .mv-pin .fx-step[data-k="shape"] .fx-h, .mv-pin .fx-step[data-k="flavour"] .fx-h, .mv-pin .fx-step[data-k="colour"] .fx-h, .mv-pin .fx-step[data-k="style"] .fx-h, .mv-pin .fx-step[data-k="play"] .fx-h { font-size: 24px; }
   .g-fl { grid-template-rows: repeat(2, 46px); grid-auto-columns: 48px; gap: 5px; }
   .fv-pic { width: 42px; height: 42px; }

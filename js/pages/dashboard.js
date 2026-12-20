@@ -292,8 +292,6 @@
             <section class="card plan rise" data-seg="today" style="--d:2" id="plan" aria-labelledby="pt">${planInner()}</section>
 
             <a href="#/sos" class="sos-card rise" data-seg="today" style="--d:2" aria-label="Craving SOS: I need support right now">
-              <span class="sos-pulse" aria-hidden="true"></span>
-              <span class="sos-ic">${icon('buoy')}</span>
               <span class="sos-copy"><span class="sos-label">I NEED SUPPORT RIGHT NOW</span><span class="sos-sub">Guided breathing, urge timers and quick activities — one tap away.</span></span>
               <span class="sos-go">${icon('arrow-right')}</span>
             </a>
@@ -340,13 +338,13 @@
             <section class="card quick-card rise" data-seg="today" style="--d:3" aria-label="Quick access">
               <div class="card-title">Quick access</div>
               <div class="quick">
-                <a href="#/coach" class="q-tile">${icon('chat')}<span>Talk to AI</span></a>
-                <a href="#/sos" class="q-tile">${icon('buoy')}<span>Craving SOS</span></a>
-                <a href="#/journey" class="q-tile">${icon('mountain')}<span>My Progress</span></a>
-                <a href="#/checkin" class="q-tile">${icon('calendar-check')}<span>Daily Check-in</span></a>
-                <a href="#/play" class="q-tile q-wide">${icon('gamepad')}<span>Mini games</span><small>One-minute quizzes, flip cards and more</small></a>
-                <a href="#/vape" class="q-tile q-m">${icon('vape')}<span>My Vape</span></a>
-                <a href="#/learn" class="q-tile q-m">${icon('book')}<span>Learn & Discover</span></a>
+                <a href="#/coach" class="q-tile"><span>Talk to AI</span></a>
+                <a href="#/sos" class="q-tile"><span>Craving SOS</span></a>
+                <a href="#/journey" class="q-tile"><span>My Progress</span></a>
+                <a href="#/checkin" class="q-tile"><span>Daily Check-in</span></a>
+                <a href="#/play" class="q-tile q-wide"><span>Mini games</span><small>One-minute quizzes, flip cards and more</small></a>
+                <a href="#/vape" class="q-tile q-m"><span>My Vape</span></a>
+                <a href="#/learn" class="q-tile q-m"><span>Learn & Discover</span></a>
               </div>
             </section>
 

@@ -245,14 +245,11 @@
       rr(g, 0, 0, w, h, LCR); g.clip();
       g.fillStyle = '#F3F5F3'; g.fillRect(0, 0, w, h);
       PK.statusBar(g, w);
-      g.fillStyle = '#DCEEDF'; rr(g, w / 2 - 64, 150, 128, 128, 14); g.fill(); ico(g, ICO.lock, w / 2 - 34, 180, 68, '#0B7A4B', 2);
-      PK.txt(g, n.title, w / 2, 350, 50, 800, '#101614', 'center'); PK.txt(g, n.sub, w / 2, 396, 25, 500, '#656D67', 'center');
-      const ic = [ICO.checkin, ICO.sos, ICO.coach, ICO.vape];
+      PK.txt(g, n.title, w / 2, 300, 50, 800, '#101614', 'center'); PK.txt(g, n.sub, w / 2, 346, 25, 500, '#656D67', 'center');
       n.rows.forEach((label, i) => {
-        const y = 450 + i * 104;
+        const y = 400 + i * 104;
         g.save(); g.shadowColor = 'rgba(16,22,20,.07)'; g.shadowBlur = 12; g.shadowOffsetY = 3; g.fillStyle = '#fff'; rr(g, 30, y, w - 60, 88, 14); g.fill(); g.restore();
-        g.fillStyle = '#DCEEDF'; rr(g, 50, y + 16, 56, 56, 14); g.fill(); ico(g, ic[i], 62, y + 28, 32, '#0B7A4B', 2.1);
-        PK.txt(g, label, 128, y + 54, 27, 700, '#101614'); ico(g, ICO.lock, w - 84, y + 30, 28, '#8A928C', 2);
+        PK.txt(g, label, 58, y + 54, 27, 700, '#101614'); ico(g, ICO.lock, w - 84, y + 30, 28, '#8A928C', 2);
       });
       g.fillStyle = '#101614'; rr(g, w / 2 - 80, h - 26, 160, 9, 4.5); g.fill();
     });

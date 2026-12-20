@@ -267,7 +267,6 @@
       const pl = store(); pl.cards = Object.assign({}, pl.cards, { plays: ((pl.cards && pl.cards.plays) || 0) + 1, lastNew: st.fresh.length }); commit();
       const n = st.fresh.length;
       ui.stage.innerHTML = html`<div class="pg-done card">
-        <span class="pg-done-ic">${icon('award')}</span>
         <h2>${n ? t('You picked up {n} new things', { n }) : t('You already knew them all — nice.')}</h2>
         <p class="muted">${n ? t('Knowing the real story makes the next urge a little easier to read. Here’s what was new:') : t('That’s a lot of knowledge. Try the quiz — or share a card with a friend who is still guessing.')}</p>
         ${n ? html`<ul class="pg-list">${st.fresh.map((c) => html`<li><b>${c.term}</b><a class="pg-more" href="#/learn/${c.art}">${t('Read more')} ${icon('arrow-right')}</a></li>`)}</ul>` : ''}

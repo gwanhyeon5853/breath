@@ -80,7 +80,6 @@
       root.innerHTML = html`
       <div class="wrap wrap-narrow">
         <section class="card center done-card rise">
-          <div class="done-ic">${icon(hard ? 'heart' : 'check')}</div>
           <h1>${hard ? 'Thank you for being honest.' : 'Check-in saved.'}</h1>
           <p class="muted lead">${hard ? 'Hard days are part of this — and writing them down is exactly how patterns become clear. Support is one tap away if you want it.' : run >= 2 ? `That’s ${run} days in a row. Steady attention builds self-awareness.` : 'Every check-in makes your insights a little sharper.'}</p>
           <div class="row row-center" style="margin-top:22px">

@@ -31,9 +31,6 @@ html[lang="ko"] .site .pil b { letter-spacing: -.02em; }
 .fx-prog { display: none; }
 
 .fx-tag { display: flex; align-items: center; gap: 13px; margin: 0 0 24px; color: var(--fg); }
-.fx-tag .ic { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: var(--r); background: var(--mint); color: var(--green-ink); }
-.fx-step[data-k="sos"] .fx-tag .ic { background: var(--ink); color: var(--mint); }          /* SOS is the dark one, as in the app's own menu */
-.fx-tag .ic svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .fx-tag b { font: 700 clamp(16px, 1.4vw, 19px)/1.2 var(--display); letter-spacing: -.02em; }
 .fx-tag b { min-width: 0; }
 .fx-tag i { display: inline-flex; align-items: center; flex: none; gap: 12px; white-space: nowrap; font: 600 12.5px/1 var(--mono); letter-spacing: .1em; font-style: normal; color: var(--fg-3); }
@@ -55,14 +52,13 @@ html[lang="ko"] .site .fx-h-q { line-height: 1.3; letter-spacing: -.03em; }
 
 /* one small button for each feature: shows where you are, and jumps there */
 .fx-nav { position: absolute; z-index: 3; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 3px; padding: 6px; border-radius: var(--r); background: rgba(243, 245, 243, .8); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--line); }
-.fx-nav button { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r); color: var(--ink); opacity: .4; transition: opacity .25s, background .25s, color .25s, transform .3s var(--ease); }
+.fx-nav button { height: 34px; padding: 0 12px; border-radius: var(--r); color: var(--ink); font-size: 13px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; opacity: .5; transition: opacity .25s, background .25s, color .25s; }
 .fx-nav button:hover { opacity: .8; }
 .fx-nav button.done { opacity: .75; color: var(--green-ink); }
-.fx-nav button.on { opacity: 1; background: var(--ink); color: var(--mint); transform: scale(1.1); }
-.fx-nav svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.fx-nav button.on { opacity: 1; background: var(--ink); color: #fff; }
 @media (min-width: 901px) and (max-height: 760px) {
   .fx-nav { bottom: 14px; padding: 4px; }
-  .fx-nav button { width: 30px; height: 30px; }
+  .fx-nav button { height: 30px; padding: 0 10px; font-size: 12.5px; }
   .fx-tag { margin-bottom: 16px; }
   .fx-d { margin-top: 16px; }
 }
@@ -208,8 +204,6 @@ html[lang="ko"] .site .fx-end .fx-h-lg { line-height: 1.12; }
   .fx-stack { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .fx-step, .fx-step.r { grid-column: 1; text-align: center; }
   .fx-tag { display: flex; width: fit-content; max-width: 100%; margin: 0 auto 14px; gap: 8px; }
-  .fx-tag .ic { width: 28px; height: 28px; }
-  .fx-tag .ic svg { width: 15px; height: 15px; }
   .fx-tag b { font-size: 14px; }
   .fx-tag i { gap: 0; margin-left: 2px; font-size: 11.5px; letter-spacing: .06em; }
   .fx-h, .fx-h-lg { font-size: clamp(28px, 8vw, 35px); line-height: 1.2; letter-spacing: -.035em; }

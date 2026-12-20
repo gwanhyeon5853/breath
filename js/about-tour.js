@@ -31,13 +31,13 @@
     steps.forEach((st, i) => {
       if (!i) return;
       if (nav) {
-        const b = document.createElement('button'), ic = st.querySelector('.ic svg');
-        b.type = 'button'; if (ic) b.appendChild(ic.cloneNode(true)); else b.textContent = i;
+        const b = document.createElement('button');
+        b.type = 'button';
         b.addEventListener('click', () => go(i)); nav.appendChild(b); dots.push(b);
       }
       if (prog) { const s = document.createElement('i'); prog.appendChild(s); segs.push(s); }
     });
-    const label = () => dots.forEach((b, j) => { const t = steps[j + 1].querySelector('.fx-tag b'), name = t ? t.textContent : ''; b.setAttribute('aria-label', name); b.title = name; });
+    const label = () => dots.forEach((b, j) => { const t = steps[j + 1].querySelector('.fx-tag b'), name = t ? t.textContent : String(j + 1); b.textContent = name; });
     label();
     document.addEventListener('about:lang', label);            // the names change with the language
 

@@ -91,7 +91,7 @@
             <section class="card rise" style="--d:3" aria-labelledby="mh"><div class="card-title" id="mh">Mood history · last 30 days</div>${B.ui.moodStrip(m30)}<p class="xs muted" style="margin-top:10px">Each dot is a day. Empty dots are days without a check-in.</p></section>
 
             <section class="card rise" style="--d:4" aria-labelledby="pi"><div class="card-title" id="pi">Progress insights</div>
-              ${ins.list.length ? html`<div class="ins-list fold${foldOpen.ins ? ' fold-open' : ''}">${ins.list.map((i) => html`<div class="ins"><div class="ins-ic">${icon(i.icon)}</div><div><b>${i.title}</b><p>${i.text}</p><span class="xs muted">${i.evidence}</span></div></div>`)}</div>${foldBtn('ins', ins.list.length)}<p class="xs muted" style="margin-top:14px">${icon('shield')} Insights are calculated only from what you’ve recorded, on this device.</p>`
+              ${ins.list.length ? html`<div class="ins-list fold${foldOpen.ins ? ' fold-open' : ''}">${ins.list.map((i) => html`<div class="ins"><div><b>${i.title}</b><p>${i.text}</p><span class="xs muted">${i.evidence}</span></div></div>`)}</div>${foldBtn('ins', ins.list.length)}<p class="xs muted" style="margin-top:14px">${icon('shield')} Insights are calculated only from what you’ve recorded, on this device.</p>`
                 : B.ui.empty('bulb', 'Your patterns will show up here', ins.total >= 3 ? 'Keep logging cravings and what helped — insights need a few more details.' : `Log ${ins.needed} more ${ins.needed === 1 ? 'check-in' : 'check-ins'} to unlock your first insights.`, html`<a class="btn btn-primary btn-sm" href="#/checkin">Check in now</a>`)}
             </section>
 

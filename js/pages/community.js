@@ -33,7 +33,7 @@
     ['Never used for ads', 'Community activity, chats and mood records are never used for advertising.'],
   ];
 
-  const card = (r) => html`<div class="res"><div class="res-ic">${icon(r.ic)}</div><div class="res-b"><b>${r.t}</b>${r.tag ? html` <span class="tag">${r.tag}</span>` : ''}<p class="muted small">${r.d}</p></div>${r.href ? html`<a class="btn btn-outline btn-sm" href="${r.href}" ${r.ext ? raw('target="_blank" rel="noopener noreferrer"') : ''}>${r.cta}${r.ext ? icon('external') : ''}</a>` : ''}</div>`;
+  const card = (r) => html`<div class="res"><div class="res-b"><b>${r.t}</b>${r.tag ? html` <span class="tag">${r.tag}</span>` : ''}<p class="muted small">${r.d}</p></div>${r.href ? html`<a class="btn btn-outline btn-sm" href="${r.href}" ${r.ext ? raw('target="_blank" rel="noopener noreferrer"') : ''}>${r.cta}${r.ext ? icon('external') : ''}</a>` : ''}</div>`;
 
   function summaryText(p, usr) {
     const j = B.stats.journey(p); const wk = B.stats.week(p); const ins = B.stats.insights(p);
@@ -63,7 +63,7 @@
         <div class="res-sec"><h2>If you’re struggling emotionally</h2><div class="res-list">${CRISIS.map(card)}</div></div>
         <div class="res-sec card"><h2>Preparing for a conversation</h2><p class="muted">Bring a short summary of your own records to a counselor or doctor. It’s created on this device and only shared if you copy it.</p>
           <ul class="ask">${ASK.map((q) => html`<li>${icon('message')}<span>${q}</span></li>`)}</ul><button class="btn btn-primary" id="summary">${icon('file')} Create my summary</button></div>
-        <div class="res-sec"><h2>Outside Korea</h2><div class="res-list">${INTL.map((r) => html`<div class="res"><div class="res-ic">${icon('globe')}</div><div class="res-b"><b>${r.t}</b><p class="muted small">${r.d}</p></div><a class="btn btn-outline btn-sm" href="${r.href}" target="_blank" rel="noopener noreferrer">Visit ${icon('external')}</a></div>`)}</div></div>`;
+        <div class="res-sec"><h2>Outside Korea</h2><div class="res-list">${INTL.map((r) => html`<div class="res"><div class="res-b"><b>${r.t}</b><p class="muted small">${r.d}</p></div><a class="btn btn-outline btn-sm" href="${r.href}" target="_blank" rel="noopener noreferrer">Visit ${icon('external')}</a></div>`)}</div></div>`;
       if (tab === 'cheer') {
         const earned = B.stats.BADGES.filter((b) => p.badges[b.id]);
         return html`
@@ -79,8 +79,8 @@
         <div class="res-sec card"><h2>A letter to your future self</h2><p class="muted small">${B.store.account() ? 'Private. Saved only to your account.' : 'Private. Stored on this device only.'}</p><textarea class="textarea" id="letter" rows="6" maxlength="1500" placeholder="Dear future me…">${p.letter || ''}</textarea><div class="row" style="margin-top:10px"><span class="xs muted" id="lsaved"></span></div></div>
         <div class="res-sec card card-soft"><h2>Stories from others</h2><p>We’ll share stories only with the author’s clear consent, with names and details removed, once our moderation tools are ready. Until then, we won’t show anything we can’t stand behind.</p></div>`;
       return html`
-        <div class="lock-card card card-dark"><div class="lock-ic">${icon('lock')}</div><div><h2>Anonymous support is not open yet</h2><p>We’d rather open late than open unsafe. The community will switch on only after the safeguards below are in place and tested.</p></div></div>
-        <div class="res-sec"><h2>The standards it has to meet</h2><div class="safe-list">${SAFETY.map(([t, d]) => html`<div class="safe"><span class="safe-ic">${icon('shield')}</span><div><b>${t}</b><p class="muted small">${d}</p></div><span class="tag">In design</span></div>`)}</div></div>
+        <div class="lock-card card card-dark"><div><h2>Anonymous support is not open yet</h2><p>We’d rather open late than open unsafe. The community will switch on only after the safeguards below are in place and tested.</p></div></div>
+        <div class="res-sec"><h2>The standards it has to meet</h2><div class="safe-list">${SAFETY.map(([t, d]) => html`<div class="safe"><div><b>${t}</b><p class="muted small">${d}</p></div><span class="tag">In design</span></div>`)}</div></div>
         <p class="muted small">${B.th('In the meantime, counselors at {tel} can offer real conversations — for free.', { tel: html`<a class="link" href="tel:1544-9030">1544-9030</a>` })}</p>`;
     }
 

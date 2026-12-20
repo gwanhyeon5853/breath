@@ -50,7 +50,7 @@
         <section class="sos-step rise">
           <h1>What are you feeling right now?</h1>
           <p class="muted">There’s no wrong answer. Naming it is the first move.</p>
-          <div class="feel-grid" role="radiogroup" aria-label="Feeling">${C().SOS_FEELINGS.map((f) => html`<button class="feel" role="radio" aria-checked="${u.tf(S.feeling === f.id)}" data-f="${f.id}">${icon(f.icon)}<span>${f.label}</span></button>`)}</div>
+          <div class="feel-grid" role="radiogroup" aria-label="Feeling">${C().SOS_FEELINGS.map((f) => html`<button class="feel" role="radio" aria-checked="${u.tf(S.feeling === f.id)}" data-f="${f.id}"><span>${f.label}</span></button>`)}</div>
           <div class="intensity"><div class="label">How strong is the urge? <span class="muted" style="font-weight:400">(1 = mild, 5 = very strong)</span></div>
             <div class="chips" id="int" role="radiogroup" aria-label="Urge strength">${[1, 2, 3, 4, 5].map((n) => html`<button class="chip chip-num" role="radio" data-n="${n}" aria-pressed="${u.tf(S.intensity === n)}">${n}</button>`)}</div></div>
           <p class="xs muted center" style="margin-top:26px">This is practice, not a test. An urge doesn’t mean you’re failing.</p>
@@ -74,7 +74,7 @@
         <section class="sos-step rise">
           <h1>Choose your support.</h1>
           <p class="muted">Pick what feels doable right now. You can try another one afterwards.</p>
-          <div class="sup-grid">${SUPPORTS.map((s) => html`<button class="sup" data-s="${s.id}"><span class="sup-ic">${icon(s.icon)}</span><span><b>${s.title}</b><small>${s.body}</small></span>${s.id === sug ? html`<span class="tag tag-ok sup-tag">Suggested</span>` : ''}</button>`)}</div>
+          <div class="sup-grid">${SUPPORTS.map((s) => html`<button class="sup" data-s="${s.id}"><span><b>${s.title}</b><small>${s.body}</small></span>${s.id === sug ? html`<span class="tag tag-ok sup-tag">Suggested</span>` : ''}</button>`)}</div>
         </section>`, { step: 2, back: step1 });
       u.$('.sup-grid', root).addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) choose(b.dataset.s); });
     }
@@ -138,7 +138,7 @@
           left -= 0.25; bn.textContent = Math.max(1, Math.ceil(left));
           if (left <= 0) { pi++; if (pi >= P.ph.length) { pi = 0; cyc++; } if (cyc > P.cycles) return finish(); phase(); }
         }, 250); }, 700);
-        const finish = () => { clearTimers(); frame(html`<section class="sos-step center rise"><div class="done-ic">${icon('check')}</div><h1>Nicely done.</h1><p class="muted">You just gave yourself a pause. That’s the skill.</p>${doneBtn()}</section>`, { step: 3 }); u.$('#cont', root).addEventListener('click', toReflect); };
+        const finish = () => { clearTimers(); frame(html`<section class="sos-step center rise"><h1>Nicely done.</h1><p class="muted">You just gave yourself a pause. That’s the skill.</p>${doneBtn()}</section>`, { step: 3 }); u.$('#cont', root).addEventListener('click', toReflect); };
         u.$('#pause', root).addEventListener('click', (e) => {
           paused = !paused;
           if (paused) { const m = getComputedStyle(bc).transform; bc.style.transition = 'none'; bc.style.transform = m; }
@@ -181,7 +181,7 @@
           fg.style.strokeDashoffset = String(circ * Math.min(1, el / total));
           const s = Math.ceil(rem / 1000); tm.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
           const k = Math.floor(el / 30000) % C().URGE_PROMPTS.length; if (k !== pi) { pi = k; pr.textContent = C().URGE_PROMPTS[k]; }
-          if (rem <= 0) { clearTimers(); frame(html`<section class="sos-step center rise"><div class="done-ic">${icon('check')}</div><h1>The wave has had its time.</h1><p class="muted">You waited it out. Let’s see how you feel now.</p>${doneBtn()}</section>`, { step: 3 }); u.$('#cont', root).addEventListener('click', toReflect); }
+          if (rem <= 0) { clearTimers(); frame(html`<section class="sos-step center rise"><h1>The wave has had its time.</h1><p class="muted">You waited it out. Let’s see how you feel now.</p>${doneBtn()}</section>`, { step: 3 }); u.$('#cont', root).addEventListener('click', toReflect); }
         }, 250);
         u.$('#end', root).addEventListener('click', toReflect);
       };
@@ -195,7 +195,7 @@
         <section class="sos-step rise">
           <h1>Find another activity.</h1>
           <p class="muted">Pick one small thing to do for the next few minutes.</p>
-          <div class="act-grid">${ordered.map((a, i) => html`<button class="act" data-a="${a.id}"><span class="act-ic">${icon(a.icon)}</span><span><b>${a.title}</b><small>about ${a.min} min</small></span>${i === 0 && fits.length ? html`<span class="tag tag-ok sup-tag">Suggested</span>` : ''}</button>`)}</div>
+          <div class="act-grid">${ordered.map((a, i) => html`<button class="act" data-a="${a.id}"><span><b>${a.title}</b><small>about ${a.min} min</small></span>${i === 0 && fits.length ? html`<span class="tag tag-ok sup-tag">Suggested</span>` : ''}</button>`)}</div>
           <div class="row row-center" style="margin-top:20px"><button class="btn btn-outline" id="rand">${icon('shuffle')} Pick one for me</button></div>
         </section>`, { step: 3, back: step2 });
       const go = (id) => { S.activityId = id; activity(); };
@@ -207,7 +207,6 @@
       const draw = () => {
         frame(html`
         <section class="sos-step center rise">
-          <div class="act-big">${icon(a.icon)}</div>
           <h1>${a.title}</h1>
           <div class="dots" aria-hidden="true">${a.steps.map((_, k) => html`<i class="${k <= i ? 'on' : ''}"></i>`)}</div>
           <p class="step-text" aria-live="polite">${a.steps[i]}</p>
@@ -262,7 +261,6 @@
           : { t: 'It feels stronger right now. That happens.', b: 'Please be kind to yourself. Try a different activity, or reach out to a person — free counselors are available at 1544-9030.' };
       frame(html`
         <section class="sos-step center rise">
-          <div class="done-ic">${icon(d > 0 ? 'sprout' : 'heart')}</div>
           <h1>${msg.t}</h1>
           <p class="muted lead">${msg.b}</p>
           <div class="result-row">${B.ui.stat('Before', S.intensity, 'out of 5')}${B.ui.stat('Now', S.after, 'out of 5')}${B.ui.stat('SOS sessions', p.sos.length, 'so far')}</div>

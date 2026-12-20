@@ -200,8 +200,7 @@
       /* the SOS card, dark as in the app */
       const sg = g.createLinearGradient(X0, SOS_Y, X0 + XW, SOS_Y + SOS_H); sg.addColorStop(0, '#0E1A16'); sg.addColorStop(1, '#1F352D');
       g.fillStyle = sg; rr(g, X0, SOS_Y, XW, SOS_H, R); g.fill();
-      g.fillStyle = '#19B374'; rr(g, X0 + 26, SOS_Y + 24, 64, 64, R); g.fill(); ico(g, ICO.sos, X0 + 40, SOS_Y + 38, 36, '#0E1F19', 2.2);
-      txt(g, n.sos, X0 + 110, SOS_Y + 50, 23, 800, '#FFFFFF'); txt(g, n.sosD, X0 + 110, SOS_Y + 82, 18, 500, 'rgba(234,242,236,.7)');
+      txt(g, n.sos, X0 + 30, SOS_Y + 50, 23, 800, '#FFFFFF'); txt(g, n.sosD, X0 + 30, SOS_Y + 82, 18, 500, 'rgba(234,242,236,.7)');
       /* today's checklist: the first item is done, the second ticks itself (an overlay, see below) */
       pcard(g, X0, LIST_Y, XW, LIST_H);
       txt(g, n.list, X0 + 26, LIST_Y + 52, 24, 800, '#101614');

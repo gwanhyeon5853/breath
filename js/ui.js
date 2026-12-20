@@ -22,7 +22,7 @@
   function moodButtons(selected, name = 'mood') {
     return html`<div class="moods" role="radiogroup" aria-label="How are you feeling today?">${C().MOODS.map((m) => html`
       <button type="button" class="mood" role="radio" aria-checked="${u.tf(selected === m.v)}" data-${name}="${m.v}" style="--mc:${raw(m.color)}">
-        <span class="mood-ic">${icon(m.icon)}</span><span>${m.label}</span>
+        <span>${m.label}</span>
       </button>`)}</div>`;
   }
 
@@ -31,7 +31,7 @@
   }
 
   function empty(ic, title, body, cta = '') {
-    return html`<div class="empty"><div class="empty-ic">${icon(ic)}</div><h3>${title}</h3><p class="muted">${body}</p>${cta}</div>`;
+    return html`<div class="empty"><h3>${title}</h3><p class="muted">${body}</p>${cta}</div>`;
   }
 
   /* 7-day mood bars (height = mood, dot = craving that day) */
@@ -65,7 +65,6 @@
 
   function badgeCard(b, earnedOn) {
     return html`<div class="badge ${earnedOn ? 'earned' : 'locked'}" title="${b.how}">
-      <div class="badge-ic">${icon(earnedOn ? b.icon : 'lock')}</div>
       <div class="badge-t">${b.title}</div>
       <div class="badge-s">${earnedOn ? 'Earned ' + u.fmtDate(earnedOn) : b.how}</div>
     </div>`;

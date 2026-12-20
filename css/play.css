@@ -54,8 +54,6 @@ html[lang="ko"] .pg-title { letter-spacing: -.02em; }
 .pg-done h2 { font: 750 clamp(24px, 3.4vw, 34px)/1.25 var(--display); letter-spacing: -.03em; }
 .pg-done p { max-width: 34em; }
 .pg-done .pg-actions { justify-content: center; }
-.pg-done-ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r); background: var(--mint-soft); color: var(--green-ink); }
-.pg-done-ic .i { width: 28px; height: 28px; }
 .pg-list { width: 100%; text-align: left; }
 .pg-list li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 2px; border-top: 1px solid var(--line); }
 .pg-list li:last-child { border-bottom: 1px solid var(--line); }
