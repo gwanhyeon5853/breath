@@ -2,13 +2,14 @@
  *
  * One plain card in the middle of the page, like a sign-in page. The address with nothing after it (…/breath/) shows it to anyone who is
  * logged out; #/login and #/signup open the same card on the matching tab. (The introduction lives on its own page, about/.)
+ * Under the card only the age note; no row of links (the privacy policy is linked from the sign-up agreement, the teen guide from the
+ * age hint, credits and contact sit in Settings and the privacy page).
  * Demo accounts live in this browser; with config apiBase they live on BREATH's server.
  */
 (function () {
   const B = window.BREATH;
   const u = B.u;
   const { html, icon } = u;
-  const ABOUT = location.protocol === 'file:' ? 'about/index.html' : 'about/';
 
   /* the eye: shows or hides the password (the icon swaps); a note appears while Caps Lock is on */
   function eyeToggle(root) {
@@ -80,12 +81,6 @@
           <button class="btn btn-outline btn-block" id="guest" type="button">Explore the demo without an account</button>
         </div>
         <p class="au-age"><b>14+</b><span>BREATH is for ages 14 and older for now.</span></p>
-        <nav class="au-links" aria-label="BREATH">
-          <a href="${ABOUT}">About BREATH</a>
-          <a href="#/privacy">Privacy</a>
-          <a href="#/teens">Teen guide</a>
-          <button type="button" id="credits">Credits &amp; contact</button>
-        </nav>
       </main>
     </div>`.s;
 
@@ -112,17 +107,6 @@
     });
 
     u.$('#guest', root).addEventListener('click', () => { B.store.guest(); B.go('#/onboarding'); });
-    u.$('#credits', root).addEventListener('click', () => {
-      u.modal({
-        title: 'Credits & contact',
-        body: html`${B.ui.credits()}
-          <p class="small" style="margin:22px 0 4px"><b>Feedback, requests or questions?</b></p>
-          <p class="muted small" style="margin:0">Tell me what helped, what didn’t, or what you wish BREATH could do. I read every message.</p>
-          ${B.ui.contactLinks()}
-          <p class="xs muted" style="margin:0">Please don’t put health details or personal information in an email. This is not an emergency line — if you are in crisis, call 1388 (youth) or 119.</p>`,
-        actions: [{ label: 'Close', kind: 'btn-primary' }],
-      });
-    });
     /* the logo tile leans a little toward the mouse (computers only; nothing moves with reduced motion) */
     const mark = u.$('.au-mark', root), calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (mark && fineBrowser && !calm) {
