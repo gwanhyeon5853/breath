@@ -222,7 +222,6 @@
 .sos-steps i.done { background: var(--accent); }
 .sos-steps i.cur { background: var(--ink); }
 .sos-main { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; padding: 18px 24px 40px; display: flex; flex-direction: column; justify-content: center; }
-.sos-eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: var(--accent-ink); text-align: center; margin-bottom: 14px; }
 .sos-step { display: grid; gap: 10px; }
 .sos-step h1 { font-size: clamp(30px, 5vw, 44px); text-align: center; }
 .sos-step > p.muted { text-align: center; max-width: 520px; margin: 0 auto; font-size: 17px; }
@@ -376,7 +375,8 @@
 .learn-note .i { flex: none; margin-top: 1px; }
 .article h1 { font-size: clamp(32px, 5vw, 46px); margin: 14px 0 12px; }
 .art-meta { display: flex; align-items: center; gap: 14px; }
-.art-meta .i { width: 1em; vertical-align: -2px; }
+.art-meta > span { display: inline-flex; align-items: center; gap: 6px; }
+.art-meta .i { width: 1em; height: 1em; }
 .art-body { margin: 28px 0; display: grid; gap: 16px; font-size: 18px; line-height: 1.7; }
 .art-body ul { display: grid; gap: 10px; padding-left: 4px; }
 .art-body li { padding-left: 26px; position: relative; }

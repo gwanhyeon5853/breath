@@ -35,7 +35,6 @@
           <a class="icon-btn" href="#/dashboard" aria-label="Exit SOS">${icon('x')}</a>
         </header>
         <main class="sos-main">
-          ${step ? html`<div class="sos-eyebrow">Step ${step} of 4 · ${STEP_NAMES[step - 1]}</div>` : ''}
           ${inner}
         </main>
         <footer class="sos-foot">Need a person? Free quit-line <a href="tel:1544-9030">1544-9030</a> · In an emergency call 119 / 112</footer>

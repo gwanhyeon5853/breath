@@ -110,11 +110,6 @@ html[lang="ko"] .site .s-h3 { line-height: 1.32; letter-spacing: -.02em; }
 .s-fine { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 13.5px; line-height: 1.7; color: var(--fg-3); max-width: 38em; }
 .s-note { margin-top: 20px; font-size: 14px; color: var(--fg-3); }
 .s-note a { text-decoration: underline; text-underline-offset: 3px; }
-.s-eyebrow { display: flex; align-items: center; gap: 12px; margin: 0 0 26px; font: 600 12.5px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fg-3); }
-.s-eyebrow i { font-style: normal; color: var(--green-ink); font-weight: 700; }
-.s-dark .s-eyebrow i { color: var(--mint); }
-html[lang="ko"] .site .s-eyebrow { letter-spacing: .02em; text-transform: none; font: 650 13.5px/1.2 var(--font); }
-html[lang="ko"] .site .s-eyebrow i { font: 700 12.5px/1 var(--mono); letter-spacing: .08em; }
 .s-hot { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 26px; padding: 7px 14px 7px 12px; border-radius: var(--r); background: var(--ink); color: var(--paper-3); font-size: 13.5px; font-weight: 650; letter-spacing: -.005em; }
 .s-hot::before { content: ""; width: 8px; height: 8px; border-radius: var(--r); background: var(--coral); }
 /* “14+” — BREATH can't be used by anyone under 14 yet */
@@ -233,7 +228,6 @@ html[lang="ko"] .site .s-foot-h { text-transform: none; letter-spacing: .02em; f
 /* ---------- low laptop screens (1366×768, 1280×720): tighten the pinned panels so a long list never runs under the header ---------- */
 @media (min-width: 901px) and (max-height: 820px) {
   .s-sticky .s-h2 { font-size: clamp(28px, min(3.9vw, 7svh), 56px); }
-  .s-sticky .s-eyebrow { margin-bottom: 14px; }
   .s-steps { margin-top: 20px; }
   .s-steps li { padding: 11px 0; }
   .s-steps li.on b { padding-bottom: 5px; }
@@ -314,7 +308,6 @@ html[lang="ko"] .site .s-foot-h { text-transform: none; letter-spacing: .02em; f
   .s-scene > .s-wrap > .s-panel, .s-pin .s-wrap.has-3d > .s-panel { padding-top: 30px; }
   .s-h2 { font-size: clamp(30px, 8.2vw, 40px); }
   .s-lead { margin-top: 14px; font-size: 15.5px; line-height: 1.62; }
-  .s-eyebrow { margin-bottom: 14px; }
   .s-hot { margin-bottom: 14px; }
   .s-btns { margin-top: 18px; }
   .s-fine { margin-top: 16px; padding-top: 12px; font-size: 12.5px; line-height: 1.65; }
@@ -331,7 +324,6 @@ html[lang="ko"] .site .s-foot-h { text-transform: none; letter-spacing: .02em; f
   .s-h1 { font-size: clamp(46px, 14vw, 64px); }
   .s-h2 { font-size: clamp(26px, 7.4vw, 32px); }
   .s-lead { margin-top: 10px; font-size: 14.5px; line-height: 1.55; }
-  .s-eyebrow { margin-bottom: 8px; }
   .s-fine { margin-top: 12px; padding-top: 8px; font-size: 12px; }
   .s-prog { margin-top: 8px; }
   .s-js .s-steps.solo-m li { padding-top: 6px; }

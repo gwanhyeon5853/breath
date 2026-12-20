@@ -108,7 +108,7 @@
     <div class="wrap wrap-article">
       <a href="#/learn" class="back-link">${icon('arrow-left')} Learn & Discover</a>
       <article class="article rise">
-        <div class="art-meta"><span class="tag">${catOf(a.cat).title}</span><span class="xs muted">${icon('clock')} ${a.min} min read</span></div>
+        <div class="art-meta"><span class="xs muted">${icon('clock')} ${a.min} min read</span></div>
         <h1>${a.title}</h1>
         <p class="lead muted">${a.summary}</p>
         <div class="art-body">

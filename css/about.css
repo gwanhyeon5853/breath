@@ -30,16 +30,11 @@ html[lang="ko"] .site .pil b { letter-spacing: -.02em; }
 .fx-step.on > :nth-child(4) { transition-delay: .2s; }
 .fx-prog { display: none; }
 
-.fx-tag { display: flex; align-items: center; gap: 13px; margin: 0 0 24px; color: var(--fg); }
-.fx-tag b { font: 700 clamp(16px, 1.4vw, 19px)/1.2 var(--display); letter-spacing: -.02em; }
-.fx-tag b { min-width: 0; }
-.fx-tag i { display: inline-flex; align-items: center; flex: none; gap: 12px; white-space: nowrap; font: 600 12.5px/1 var(--mono); letter-spacing: .1em; font-style: normal; color: var(--fg-3); }
 .fx-h { font: 700 clamp(36px, 4.7vw, 70px)/1.1 var(--display); letter-spacing: -.045em; text-wrap: balance; }
 .fx-h-lg { font-size: clamp(40px, 5.6vw, 82px); line-height: 1.02; }
 html[lang="ko"] .site .fx-h { line-height: 1.17; letter-spacing: -.035em; }
 html[lang="ko"] .site .fx-h-lg { line-height: 1.16; }
 .fx-d { margin-top: 22px; max-width: 26em; font-size: clamp(16.5px, 1.45vw, 20px); line-height: 1.7; color: var(--fg-2); text-wrap: pretty; }
-.fx-intro .s-eyebrow { margin-bottom: 24px; }
 .fx-intro .fx-d { max-width: 24em; }
 .fx-fine { margin-top: 18px; max-width: 30em; font-size: 13.5px; line-height: 1.62; color: var(--fg-3); text-wrap: pretty; }
 .fx-h-q { font-size: clamp(28px, 3.4vw, 50px); line-height: 1.22; letter-spacing: -.04em; }
@@ -51,15 +46,7 @@ html[lang="ko"] .site .fx-h-q { line-height: 1.3; letter-spacing: -.03em; }
 .fx-link:hover svg { transform: translateX(3px); }
 
 /* one small button for each feature: shows where you are, and jumps there */
-.fx-nav { position: absolute; z-index: 3; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 3px; padding: 6px; border-radius: var(--r); background: rgba(243, 245, 243, .8); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--line); }
-.fx-nav button { height: 34px; padding: 0 12px; border-radius: var(--r); color: var(--ink); font-size: 13px; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; opacity: .5; transition: opacity .25s, background .25s, color .25s; }
-.fx-nav button:hover { opacity: .8; }
-.fx-nav button.done { opacity: .75; color: var(--green-ink); }
-.fx-nav button.on { opacity: 1; background: var(--ink); color: #fff; }
 @media (min-width: 901px) and (max-height: 760px) {
-  .fx-nav { bottom: 14px; padding: 4px; }
-  .fx-nav button { height: 30px; padding: 0 10px; font-size: 12.5px; }
-  .fx-tag { margin-bottom: 16px; }
   .fx-d { margin-top: 16px; }
 }
 
@@ -71,11 +58,10 @@ html.no-gl .fx-stack { display: grid; grid-template-columns: repeat(auto-fill, m
 html.no-gl .fx-step, html.no-gl .fx-step.r { grid-row: auto; grid-column: auto; }
 html.no-gl .fx-step.fx-intro { grid-column: 1 / -1; }
 html.no-gl .fx-step, html.no-gl .fx-step > * { opacity: 1; transform: none; pointer-events: auto; transition: none; }
-html.no-gl .fx-tag { margin-bottom: 16px; }
 html.no-gl .fx-h { font-size: clamp(26px, 2.5vw, 34px); }
 html.no-gl .fx-h-lg { font-size: clamp(34px, 4.4vw, 56px); }
 html.no-gl .fx-d { margin-top: 12px; font-size: 16px; }
-html.no-gl .fx-nav, html.no-gl .fx-prog { display: none; }
+html.no-gl .fx-prog { display: none; }
 @media (max-width: 900px) {                 /* a phone without 3D: no empty band on top, the words are simply the page */
   html.no-gl .s-pin .s-wrap.has-3d { padding: calc(var(--hh) + 26px) 0 36px; }
   html.no-gl .s-pin .s-wrap.has-3d > .fx-sheet { background: none; box-shadow: none; border-radius: 0; padding: 0 var(--pad); }
@@ -91,11 +77,9 @@ html.no-gl .fx-nav, html.no-gl .fx-prog { display: none; }
 html.no-gl .s-one { min-height: 0; }
 
 /* ---------- questions: a plain sheet over the stage ---------- */
-.s-faqsec .s-eyebrow { margin-bottom: 18px; }
 .s-faqsec .s-h2 { margin-bottom: 30px; font-size: clamp(30px, 3.8vw, 52px); }
 .s-faqsec .s-faq summary { padding: 20px 2px; }
 @media (min-width: 901px) and (max-height: 760px) {          /* a short laptop window: the list scenes and the questions still fit on one screen */
-  .s-one .s-eyebrow, .s-faqsec .s-eyebrow { margin-bottom: 14px; }
   .s-one .fx-h-lg { font-size: clamp(30px, 3.8vw, 50px); }
   .s-one .pil { margin-top: 18px; }
   .s-one .pil { gap: 14px; }
@@ -107,7 +91,6 @@ html.no-gl .s-one { min-height: 0; }
 }
 
 /* ---------- final scene: the same look as the stories, on the dark ground ---------- */
-.fx-end .s-eyebrow { margin-bottom: 24px; }
 .fx-end .fx-h-lg { font-size: clamp(44px, 7vw, 108px); line-height: .98; }
 html[lang="ko"] .site .fx-end .fx-h-lg { line-height: 1.12; }
 .fx-end .fx-d { max-width: 26em; }
@@ -162,8 +145,6 @@ html[lang="ko"] .site .fx-end .fx-h-lg { line-height: 1.12; }
   .about .s-scene > .s-wrap > .s-panel::before { display: none; }
   .about .s-hero > .s-wrap::after { display: none; }
   .about .s-hero > .s-wrap > .s-panel { position: relative; top: auto; }
-  .about .s-eyebrow { justify-content: center; }
-  .about .s-eyebrow::after { display: none; }
   .about #top .s-hot { display: none; }
   .about #top .s-h1 { font-size: clamp(38px, 11.4vw, 48px); line-height: 1.04; text-wrap: balance; }
   .about #top .s-btn-line { display: none; }
@@ -175,21 +156,19 @@ html[lang="ko"] .site .fx-end .fx-h-lg { line-height: 1.12; }
   .about #start .fx-h-lg { font-size: clamp(30px, 8.2vw, 34px); }
   .about #start .s-btns { margin-top: 16px; }
   .about #start .fx-d { margin: 12px auto 0; max-width: 22em; }
-  .about #start .s-eyebrow { display: none; }
   .about #start .s-note { margin-top: 12px; font-size: 13px; }
   .about #start .s-age { margin-top: 10px; }
 
   /* one-screen list scenes: the picture on top, a heading and the rows right under it */
   html:not(.no-gl) .about .s-one { align-items: flex-start; height: 100svh; min-height: 0; }
   html.no-gl .about .s-one > .s-wrap { padding: calc(var(--hh) + 26px) 0 30px; }
-  .about .s-one .s-eyebrow, .about .s-one .s-one-link { display: none; }
+  .about .s-one .s-one-link { display: none; }
   .about .s-one .fx-h-lg { font-size: clamp(27px, 7.8vw, 33px); line-height: 1.2; }
   .about .s-one .pil { margin-top: 12px; text-align: left; }
   .about .s-one .pil { gap: 12px; }
   /* the questions: one screen of their own, snapped to like every other scene */
   html:not(.no-gl) .about .s-sheet { scroll-snap-align: start; scroll-snap-stop: always; min-height: 100svh; display: flex; align-items: center; }
   .about .s-faqsec .s-box { width: 100%; padding: calc(var(--hh) + 10px) var(--pad) 28px; }
-  .about .s-faqsec .s-eyebrow { display: none; }
   .about .s-faqsec .s-h2 { margin-bottom: 14px; text-align: center; font-size: clamp(26px, 7.4vw, 32px); }
   .about .s-faqsec .s-faq summary { padding: 15px 2px; font-size: 16px; }
   .about .s-faqsec .s-faq summary::after { width: 28px; height: 28px; font-size: 19px; }
@@ -197,20 +176,16 @@ html[lang="ko"] .site .fx-end .fx-h-lg { line-height: 1.12; }
 
   /* the stories */
   .fx-pin { height: calc(var(--n, 11) * 100svh); }
-  .fx-nav, .fx-prog { display: none; }
+  .fx-prog { display: none; }
   .about .s-pin .s-wrap.has-3d { justify-content: flex-start; padding: var(--st) 0 0; }
   .about .s-pin .s-wrap.has-3d > .fx-sheet { background: none; box-shadow: none; border-radius: 0; padding: 12px var(--pad) calc(24px + env(safe-area-inset-bottom, 0px)); }
   .fx-sheet::before { display: none; }
   .fx-stack { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .fx-step, .fx-step.r { grid-column: 1; text-align: center; }
-  .fx-tag { display: flex; width: fit-content; max-width: 100%; margin: 0 auto 14px; gap: 8px; }
-  .fx-tag b { font-size: 14px; }
-  .fx-tag i { gap: 0; margin-left: 2px; font-size: 11.5px; letter-spacing: .06em; }
   .fx-h, .fx-h-lg { font-size: clamp(28px, 8vw, 35px); line-height: 1.2; letter-spacing: -.035em; }
   .fx-h-q { font-size: clamp(23px, 6.4vw, 28px); line-height: 1.28; }
   .fx-d { max-width: 20.5em; margin: 14px auto 0; font-size: 15.5px; line-height: 1.62; }
   .fx-fine { max-width: 24em; margin: 12px auto 0; font-size: 12px; line-height: 1.55; }
-  .fx-intro .s-eyebrow { margin-bottom: 14px; }
   .fx-cta, .fx-link-row { text-align: center; }
 }
 @media (max-width: 900px) and (max-height: 740px) {
@@ -222,7 +197,6 @@ html[lang="ko"] .site .fx-end .fx-h-lg { line-height: 1.12; }
   .about .s-btns .s-btn-lg { --h: 48px; font-size: 15.5px; }
   .about .s-scene > .s-wrap > .s-panel { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
   .about .s-pin .s-wrap.has-3d > .fx-sheet { padding-top: 8px; }
-  .fx-tag { margin-bottom: 10px; }
   .fx-h, .fx-h-lg { font-size: clamp(24px, 7vw, 30px); }
   .fx-h-q { font-size: clamp(20px, 5.8vw, 25px); }
   .fx-d { margin-top: 10px; font-size: 14px; line-height: 1.55; }
@@ -256,7 +230,6 @@ html[lang="ko"] .site .fx-end .fx-h-lg { line-height: 1.12; }
   .about .s-faqsec .s-h2 { margin-bottom: 8px; }
   .about .s-faqsec .s-faq summary { padding: 12px 2px; font-size: 15px; }
   .about .s-faqsec .s-faq details p { padding-bottom: 12px; font-size: 13.5px; line-height: 1.55; }
-  .fx-tag { margin-bottom: 8px; }
   .fx-h, .fx-h-lg { font-size: clamp(22px, 6.6vw, 26px); }
   .fx-h-q { font-size: clamp(19px, 5.4vw, 22px); }
   .fx-d { margin-top: 7px; font-size: 13.5px; line-height: 1.5; }

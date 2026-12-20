@@ -15,7 +15,7 @@
   const stage = document.getElementById('g-stage'), sec = document.getElementById('meet');
   if (!A || !stage || !sec) return;
   const $ = (id) => document.getElementById(id);
-  const el = { char: $('g-char'), flat: null, tag: $('g-tag'), say: $('g-say'), ko: $('g-ko'), mood: $('g-mood'), sticker: $('g-sticker'), win: $('g-win'), play: $('g-play'), name: $('g-name'),
+  const el = { char: $('g-char'), flat: null, tag: $('g-tag'), say: $('g-say'), ko: $('g-ko'), mood: $('g-mood'), win: $('g-win'), play: $('g-play'), name: $('g-name'),
     shapes: $('g-shapes'), sw: $('g-sw'), gr: $('g-gr'), cmode: $('g-cmode'), mix: $('g-mix'), mixT: $('g-mix-t'), pat: $('g-pat'), acc: $('g-acc'), mix2: $('g-mix2'), mix2T: $('g-mix2-t'), tabs: $('g-tabs'), fl: $('g-fl'), flName: $('g-fl-name'), ice: $('g-ice'), rand: $('g-rand'), list: $('g-list'), next: $('g-next'), reset: $('g-reset'), hint: $('g-hint') };
   const reduce = () => B.u.reduceMotion();
 
@@ -36,8 +36,7 @@
 
   /* ---------- words (Korean is the page default; English is swapped in with the language button) ---------- */
   const T = {
-    ko: {
-      sticker: '체험판 · 목표 {n}일', mood: '기분: {m}', defeated: '쓰러짐',
+    ko: { mood: '기분: {m}', defeated: '쓰러짐',
       stages: ['자신만만', '조금 긴장', '걱정', '겁먹음', '어지러움', '부서지기 직전'],
       shapes: { dbox: '일회용 박스', dpen: '일회용 펜', pod: '팟', podmod: '팟 모드', boxmod: '박스 모드', pen: '펜 키트', tube: '튜브 모드' },
       groups: { berry: '베리', citrus: '시트러스', tropical: '트로피컬', orchard: '사과·복숭아', melon: '멜론·포도', mix: '믹스', classic: '클래식' },
@@ -67,8 +66,7 @@
         ['5분 걷기', '응원해 주는 사람에게 메시지 보내기', '오늘의 체크인 하기'],
       ],
     },
-    en: {
-      sticker: 'Demo · {n}-day goal', mood: 'Mood: {m}', defeated: 'defeated',
+    en: { mood: 'Mood: {m}', defeated: 'defeated',
       stages: ['confident', 'a little nervous', 'worried', 'scared', 'dizzy', 'about to break'],
       shapes: { dbox: 'Disposable', dpen: 'Disp. pen', pod: 'Pod', podmod: 'Pod mod', boxmod: 'Box mod', pen: 'Pen kit', tube: 'Tube mod' },
       groups: { berry: 'Berries', citrus: 'Citrus', tropical: 'Tropical', orchard: 'Orchard', melon: 'Melon & grape', mix: 'Mixes', classic: 'Classic' },
@@ -191,7 +189,6 @@
   }
   function renderChrome() {
     const w = tx();
-    el.sticker.textContent = fmt(w.sticker, { n: GOAL });
     el.mood.textContent = fmt(w.mood, { m: S.done ? w.defeated : w.stages[stageNow()] });
     el.tag.innerHTML = '<b></b><small></small>'; el.tag.firstChild.textContent = nameOf(); el.tag.lastChild.textContent = flavName(S.flavor, S.ice);
     el.rand.textContent = w.rand;

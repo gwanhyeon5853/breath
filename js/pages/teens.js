@@ -54,7 +54,6 @@
       </header>
 
       <section class="tp-hero">
-        <span class="tag tag-ok">For teens</span>
         <h1>It’s okay to want to stop — and okay to feel awkward about it.</h1>
         <p class="lead muted">Lots of teens vape. Lots of them also want to quit and have no idea how to say it out loud. You’re not weak, strange or alone. You can start here, on your own terms.</p>
         <div class="tp-cta">
@@ -66,7 +65,6 @@
       </section>
 
       <section class="tp-sec">
-        <span class="eyebrow">Why it feels so hard</span>
         <h2>Three thoughts that keep people quiet</h2>
         <div class="tp-thoughts">
           ${THOUGHTS.map(([q, a]) => html`<div class="tp-thought"><b>${q}</b><p>${a}</p></div>`)}
@@ -74,14 +72,12 @@
       </section>
 
       <section class="tp-sec">
-        <span class="eyebrow">Start today</span>
         <h2>Four things you can do in private</h2>
         <ol class="tp-steps">${STEPS.map(([t, d]) => html`<li><div><b>${t}</b><span>${d}</span></div></li>`)}</ol>
         <div class="tp-tip">${icon('shield')}<div><b>On a shared phone or computer?</b>${B.store.remote() ? 'As a guest, BREATH keeps your records in this browser only. If other people use this device, open BREATH in a private window (your records disappear when you close it) — and if you have an account, use Log out when you’re done, which also removes your records from this device. ' : 'BREATH keeps your records in this browser only. If other people use this device, open BREATH in a private window (your records disappear when you close it), or use Settings → Delete my account and all data when you’re done. '}The “Leave quickly” button at the top takes you off this page instantly.</div></div>
       </section>
 
       <section class="tp-sec" id="say">
-        <span class="eyebrow">When you’re ready</span>
         <h2>Telling one person can change how this feels</h2>
         <p class="lead muted">You don’t have to tell everyone. One person you trust is enough to start.</p>
         <h3 class="tp-sub">Who could it be?</h3>
@@ -93,7 +89,6 @@
       </section>
 
       <section class="tp-sec">
-        <span class="eyebrow">Not ready yet?</span>
         <h2>You can still get real support</h2>
         <p class="lead muted">These are free. You can ask how your information is handled before you share anything — and you can end a call whenever you want.</p>
         <div class="tp-help">

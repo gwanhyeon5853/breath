@@ -35,7 +35,6 @@
       const isSel = (id) => (q.multi ? (sel || []).includes(id) : sel === id);
       frame(html`
         <section class="ob-step ${dir > 0 ? 'from-r' : 'from-l'}" aria-labelledby="qt">
-          <div class="eyebrow">Question ${idx + 1} of ${Q.length}</div>
           <h1 id="qt">${q.title}</h1>
           <p class="muted">${q.sub}</p>
           <div class="ob-opts" role="${q.multi ? 'group' : 'radiogroup'}" aria-labelledby="qt">
