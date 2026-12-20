@@ -24,6 +24,19 @@
   <link rel="apple-touch-icon" href="img/brand/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="fonts/space-grotesk/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- The opening of the login screen (js/login-intro.js, about two seconds): only for someone logged out on #/, #/login or #/signup,
+       never with reduced motion or data-saver, never inside a frame or in a tab opened in the background. ?intro in the address shows it anyway. -->
+  <script>
+    (function () {
+      try {
+        var d = document.documentElement, c = navigator.connection || {}, s = null;
+        try { s = (JSON.parse(localStorage.getItem('breath.v1')) || {}).session; } catch (e) { /* nothing saved yet */ }
+        var front = /^(#\/?((login|signup)(\?.*)?)?)?$/.test(location.hash), force = /[?&]intro\b/.test(location.search);
+        if ((force || (front && !s)) && window.self === window.top && document.visibilityState !== 'hidden' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && !c.saveData) d.className += ' li-on';
+      } catch (e) { /* no opening */ }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/login-intro.css">
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
@@ -35,6 +48,9 @@
   <link rel="stylesheet" href="css/desktop.css">
 </head>
 <body>
+  <!-- the opening of the login screen: only visible while html.li-on is set (see the script in <head>); drawn by js/login-intro.js -->
+  <canvas id="li" aria-hidden="true"></canvas>
+  <script src="js/login-intro.js"></script>
   <a class="skip" href="#main">Skip to content</a>
   <div id="app"></div>
   <div id="toasts" aria-live="polite"></div>

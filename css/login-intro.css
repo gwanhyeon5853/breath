@@ -1,0 +1,16 @@
+/* ==========================================================================
+   BREATH — the opening of the login screen (index.html, the front door).
+   Markup: <canvas id="li"> at the top of <body> · script: js/login-intro.js (draws it, then removes itself).
+   Visible only while html.li-on is set: the inline script in index.html's <head> decides (logged out, on the login card,
+   no reduced motion, no data-saver). Until the first frame is drawn the canvas is simply the dark green, so the login card
+   never flashes up first.
+   ========================================================================== */
+#li { display: none; }
+html.li-on #li {
+  display: block; position: fixed; inset: 0; z-index: 9999; width: 100%; height: 100%;
+  background: #0F1D18; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent;
+  animation: liKill 0s linear 6.5s forwards;                       /* last resort: if the script never finishes, the screen still clears by itself */
+}
+html.li-on #li.drawn { background: transparent; }
+@keyframes liKill { to { visibility: hidden; pointer-events: none; } }
+@media (prefers-reduced-motion: reduce) { html.li-on #li { display: none; } }
