@@ -39,6 +39,7 @@
     ko: { mood: '기분: {m}', defeated: '쓰러짐',
       stages: ['자신만만', '조금 긴장', '걱정', '겁먹음', '어지러움', '부서지기 직전'],
       shapes: { dbox: '일회용 박스', dpen: '일회용 펜', pod: '팟', podmod: '팟 모드', boxmod: '박스 모드', pen: '펜 키트', tube: '튜브 모드' },
+      sides: ['액상을 넣지 않는 종류', '액상을 넣는 종류'],
       groups: { berry: '베리', citrus: '시트러스', tropical: '트로피컬', orchard: '사과·복숭아', melon: '멜론·포도', mix: '믹스', classic: '클래식' },
       flavors: { strawberry: '딸기', blueberry: '블루베리', 'blue-razz': '블루 라즈베리', raspberry: '라즈베리', blackberry: '블랙베리', cranberry: '크랜베리', berry: '베리', lemon: '레몬', lime: '라임', orange: '오렌지', grapefruit: '자몽', mandarin: '귤', yuzu: '유자', citrus: '시트러스',
         mango: '망고', pineapple: '파인애플', banana: '바나나', coconut: '코코넛', guava: '구아바', 'passion-fruit': '패션프루트', lychee: '리치', papaya: '파파야', 'dragon-fruit': '용과', kiwi: '키위', tropical: '트로피컬', apple: '사과', 'green-apple': '청사과', pear: '배', peach: '복숭아',
@@ -69,6 +70,7 @@
     en: { mood: 'Mood: {m}', defeated: 'defeated',
       stages: ['confident', 'a little nervous', 'worried', 'scared', 'dizzy', 'about to break'],
       shapes: { dbox: 'Disposable', dpen: 'Disp. pen', pod: 'Pod', podmod: 'Pod mod', boxmod: 'Box mod', pen: 'Pen kit', tube: 'Tube mod' },
+      sides: ['Pre-filled, no refills', 'Refillable with e-liquid'],
       groups: { berry: 'Berries', citrus: 'Citrus', tropical: 'Tropical', orchard: 'Orchard', melon: 'Melon & grape', mix: 'Mixes', classic: 'Classic' },
       flavors: null,                       // English names come straight from the art file
       ice: 'Ice', flavour: 'Flavour', flavourGroups: 'Flavour groups',
@@ -212,7 +214,8 @@
     el.name.placeholder = w.namePh; el.name.setAttribute('aria-label', w.name);
     el.shapes.setAttribute('aria-label', w.shape); el.sw.setAttribute('aria-label', w.colour); el.gr.setAttribute('aria-label', w.twoTone); el.cmode.setAttribute('aria-label', w.cmode); el.fl.setAttribute('aria-label', w.flavour); el.tabs.setAttribute('aria-label', w.flavourGroups);
     el.pat.setAttribute('aria-label', w.pattern); el.acc.setAttribute('aria-label', w.accent);
-    el.shapes.querySelectorAll('[data-design]').forEach((b) => { const n = w.shapes[b.dataset.design]; b.setAttribute('aria-label', n); b.setAttribute('aria-checked', String(b.dataset.design === S.design)); b.querySelector('.lb').textContent = n; });
+    el.shapes.querySelectorAll('[data-design]').forEach((b) => { const n = w.shapes[b.dataset.design]; b.setAttribute('aria-label', n); b.setAttribute('aria-checked', String(b.dataset.design === S.design)); });
+    el.shapes.querySelectorAll('.g-shape-g').forEach((g, i) => g.setAttribute('aria-label', w.sides[i]));
     // colours: 56 solid · 24 two-tone · your own mix, then the nine finishes and the 18 detail colours
     el.cmode.querySelectorAll('[data-mode]').forEach((b) => { b.textContent = w[b.dataset.mode]; b.setAttribute('aria-selected', String(b.dataset.mode === S.mode)); });
     el.sw.hidden = S.mode !== 'solid'; el.gr.hidden = S.mode !== 'grad';
@@ -242,7 +245,7 @@
   }
   function thumbs() {
     el.shapes.querySelectorAll('[data-design]').forEach((b) => {
-      b.firstChild.innerHTML = A.svg({ design: b.dataset.design, color: S.color, color2: S.color2, accent: S.accent, pattern: S.pattern, flavor: S.flavor, ice: S.ice, flavorLabel: flavName(S.flavor, S.ice), dmg: 0, shadow: false, bottle: false, label: '-' });
+      b.firstChild.innerHTML = A.svg({ design: b.dataset.design, color: S.color, color2: S.color2, accent: S.accent, pattern: S.pattern, flavor: S.flavor, ice: S.ice, flavorLabel: flavName(S.flavor, S.ice), dmg: 0, shadow: false, bottle: b.dataset.refill === '1', label: '-' });
       const sv = b.firstChild.firstElementChild;                  // the button carries the (screen-reader) name, so the little picture is decoration
       if (sv) { sv.setAttribute('aria-hidden', 'true'); sv.removeAttribute('aria-label'); sv.removeAttribute('role'); }
     });
@@ -267,10 +270,13 @@
   let seen = false; const html = document.documentElement;
   function init() {
     el.flat = document.createElement('div'); el.flat.className = 'a-flat'; el.char.appendChild(el.flat);
-    // shapes
+    // shapes: no names under the pictures; the ones without e-liquid on one side, the refillable ones (drawn with their bottle) on the other
+    const sides = [false, true].map((r) => {
+      const g = document.createElement('div'); g.className = 'g-shape-g'; g.setAttribute('role', 'group'); g.style.setProperty('--n', String(A.DESIGNS.filter((d) => !!d.refill === r).length)); el.shapes.appendChild(g); return g;
+    });
     A.DESIGNS.forEach((d) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'g-shape'; b.dataset.design = d.id; b.setAttribute('role', 'radio');
-      b.innerHTML = '<span class="thumb"></span><span class="lb"></span>'; el.shapes.appendChild(b);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'g-shape'; b.dataset.design = d.id; b.dataset.refill = d.refill ? '1' : '0'; b.setAttribute('role', 'radio');
+      b.innerHTML = '<span class="thumb"></span>'; sides[d.refill ? 1 : 0].appendChild(b);
     });
     // colours: the app's 56 solid colours (one family to a row), its 14 two-tones, then the 18 detail colours and the nine patterns
     const dot = (cls, attr, val, c, c2) => {

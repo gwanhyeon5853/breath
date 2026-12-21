@@ -107,14 +107,18 @@
     });
 
     /* ---------- the vape: 3D when the device can, the flat drawing otherwise ---------- */
+    /* the e-liquid bottle stands beside a refillable type from the moment you start designing (blank label until a flavour is chosen) */
     let face = 0, v3 = null, v3Busy = false, v3Fail = false;
+    const designFrom = steps.indexOf('type');
+    const withBottle = () => tasted || (designFrom >= 0 && idx >= designFrom);
+    let bottleOn = withBottle();
     const look = (extra) => Object.assign({ design: d.design, color: d.color, color2: d.color2, accent: d.accent, pattern: d.pattern, flavor: d.flavor, ice: d.ice,
-      flavorLabel: flName(), dmg: 0, stage: face, bottle: tasted, label: '' }, extra);
+      flavorLabel: tasted ? flName() : ' ', dmg: 0, stage: face, bottle: bottleOn, label: '' }, extra);
     function draw() {
       if (v3) { v3.update(look()); return; }
       flat.innerHTML = A.svg(look({ anim: !u.reduceMotion() }));
     }
-    const setFace = (n) => { if (n !== face) { face = n; draw(); } };
+    const setFace = (n) => { const b = withBottle(); if (n !== face || b !== bottleOn) { face = n; bottleOn = b; draw(); } };
     function withFruit() {
       if (!v3 || !tasted) return;
       loadFruit().then(() => { if (v3 && tasted) v3.setFruit(d.flavor, d.ice); }, () => { /* the vape alone is fine */ });
@@ -268,11 +272,12 @@
 
     function pickType() {
       chrome('design', { skip: true });
-      const thumb = (id) => A.svg(look({ design: id, bottle: false, shadow: false, stage: 0 }));
+      /* no names under the pictures: the ones without e-liquid on one side, the refillable ones (with their bottle) on the other */
+      const thumb = (x) => A.svg(look({ design: x.id, bottle: !!x.refill, shadow: false, stage: 0 }));
+      const tile = (x) => html`<button type="button" class="ob-shape" role="radio" aria-checked="${u.tf(d.design === x.id)}" data-design="${x.id}" aria-label="${x.label}"><span class="ob-shape-pic" aria-hidden="true">${raw(thumb(x))}</span></button>`;
+      const side = (refill, label) => { const list = A.DESIGNS.filter((x) => !!x.refill === refill); return html`<div class="ob-shape-g" role="group" aria-label="${label}" style="--n:${list.length}">${list.map(tile)}</div>`; };
       put(html`${say('type')}
-        <div class="ob-shapes" role="radiogroup" aria-labelledby="qt">
-          ${A.DESIGNS.map((x) => html`<button type="button" class="ob-shape" role="radio" aria-checked="${u.tf(d.design === x.id)}" data-design="${x.id}"><span class="ob-shape-pic" aria-hidden="true">${raw(thumb(x.id))}</span><span class="ob-shape-t">${x.label}</span></button>`)}
-        </div>
+        <div class="ob-shapes" role="radiogroup" aria-labelledby="qt">${side(false, 'Pre-filled — no refills')}${side(true, 'Refillable with e-liquid')}</div>
         ${foot(true, 'Continue')}`);
       u.$('.ob-shapes', panel).addEventListener('click', (e) => {
         const b = e.target.closest('[data-design]'); if (!b) return;

@@ -243,10 +243,9 @@
   .ob2-go .btn-lg { width: 100%; justify-content: center; min-height: 54px; }
   .ob-cards { margin-top: 4px; gap: 10px; }
   .ob-card { min-height: 64px; padding: 12px 10px; font-size: 15.5px; }
-  .ob-shapes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 4px; }
-  .ob-shape { padding: 8px 1px 6px; }
-  .ob-shape-pic { width: 40px; height: 53px; }
-  .ob-shape-t { font-size: 11px; }
+  .ob-shapes { gap: 8px; margin-top: 4px; }
+  .ob-shape-g { gap: 4px; padding: 4px; }
+  .ob-shape { padding: 6px 1px; }
   .ob-swatches { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
   .ob-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 2px -18px 0; padding: 1px 18px 3px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .ob-tabs::-webkit-scrollbar { display: none; }

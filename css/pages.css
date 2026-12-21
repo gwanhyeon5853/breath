@@ -160,13 +160,14 @@
 .ob-card:active { transform: scale(.98); }
 .ob-cards > .ob-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* making it yours: the same choices as on the intro page */
-.ob-shapes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
-.ob-shape { display: grid; justify-items: center; align-content: center; gap: 5px; padding: 10px 2px 8px; border-radius: var(--r); border: 1.5px solid var(--line); background: var(--paper-3); transition: transform .2s var(--ease), border-color .2s, background .2s, box-shadow .2s; }
+/* the types: no names, the ones without e-liquid on one side and the refillable ones (with their bottle) on the other */
+.ob-shapes { display: grid; grid-template-columns: 3fr 4fr; gap: 10px; margin-top: 10px; }
+.ob-shape-g { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: var(--r); background: rgba(23, 36, 33, .05); }
+.ob-shape { display: grid; justify-items: center; align-content: center; padding: 8px 2px; border-radius: var(--r); border: 1.5px solid var(--line); background: var(--paper-3); transition: transform .2s var(--ease), border-color .2s, background .2s, box-shadow .2s; }
 .ob-shape:hover { transform: translateY(-2px); }
 .ob-shape[aria-checked="true"] { border-color: var(--ink); background: var(--mint-soft); box-shadow: 0 3px 0 var(--ink); }
-.ob-shape-pic { display: block; width: 50px; height: 66px; }
+.ob-shape-pic { display: block; width: min(58px, 100%); aspect-ratio: 3 / 4; }
 .ob-shape-pic svg { display: block; width: 100%; height: 100%; }
-.ob-shape-t { max-width: 100%; padding: 0 3px; font-size: 12px; font-weight: 650; letter-spacing: -.01em; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ob-seg { justify-self: start; display: inline-flex; gap: 2px; padding: 3px; margin-top: 6px; border-radius: var(--r); background: var(--paper-2); border: 1px solid var(--line); }
 .ob-seg button { padding: 7px 18px; border-radius: var(--r); font-size: 14px; font-weight: 650; letter-spacing: -.01em; color: var(--ink-2); transition: background .2s, color .2s; }
 .ob-seg button[aria-selected="true"] { background: var(--ink); color: #fff; }

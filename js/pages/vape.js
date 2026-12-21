@@ -38,7 +38,8 @@
     const look = (extra) => Object.assign({ design: d.design, color: d.color, color2: d.color2, accent: d.accent, pattern: d.pattern, flavor: d.flavor, ice: d.ice }, extra);
     const flName = () => A.flavorName(A.flavorOf(d.flavor), d.ice, B.t);
     const opts = (extra) => look(Object.assign({ flavorLabel: flName(), dmg: preview, seed: 5, label: B.t('Preview of your vape character') }, extra));
-    const thumb = (id) => A.svg(look({ design: id, dmg: 0, bottle: false, shadow: false, label: '' }));
+    const refillOf = (id) => !!(A.DESIGNS.find((x) => x.id === id) || {}).refill;
+    const thumb = (id) => A.svg(look({ design: id, flavorLabel: flName(), dmg: 0, bottle: refillOf(id), shadow: false, label: '' }));
 
     const swatches = (list, key, label, solidOnly) => html`<div class="vs-swatches" role="radiogroup" aria-label="${label}">${list.map((c) => html`<button type="button" class="vs-sw" role="radio" style="--c:${c.hex}" aria-checked="${u.tf(same(d[key], c.hex) && (!solidOnly || !d.color2))}" aria-label="${c.name}" title="${c.name}" data-${key}="${c.hex}"></button>`)}</div>`;
     const tile = (x) => html`<button type="button" class="vs-tile" role="radio" aria-checked="${u.tf(d.design === x.id)}" data-design="${x.id}" aria-label="${B.t(x.label)}"><span class="vs-thumb" data-t="${x.id}">${raw(thumb(x.id))}</span></button>`;
@@ -84,7 +85,7 @@
 
           <section class="card vs-sec rise" data-seg="type" style="--d:2"><h2>2 · Pick your vape</h2>
             <p class="muted small">Pick the type that looks most like the one you use.</p>
-            <div id="vs-designs" role="radiogroup" aria-label="Type of vape"><div class="vs-designs">${A.DESIGNS.map(tile)}</div></div>
+            <div id="vs-designs" role="radiogroup" aria-label="Type of vape"><div class="vs-designs">${[false, true].map((r) => { const list = A.DESIGNS.filter((x) => !!x.refill === r); return html`<div class="vs-dg" role="group" aria-label="${r ? 'Refillable with e-liquid' : 'Pre-filled — no refills'}" style="--n:${list.length}">${list.map(tile)}</div>`; })}</div></div>
           </section>
 
           <section class="card vs-sec rise" data-seg="color" style="--d:3"><h2>3 · Colours</h2>

@@ -140,8 +140,9 @@
 .vs-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .vs-sec h2 { font-size: 20px; margin-bottom: 6px; }
 .vs-sec > .muted.small { margin-bottom: 12px; }
-.vs-designs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.vs-tile { display: grid; justify-items: center; align-content: center; padding: 12px 6px 8px; border: 1.5px solid var(--line-2); border-radius: var(--r); background: #fff; text-align: center; transition: border-color .2s, box-shadow .2s, background .2s, transform .2s var(--ease); }
+.vs-designs { display: grid; grid-template-columns: 3fr 4fr; gap: 10px; }
+.vs-dg { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: var(--r); background: rgba(23, 36, 33, .045); }   /* without e-liquid | refillable (drawn with the bottle) */
+.vs-tile { display: grid; justify-items: center; align-content: center; padding: 10px 3px 8px; border: 1.5px solid var(--line-2); border-radius: var(--r); background: #fff; text-align: center; transition: border-color .2s, box-shadow .2s, background .2s, transform .2s var(--ease); }
 .vs-tile:hover { border-color: var(--ink); transform: translateY(-2px); }
 .vs-tile[aria-checked="true"] { border-color: var(--accent-ink); box-shadow: 0 0 0 3px rgba(25, 179, 116, .32); background: #F3FAF5; }
 .vs-thumb { display: block; width: min(92px, 100%); aspect-ratio: 92 / 122; }
@@ -192,7 +193,8 @@
 }
 @media (max-width: 560px) {
   .vs-designs { gap: 7px; }
-  .vs-tile { padding: 10px 2px 7px; border-radius: var(--r); }
+  .vs-dg { gap: 4px; padding: 4px; }
+  .vs-tile { padding: 7px 1px 5px; border-radius: var(--r); }
   .vs-swatches { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
   .vs-ice-t small { font-size: 12px; }
 }
