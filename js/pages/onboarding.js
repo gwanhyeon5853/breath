@@ -210,9 +210,13 @@
     function advance() { dir = 1; if (idx < steps.length - 1) { idx++; show(); } else building(); }
 
     /* ---------- hello, age, the questions ---------- */
+    /* the first screen also has a way out for someone who already has an account (the site sends any visitor who started but didn't
+       finish back here): leave this unfinished start and open the login card */
     function hello() {
       chrome('hello', { back: false });
-      put(html`${say('hello')}<div class="ob2-go"><button class="btn btn-primary btn-lg" id="next">Let’s go ${icon('arrow-right')}</button></div>`);
+      put(html`${say('hello')}<div class="ob2-go"><button class="btn btn-primary btn-lg" id="next">Let’s go ${icon('arrow-right')}</button></div>
+        <div class="ob2-login"><span>Already have an account?</span><button type="button" class="btn btn-outline" id="ob-login">Log in</button></div>`);
+      u.$('#ob-login', panel).addEventListener('click', async (e) => { e.currentTarget.disabled = true; clearLater(); await B.store.logout(); B.go('#/login'); });
       wireNext();
     }
 

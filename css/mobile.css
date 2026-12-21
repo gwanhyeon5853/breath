@@ -241,6 +241,7 @@
   .ob2-sub, .ob2-re { font-size: 14px; }
   .ob2-go { margin-top: 10px; }
   .ob2-go .btn-lg { width: 100%; justify-content: center; min-height: 54px; }
+  .ob2-login { justify-content: center; margin-top: 16px; font-size: 14.5px; }
   .ob-cards { margin-top: 4px; gap: 10px; }
   .ob-card { min-height: 64px; padding: 12px 10px; font-size: 15.5px; }
   .ob-shapes { gap: 8px; margin-top: 4px; }

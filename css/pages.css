@@ -151,6 +151,8 @@
 .ob2-sub { margin: 8px 0 0; font-size: 15.5px; line-height: 1.5; color: var(--muted-2); }
 .ob2-re { margin: 0 0 7px; font-size: 15px; line-height: 1.45; font-weight: 600; color: var(--accent-ink); }
 .ob2-go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+.ob2-login { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 26px; font-size: 15px; color: var(--muted-2); }
+.ob2-login .btn { height: 44px; padding: 0 22px; }
 
 /* the answers: big soft cards, two to a row (an odd last one takes the whole row) */
 .ob-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
