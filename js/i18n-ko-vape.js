@@ -498,5 +498,15 @@
     "All done. Here’s your plan.": "다 됐어. 이게 너의 계획이야.",
     "Pick when to start, and the fight begins.": "언제 시작할지 정하면 바로 대결 시작이야.",
     "Let’s begin": "시작하기",
+    // 처음 질문 2: 아무것도 안 입힌 vape가 3D로 묻고, 소개서처럼 직접 꾸며요
+    "Nothing about me is decided yet. Answer a few questions, then make me look like yours.": "나는 아직 아무것도 정해지지 않았어. 질문 몇 개에 답하고 나서 나를 네 거처럼 꾸며 줘.",
+    "Now make me look like the one you use.": "이제 나를 네가 쓰는 거랑 똑같이 만들어 줘.",
+    "One colour or two-tone. You can mix your own, too.": "단색도 되고 투톤도 돼. 직접 섞어도 되고.",
+    "One colour": "단색",
+    "Colour type": "색 종류",
+    "Any pattern? And the details?": "무늬도 넣을래? 디테일 색도 골라 줘.",
+    "The details are the bands, buttons and ring.": "디테일은 띠, 버튼, 링 부분이야.",
+    "Looking sharp.": "오, 멋있어졌는데.",
+    "It only changes how I look. It also gives me a personality.": "겉모습만 바뀌는 거야. 대신 나한테 성격이 하나 생겨.",
   });
 })();
