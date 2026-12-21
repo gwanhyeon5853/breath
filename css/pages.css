@@ -122,35 +122,57 @@
 .ob-prog i.cur::after { content: ""; position: absolute; inset: 0; background: var(--accent); transform-origin: left; animation: fillbar .7s var(--ease) both; width: 100%; }
 @keyframes fillbar { from { transform: scaleX(0); } to { transform: scaleX(.35); } }
 .ob-main { flex: 1; width: 100%; max-width: 680px; margin: 0 auto; padding: 36px 24px 64px; display: flex; flex-direction: column; justify-content: center; }
-.ob-step { display: grid; gap: 12px; }
+.ob-step { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .ob-step.from-r { animation: slideR .55s var(--ease) both; }
 .ob-step.from-l { animation: slideL .55s var(--ease) both; }
 @keyframes slideR { from { opacity: 0; transform: translateX(48px); } }
 @keyframes slideL { from { opacity: 0; transform: translateX(-48px); } }
-.ob-step h1 { font-size: clamp(30px, 5vw, 46px); }
-.ob-step > p.muted { font-size: 17px; }
-.ob-opts { display: grid; gap: 10px; margin-top: 18px; }
-.opt { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: var(--r); border: 1.5px solid var(--line); background: var(--surface); text-align: left; font-size: 17px; font-weight: 550; transition: all .25s var(--ease); }
-.opt:hover { border-color: var(--accent); transform: translateX(3px); }
-.opt-t { flex: 1; }
-.opt-check { width: 26px; height: 26px; border-radius: var(--r); border: 2px solid var(--line-2); display: grid; place-items: center; color: transparent; transition: all .25s var(--ease); flex: none; }
-.opt-check .i { width: 14px; height: 14px; stroke-width: 3; }
-.opt[aria-checked="true"] { border-color: var(--ink); background: #fff; box-shadow: 0 0 0 3px rgba(119, 185, 149, .3); }
-.opt[aria-checked="true"] .opt-check { background: var(--ink); border-color: var(--ink); color: #fff; }
+/* the character asks: your vape stands next to a speech bubble (or under it, on the hello / thinking screens) */
+.cb { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 22px; }
+.ob-design .cb { grid-template-columns: 136px minmax(0, 1fr); }
+.cb-char { width: 100%; }
+.cb-char svg { display: block; width: 100%; height: auto; overflow: visible; }
+.cb-char .vc-bob { animation: vcBob 3.6s ease-in-out infinite; }
+.cb-char .vc-eye { animation: vcBlink 5.4s infinite; }
+.cb-char.hop svg { animation: cbHop .5s var(--ease); }
+@keyframes cbHop { 40% { transform: translateY(-10px); } }
+.cb-bubble { position: relative; padding: 18px 22px 19px; background: #fff; border: 2px solid var(--line-2); border-radius: var(--r); }
+.cb-bubble::before { content: ""; position: absolute; left: -9px; top: 50%; width: 15px; height: 15px; margin-top: -8px; background: #fff; border-left: 2px solid var(--line-2); border-bottom: 2px solid var(--line-2); transform: rotate(45deg); }
+.ob-step .cb-bubble h1, .cb-t { margin: 0; font-size: clamp(21px, 2.6vw, 27px); line-height: 1.28; letter-spacing: -0.02em; font-weight: 700; color: var(--ink); }
+.cb-sub { margin: 7px 0 0; font-size: 15.5px; line-height: 1.5; color: var(--muted-2); }
+.cb-re { margin: 0 0 6px; font-size: 15px; line-height: 1.45; font-weight: 600; color: var(--accent-ink); }
+.cb.cb-big { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 26px; }
+.cb-big .cb-char { order: 2; width: min(210px, 52vw); }
+.cb-big .cb-bubble { max-width: 470px; }
+.cb-big .cb-bubble::before { left: 50%; top: auto; bottom: -9px; margin: 0 0 0 -8px; transform: rotate(-45deg); }
+.ob-hello { justify-items: center; text-align: center; }
+.ob-go { display: grid; justify-items: center; gap: 10px; margin-top: 30px; }
+.ob-gap { width: 64px; }
+
+/* the answers: big soft cards, two to a row (an odd last one takes the whole row) */
+.ob-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+.ob-card { display: grid; place-items: center; align-content: center; gap: 8px; min-height: 84px; padding: 16px 14px; border: 2px solid transparent; border-radius: var(--r); background: rgba(23, 36, 33, .055); color: var(--ink); font-size: 16.5px; font-weight: 650; line-height: 1.35; text-align: center; transition: background .2s, border-color .2s, transform .15s var(--ease); }
+.ob-card:hover { background: rgba(23, 36, 33, .09); }
+.ob-card[aria-checked="true"] { background: #fff; border-color: var(--ink); }
+.ob-card:active { transform: scale(.98); }
+.ob-cards > .ob-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* designing it: the types as little pictures, the colours, the flavours, the name */
+.ob-types { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ob-types > .ob-card:last-child:nth-child(odd) { grid-column: auto; }
+.ob-types .ob-card { min-height: 0; padding: 12px 6px 10px; gap: 6px; font-size: 13.5px; font-weight: 600; }
+.ob-thumb { display: block; width: min(84px, 100%); aspect-ratio: 92 / 122; }
+.ob-thumb svg { display: block; width: 100%; height: 100%; }
+.vs-swatches.ob-swatches { grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 8px; margin-top: 26px; }
+.ob-flavors { margin-top: 18px; }
+.ob-name { margin-top: 26px; }
+.ob-name .input { height: 58px; font-size: 20px; font-weight: 650; }
+@media (prefers-reduced-motion: reduce) { .cb-char .vc-bob, .cb-char .vc-eye, .cb-char.hop svg { animation: none; } }
 .ob-other { margin-top: 4px; animation: rise .4s var(--ease) both; }
 .ob-foot { margin-top: 26px; display: grid; gap: 14px; justify-items: start; }
 .ob-foot .xs { display: flex; gap: 8px; align-items: flex-start; }
 .ob-foot .xs .i { margin-top: 1px; width: 1.1em; }
-.ob-build { text-align: center; display: grid; gap: 14px; justify-items: center; padding: 40px 0; }
-.ob-build h1 { font-size: clamp(26px, 4vw, 36px); min-height: 1.2em; }
-.ob-orb { position: relative; width: 150px; height: 150px; margin-bottom: 20px; }
-.ob-orb i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); animation: obRing 2.4s ease-out infinite; }
-.ob-orb i:nth-child(2) { animation-delay: .8s; }
-.ob-orb i:nth-child(3) { animation-delay: 1.6s; }
-.ob-orb::after { content: ""; position: absolute; inset: 38px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #E9F7EE, #9FD3B2 55%, #5FA882); box-shadow: 0 0 40px rgba(119, 185, 149, .6); animation: idle 3s ease-in-out infinite; }
-@keyframes obRing { from { transform: scale(.35); opacity: .9; } to { transform: scale(1.1); opacity: 0; } }
 .ob-plan { display: grid; gap: 14px; }
-.ob-plan > .pill { justify-self: start; }
+.ob-plan .cb { margin-bottom: 18px; }
 .ob-plan h1 { font-size: clamp(32px, 5vw, 48px); }
 .plan-sec { margin-top: 22px; }
 .plan-sec h2 { font-size: 20px; margin-bottom: 12px; letter-spacing: -0.02em; }
@@ -202,10 +224,6 @@
 .pv .credits { margin-top: 18px; }
 
 /* ---------- responsive ---------- */
-@media (max-width: 600px) {
-  .opt { padding: 14px 16px; font-size: 16px; gap: 12px; }
-}
-
 .doc-top .lang, .ob-top .lang { align-self: center; }
 /* ---------- teens page ---------- */
 .tp { min-height: 100vh; background: var(--bg); padding-bottom: 72px; }

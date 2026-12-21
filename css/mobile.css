@@ -236,18 +236,27 @@
 @media (max-width: 760px) {
   .ob-main { padding: 14px 18px 0; justify-content: flex-start; }
   .ob-step { gap: 8px; }
-  .ob-step h1 { font-size: clamp(25px, 7.4vw, 31px); line-height: 1.16; }
-  .ob-step > p.muted { font-size: 15px; line-height: 1.5; }
-  .ob-opts { margin-top: 10px; gap: 8px; }
-  .opt { padding: 12px 14px; border-radius: var(--r); }
+  .cb { grid-template-columns: 78px minmax(0, 1fr); gap: 16px; }
+  .ob-design .cb { grid-template-columns: 96px minmax(0, 1fr); }
+  .cb-bubble { padding: 13px 15px 14px; }
+  .ob-step .cb-bubble h1, .cb-t { font-size: clamp(19px, 5.3vw, 22px); }
+  .cb-sub, .cb-re { font-size: 14px; }
+  .cb-big .cb-char { width: min(180px, 46vw); }
+  .ob-cards { margin-top: 18px; gap: 10px; }
+  .ob-card { min-height: 70px; padding: 12px 10px; font-size: 15.5px; }
+  .ob-types { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ob-types .ob-card { min-height: 0; padding: 10px 4px 8px; font-size: 12.5px; }
+  .ob-thumb { width: min(62px, 100%); }
+  .vs-swatches.ob-swatches { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; margin-top: 18px; }
+  .ob-name { margin-top: 18px; }
   .ob-foot { position: sticky; bottom: 0; z-index: 4; margin: 14px -18px 0; padding: 22px 18px calc(12px + var(--safe-b)); justify-items: stretch; background: linear-gradient(to top, var(--bg) 0, var(--bg) calc(100% - 24px), rgba(243, 245, 243, 0)); }
   .ob-foot .btn-lg { width: 100%; justify-content: center; min-height: 54px; }
   .ob-foot .btn-lg[disabled] { opacity: .5; }
 }
 @media (max-width: 760px) and (max-height: 620px) {
-  .ob-step h1 { font-size: clamp(22px, 6.8vw, 27px); }
-  .ob-step > p.muted { font-size: 14px; }
-  .opt { padding: 10px 12px; font-size: 15.5px; }
+  .cb { grid-template-columns: 64px minmax(0, 1fr); }
+  .ob-design .cb { grid-template-columns: 76px minmax(0, 1fr); }
+  .ob-card { min-height: 60px; padding: 10px; font-size: 15px; }
 }
 
 /* My Vape on phones: a bigger preview of the character on screens with the room for it */
@@ -268,5 +277,5 @@
   /* with the grey tap flash gone, a pressed control should still answer the finger */
   .tabbar a, .tabbar button { transition: transform .16s var(--ease), color .2s; }
   .tabbar a:active, .tabbar button:active { transform: scale(.93); }
-  .opt:active, .chip:active { transform: scale(.985); }
+  .ob-card:active, .chip:active { transform: scale(.985); }
 }
