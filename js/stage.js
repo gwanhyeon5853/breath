@@ -367,7 +367,7 @@
       root.classList.add('has-gl');
       try { const pre = renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera)); pre.catch(() => {}); api.pre = pre; } catch (e) { /* the first frame compiles them instead */ }
 
-      let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 800 ? 1.6 : 2);
+      let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);                // up to 2× on phones too (1.6× left the phone's words soft on sharp screens)
       function resize() {
         const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight;
         if (w === W && Math.abs(h - H) < 4) return; W = w; H = h; phoneF = null;

@@ -87,10 +87,11 @@
     const FONT = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
     const LANG = () => (document.documentElement.lang === 'en' ? 'en' : 'ko');
     const live = [];                                                          // canvases whose words depend on the language (or on a picture that arrives later)
+    const SS = 2;                                                             // drawn at twice the size: the words stay sharp on a phone screen and when the phone turns
     const lcv = (w, h, draw) => {
-      const c = document.createElement('canvas'); c.width = w; c.height = h;
-      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-      const paint = () => { const g = c.getContext('2d'); g.clearRect(0, 0, w, h); g.save(); draw(g, w, h, LANG()); g.restore(); t.needsUpdate = true; };
+      const c = document.createElement('canvas'); c.width = w * SS; c.height = h * SS;
+      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 16;      // three.js keeps it to what the device allows
+      const paint = () => { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.save(); g.scale(SS, SS); draw(g, w, h, LANG()); g.restore(); t.needsUpdate = true; };
       paint(); live.push(paint); return t;
     };
     const repaint = () => live.forEach((f) => f());
@@ -113,12 +114,13 @@
       for (let i = 0; i < p.count; i++) { const key = p.getX(i).toFixed(4) + ',' + p.getY(i).toFixed(4) + ',' + p.getZ(i).toFixed(4); let j = map.get(key); if (j === undefined) { j = pos.length / 3; map.set(key, j); pos.push(p.getX(i), p.getY(i), p.getZ(i)); } idx.push(j); }
       const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); o.setIndex(idx); o.computeVertexNormals(); return o;
     };
-    const slabG = (w, h, d, r, b) => { const g = new T.ExtrudeGeometry(rrShape(w - 2 * b, h - 2 * b, Math.max(0.01, r - b)), { depth: d, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 6, curveSegments: 28 }); g.translate(0, 0, -d / 2); return softG(g); };
-    const TITAN = mat(0x55595E, { metalness: 0.92, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.25, envMapIntensity: 1.15 });
-    const GLASS = mat(0x0B0D0E, { metalness: 0, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.1 });
-    const RAD = 0.17, BEZ = 0.062;                                            // the corner (share of the width) and the black border around the screen
+    const slabG = (w, h, d, r, b) => { const g = new T.ExtrudeGeometry(rrShape(w - 2 * b, h - 2 * b, Math.max(0.01, r - b)), { depth: d, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 9, curveSegments: 40 }); g.translate(0, 0, -d / 2); return softG(g); };
+    /* a light, satin "silver sage" frame (a dark metal one looked heavy and stiff next to the page's soft greens) */
+    const TITAN = mat(0xC3CCC6, { metalness: 0.78, roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.2, envMapIntensity: 1.25, sheen: 0.3, sheenColor: new T.Color(0xE8F3EC) });
+    const GLASS = mat(0x0B0D0E, { metalness: 0, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.2 });
+    const RAD = 0.185, BEZ = 0.056;                                           // the corner (share of the width) and the black border around the screen
     const iphone = (w, h, d) => {
-      const r = w * RAD, g = new T.Group(), b = d * 0.32;
+      const r = w * RAD, g = new T.Group(), b = d * 0.4;
       g.add(mesh(slabG(w, h, d, r, b), TITAN));                                                        // the frame (flat sides, soft edges); its face is at d/2 + b
       const gl = mesh(slabG(w - 0.05, h - 0.05, 0.012, r - 0.025, 0.006), GLASS); gl.position.z = d / 2 + b + 0.006; g.add(gl);   // the black glass front, just proud of the frame
       const btn = (x, y, len) => { const m = mesh(bx(0.045, len, d * 0.42, 0.02, 3), TITAN); m.position.set(x, y, 0); g.add(m); };
@@ -127,11 +129,11 @@
       return g;
     };
     const screenOf = (w, h) => ({ w: w - 2 * BEZ, h: h - 2 * BEZ, r: w * RAD - BEZ });                  // the lit screen inside the bezel; its corners follow the frame's
-    const faceZ = (d) => d / 2 + d * 0.32 + 0.028;                                                     // where a phone's screen sits: just in front of its glass
+    const faceZ = (d) => d / 2 + d * 0.4 + 0.028;                                                      // where a phone's screen sits: just in front of its glass
     /* the glass reflection: a faint diagonal band of light that slides over the screen as the phone turns */
     const glareTex = cv(256, 512, (g, w, h) => {
       const gr = g.createLinearGradient(0, h * 0.15, w, h * 0.55);
-      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.42, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,.09)'); gr.addColorStop(0.62, 'rgba(255,255,255,.025)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.38, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,.075)'); gr.addColorStop(0.66, 'rgba(255,255,255,.02)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
     });
     const glare = (w, h, rr0) => {
@@ -153,7 +155,7 @@
       rr(g, 527 * k, 44 * k, 30 * k, 15 * k, 4 * k); g.fill(); rr(g, 568 * k, 48 * k, 3 * k, 7 * k, 1.5 * k); g.fill();
     };
 
-    const ap = actor('app', { W: 3.5, H: 5.6, k: 1, km: 1, gy: -2.85, gw: 2.4, gc: 0xBFEBD3, gs: 9, sh: 1 });
+    const ap = actor('app', { W: 3.6, H: 5.6, k: 1, km: 1, gy: -2.9, gw: 3.1, gc: 0xBFEBD3, gs: 10, sh: 0.85 });
     const PW = 2.3, PH = 4.78, PD = 0.2, SCR = screenOf(PW, PH), CW = 600, CH = Math.round(CW * SCR.h / SCR.w), KP = SCR.w / CW, SCR_R = Math.round(SCR.r / KP);
     /* the app's own words (js/i18n-ko-*.js), drawn at about 1.5 × the app's size on a phone */
     const NAME = {
@@ -179,13 +181,14 @@
     })();
     /* where things sit on the screen (canvas px); one corner radius for every box, like the app (10px × 1.5) */
     const R = 15, X0 = 32, XW = CW - 64, CARD_Y = 236, CARD_H = 300, SOS_Y = 556, SOS_H = 112, LIST_Y = 688, LIST_H = 286, ROW0 = 768, ROWS = 64, BOX = 44, J_Y = 994;
-    const pcard = (g, x, y, w, h) => { g.save(); g.shadowColor = 'rgba(16,22,20,.07)'; g.shadowBlur = 18; g.shadowOffsetY = 5; g.fillStyle = '#FFFFFF'; rr(g, x, y, w, h, R); g.fill(); g.restore(); };
+    const pcard = (g, x, y, w, h) => { g.save(); g.shadowColor = 'rgba(16,40,30,.075)'; g.shadowBlur = 30; g.shadowOffsetY = 8; g.fillStyle = '#FFFFFF'; rr(g, x, y, w, h, R); g.fill(); g.restore(); };
     const tick = (g, x, y, s, color) => { g.save(); g.strokeStyle = color; g.lineWidth = s * 0.09; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x + s * 0.29, y + s * 0.52); g.lineTo(x + s * 0.44, y + s * 0.67); g.lineTo(x + s * 0.72, y + s * 0.36); g.stroke(); g.restore(); };
     const ITEM_X = X0 + 26 + BOX + 20;
     const screen = lcv(CW, CH, (g, w, h, L) => {
       const n = NAME[L];
       rr(g, 0, 0, w, h, SCR_R); g.clip();
       g.fillStyle = '#F3F5F3'; g.fillRect(0, 0, w, h);
+      const top = g.createRadialGradient(w * 0.2, -40, 10, w * 0.2, -40, w * 1.05); top.addColorStop(0, 'rgba(201,236,214,.75)'); top.addColorStop(1, 'rgba(201,236,214,0)'); g.fillStyle = top; g.fillRect(0, 0, w, h * 0.45);
       statusBar(g, w);
       txt(g, n.hello, X0 + 4, 160, 44, 800, '#101614'); txt(g, n.lead, X0 + 4, 204, 22, 500, '#656D67');
       /* the vape character's card: the character on the left, its D-day and HP on the right */
@@ -236,7 +239,10 @@
     AP.screen.mesh.renderOrder = 1; AP.veil.mesh.renderOrder = 2; AP.tick.mesh.renderOrder = 3; AP.glare.mesh.renderOrder = 4;   // see-through layers on one face, in a fixed order
     const wx = (x) => (x - CW / 2) * KP, wy = (y) => (CH / 2 - y) * KP;
     ap.fill = function (p, t) {
-      sway(ap, t, 0.03, 0.2, 0.07);                                                                  // a calm, small turn
+      /* a relaxed three-quarter pose: turned toward the text, leaning back a touch and tipped slightly, floating slowly (an upright, square-on phone looked stiff) */
+      const sd = ap.side === 'l' ? 1 : -1;
+      EU.set(0.08 + Math.sin(t * 0.5) * 0.03, sd * 0.34 + Math.sin(t * 0.42) * 0.07, -sd * 0.05 + Math.sin(t * 0.37) * 0.018); ap.root.rotation.copy(EU);
+      ap.root.position.set(ap.off ? ap.off[0] : 0, (ap.off ? ap.off[1] : 0) + Math.sin(t * 0.8) * 0.08, 0);
       const fz = faceZ(PD);
       put(AP.body, 0, 0, 0); put(AP.screen, 0, 0, fz); put(AP.glare, 0, 0, fz + 0.004); glide(AP.glare, ap.root, t);
       /* every 7 s: the box pops in at 2.4 s, stays, and fades away just before the next round */
