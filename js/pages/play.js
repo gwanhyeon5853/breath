@@ -8,6 +8,7 @@
  *   match    the "Match" round: pair moments with swaps (or myths with facts) against the clock
  *   balance  would-you-rather, including "vape or cigarette", each with an honest note
  *   story    "my vape story": first try, favorite flavor, spend, … → a receipt and one thing to carry
+ *   origin   "how did vaping begin?": ten yes-or-no questions on who made the e-cigarette, where and when, and what is in it → a timeline
  *
  * Content rules (same as the rest of the app): every fact comes from js/content.js (public-health sources);
  * money and time figures are the same "example" arithmetic as the fact cards; flavors are decoration only; nothing
@@ -67,6 +68,33 @@
     { s: 'A short pause — slow breaths, a sip of water, a walk — often gives you room to choose differently.', a: true, why: 'None of these moves is magic. The point is a pause between the urge and the action.', src: 'Smokefree.gov', art: 'crv-4d' },
     { s: 'Vaping is a proven way to quit cigarettes.', a: false, why: 'The evidence is debated. The WHO says e-cigarettes haven’t been proven effective for quitting at the population level, and using both is at least as dangerous as either alone.', src: 'CDC · WHO · KDCA · Surgeon General', art: 'body-myths' },
     { s: 'Nicotine raises your heart rate and blood pressure each time you take it.', a: true, why: 'It’s a stimulant. Soon after a dose your heart rate and blood pressure go up — “no smoke” doesn’t mean “no push on your heart.”', src: 'CDC · AHA · KDCA', art: 'body-heart' },
+  ];
+
+  /* 6 · how did vaping begin? Ten yes-or-no questions, asked in the order the story happened (history, places, what is inside).
+     Every answer names its source; the figures (1963, 2003, 2004, 2006–2007, about 90% from Shenzhen, 2014, 2017, 2025) are the sources' own.
+     No brand names; people are named only where the history names them. */
+  const ORIGIN = [
+    { s: 'Was the e-cigarette first thought up in the 2000s?', a: false, why: 'Much earlier. In 1963 Herbert A. Gilbert, an American, applied for a patent on a “smokeless non-tobacco cigarette” that warmed a flavoured liquid with a battery instead of burning tobacco. The patent was granted, but no company wanted to make it, so it was never sold.', src: 'U.S. Patent 3,200,819 · Smithsonian Magazine' },
+    { s: 'Was the e-cigarette as we know it first made in China?', a: true, why: 'Yes. In 2003 Hon Lik, a pharmacist in China, patented the first e-cigarette that could be made and sold in large numbers.', src: 'South China Morning Post · The Irish Times' },
+    { s: 'Did the man who made it smoke?', a: true, why: 'Yes. He smoked two to three packs of cigarettes a day and was struggling to quit. That is where the idea came from.', src: 'South China Morning Post' },
+    { s: 'Was it sold all over the world from the start?', a: false, why: 'No. It went on sale in China first, in May 2004. It reached Europe around 2006 and the United States around 2007.', src: 'U.S. Surgeon General (2016) · Tobacco Control' },
+    { s: 'Are most of the world’s e-cigarettes made in China today?', a: true, why: 'Yes. About 90% of them come from factories in one city, Shenzhen, according to Reuters.', src: 'Reuters' },
+    { s: 'Is what comes out of an e-cigarette water vapour?', a: false, why: 'No. A small coil heats the liquid into an aerosol, a mist of tiny droplets and particles. The U.S. Surgeon General says it is not harmless “water vapour”.', src: 'U.S. Surgeon General · CDC', art: 'body-cloud' },
+    { s: 'Is the liquid inside mostly water?', a: false, why: 'No. E-liquid is mostly propylene glycol and glycerin, plus flavourings and, in most products, nicotine.', src: 'FDA · CDC' },
+    { s: 'Do heated tobacco sticks heat a liquid too?', a: false, why: 'No. They heat a stick made from tobacco leaf instead of a liquid. In Korea they have been sold since 2017.', src: 'KDCA' },
+    { s: 'Has “vape” ever been a dictionary’s Word of the Year?', a: true, why: 'Yes. Oxford Dictionaries chose “vape” as its Word of the Year for 2014, after use of the word more than doubled in a year.', src: 'Oxford Dictionaries' },
+    { s: 'Has any country banned disposable vapes?', a: true, why: 'Yes. Belgium was the first in the EU, from January 2025, and the UK followed in June 2025. Both gave health and the environment as reasons.', src: 'AP · UK Government' },
+  ];
+  /* the same story as a timeline, shown at the end */
+  const ORIGIN_LINE = [
+    { y: '1963', t: 'Herbert A. Gilbert, in the U.S., patents the first idea of an e-cigarette. It is never sold.' },
+    { y: '2003', t: 'Hon Lik, a pharmacist in China, makes the e-cigarette as we know it.' },
+    { y: '2004', t: 'It goes on sale in China.' },
+    { y: '2006–2007', t: 'It reaches Europe, then the United States.' },
+    { y: '2014', t: '“Vape” becomes Oxford Dictionaries’ Word of the Year.' },
+    { y: '2017', t: 'Heated tobacco sticks go on sale in Korea.' },
+    { y: '2025', t: 'Belgium, then the UK, ban disposable vapes.' },
+    { y: 'Nowadays', t: 'About 90% of the world’s e-cigarettes are made in Shenzhen, China.' },
   ];
 
   /* 3 · match: pairs of [left, right] */
@@ -154,6 +182,7 @@
     { id: 'match', title: 'Match up', blurb: 'Pair each moment with its swap — or each myth with its fact — against the clock.', time: '1 min', ic: 'zap' },
     { id: 'balance', title: 'Would you rather', blurb: 'Eight honest either-or choices, including vape or cigarette.', time: '2 min', ic: 'shuffle' },
     { id: 'story', title: 'My vape story', blurb: 'Six taps about your first puff, your favorite flavor and what it all added up to.', time: '2 min', ic: 'vape' },
+    { id: 'origin', title: 'How did vaping begin?', blurb: 'Ten yes-or-no questions: who made the first e-cigarette, where and when, and what’s inside it.', time: '2 min', ic: 'globe' },
   ];
 
   /* little pictures for the hub cards (viewBox 0 0 120 80) */
@@ -161,6 +190,7 @@
     cards: '<rect x="30" y="16" width="58" height="42" rx="9" fill="#fff" stroke="#101614" stroke-width="2.5" transform="rotate(-9 59 37)"/><rect x="38" y="20" width="58" height="42" rx="9" fill="#A9EBCB" stroke="#101614" stroke-width="2.5" transform="rotate(5 67 41)"/><path d="M58 40q8-10 16 0t-8 12" fill="none" stroke="#101614" stroke-width="3" stroke-linecap="round"/><circle cx="66" cy="57" r="1.8" fill="#101614"/>',
     quiz: '<circle cx="38" cy="40" r="22" fill="#A9EBCB" stroke="#101614" stroke-width="2.5"/><path d="m28 41 7 7 14-16" fill="none" stroke="#101614" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="84" cy="40" r="22" fill="#FFC9BD" stroke="#101614" stroke-width="2.5"/><path d="m75 31 18 18M93 31 75 49" fill="none" stroke="#101614" stroke-width="4" stroke-linecap="round"/>',
     match: '<rect x="14" y="14" width="30" height="24" rx="7" fill="#A9EBCB" stroke="#101614" stroke-width="2.5"/><rect x="76" y="42" width="30" height="24" rx="7" fill="#A9EBCB" stroke="#101614" stroke-width="2.5"/><rect x="76" y="14" width="30" height="24" rx="7" fill="#fff" stroke="#101614" stroke-width="2.5"/><rect x="14" y="42" width="30" height="24" rx="7" fill="#fff" stroke="#101614" stroke-width="2.5"/><path d="M44 26 76 54" stroke="#FF6A4D" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 7"/>',
+    origin: '<circle cx="48" cy="42" r="24" fill="#A9EBCB" stroke="#101614" stroke-width="2.5"/><path d="M24 42h48M48 18c-9 7-9 41 0 48M48 18c9 7 9 41 0 48" fill="none" stroke="#101614" stroke-width="2" stroke-linecap="round"/><path d="M90 50c-9-10-13-16-13-22a13 13 0 0 1 26 0c0 6-4 12-13 22z" fill="#FFC9BD" stroke="#101614" stroke-width="2.5" stroke-linejoin="round"/><circle cx="90" cy="28" r="4.5" fill="#fff" stroke="#101614" stroke-width="2"/><path d="M72 66h36" stroke="#101614" stroke-width="2.5" stroke-linecap="round"/>',
     balance: '<path d="M60 22v46M40 68h40" stroke="#101614" stroke-width="3" stroke-linecap="round"/><path d="M24 30 96 22" stroke="#101614" stroke-width="3" stroke-linecap="round"/><path d="M12 40a14 8 0 0 0 28 0z" fill="#FFC9BD" stroke="#101614" stroke-width="2.5" stroke-linejoin="round"/><path d="M80 32a14 8 0 0 0 28 0z" fill="#A9EBCB" stroke="#101614" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 30 12 40M26 30l14 10M94 22 80 32M94 22l14 10" stroke="#101614" stroke-width="2" stroke-linecap="round"/>',
   };
   const hubArt = (g, p) => {
@@ -199,6 +229,7 @@
     }
     if (g.id === 'balance' && pl.balance) return t('Played {n} times', { n: pl.balance.plays || 0 });
     if (g.id === 'story' && pl.story) return t('Receipt saved');
+    if (g.id === 'origin' && pl.origin) return t('Best: {n} of {n2}', { n: pl.origin.best || 0, n2: ORIGIN.length });
     return '';
   }
   function hub(root) {
@@ -215,7 +246,7 @@
           </span>
         </a>`; })}
       </div>
-      <p class="pg-note muted small rise" style="--d:7">${icon('info')} <span>Everything here stays on your device. The facts come from public health sources — tap “Read more” in any game to see them. The games are a way to stay curious, not a test.</span></p>
+      <p class="pg-note muted small rise" style="--d:8">${icon('info')} <span>Everything here stays on your device. The facts come from public health sources — tap “Read more” in any game to see them. The games are a way to stay curious, not a test.</span></p>
     </div>`;
     return null;
   }
@@ -628,14 +659,89 @@
   }
 
   /* ====================================================================================================
+   * 6 · HOW DID VAPING BEGIN?  yes or no, in story order; each answer tells what really happened, then a timeline at the end
+   * ==================================================================================================== */
+  function originGame(root) {
+    const ui = frame(root, 'origin', 'How did vaping begin?');
+    const qs = ORIGIN;
+    const st = { i: 0, picked: null, right: 0, marks: [] };
+    const dots = () => html`<ol class="qz-dots" aria-hidden="true">${qs.map((_q, k) => html`<li class="${st.marks[k] === 1 ? 'ok' : st.marks[k] === 0 ? 'no' : k === st.i ? 'now' : ''}"></li>`)}</ol>`;
+    function draw() {
+      if (st.i >= qs.length) return done();
+      const q = qs[st.i], shown = st.picked !== null, good = shown && ((st.picked === 'yes') === q.a);
+      ui.prog.style.width = Math.round(((st.i + (shown ? 1 : 0)) / qs.length) * 100) + '%';
+      ui.meter.textContent = t('Question {n} of {n2}', { n: st.i + 1, n2: qs.length });
+      ui.stage.innerHTML = html`
+        ${dots()}
+        <div class="qz-card og-card card ${shown ? (good ? 'is-good' : 'is-bad') : ''}">
+          <p class="qz-s">${q.s}</p>
+          <div class="qz-btns">
+            <button type="button" class="qz-btn qz-true ${shown && q.a ? 'is-answer' : ''} ${st.picked === 'yes' ? 'is-picked' : ''}" data-pick="yes" ${shown ? 'disabled' : ''}>${icon('check')}<span>${t('Yes')}</span></button>
+            <button type="button" class="qz-btn qz-myth ${shown && !q.a ? 'is-answer' : ''} ${st.picked === 'no' ? 'is-picked' : ''}" data-pick="no" ${shown ? 'disabled' : ''}>${icon('x')}<span>${t('No')}</span></button>
+          </div>
+          ${shown ? html`<div class="qz-fb" role="status">
+            <b class="qz-verdict">${good ? t('Correct!') : t('Not quite.')} <span>${q.a ? t('The answer is yes.') : t('The answer is no.')}</span></b>
+            <p>${q.why}</p>
+            <div class="pg-srcline">${srcTag(q.src, q.art)}</div>
+            <div class="pg-actions"><button type="button" class="btn btn-primary" data-act="next" id="og-next">${st.i + 1 >= qs.length ? t('See the whole story') : t('Next')}</button></div>
+          </div>` : ''}
+        </div>`;
+      if (shown) { const n = u.$('#og-next', root); if (n) n.focus({ preventScroll: true }); reveal(u.$('.qz-fb', root)); }
+    }
+    function pick(v) {
+      if (st.picked !== null) return;
+      const q = qs[st.i]; st.picked = v;
+      const ok = (v === 'yes') === q.a; st.marks[st.i] = ok ? 1 : 0; if (ok) st.right++;
+      draw();
+    }
+    function done() {
+      ui.prog.style.width = '100%'; ui.meter.textContent = '';
+      const pl = store(); const prev = pl.origin || {};
+      pl.origin = { best: Math.max(prev.best || 0, st.right), plays: (prev.plays || 0) + 1 }; commit();
+      const top = st.right >= 8, mid = st.right >= 5;
+      ui.stage.innerHTML = html`<div class="pg-done card og-done">
+        <div class="qz-score" aria-label="${t('Score {n} of {n2}', { n: st.right, n2: qs.length })}"><b>${st.right}</b><span>/ ${qs.length}</span></div>
+        <h2>${top ? t('You know the story!') : mid ? t('Nice work!') : t('Now you know.')}</h2>
+        <p class="muted">${top ? t('You know where it all came from. Tell a friend one thing they didn’t know.') : mid ? t('Some of it was new, and that’s the fun part.') : t('Most people have never heard this story. Now you have.')}</p>
+        <div class="og-line">
+          <h3>${t('Vaping, from the start')}</h3>
+          <ol>${ORIGIN_LINE.map((x) => html`<li><b>${x.y}</b><span>${x.t}</span></li>`)}</ol>
+        </div>
+        <div class="pg-actions">
+          <button type="button" class="btn btn-primary" data-act="again">${t('Play again')}</button>
+          <a class="btn btn-outline" href="#/play?g=quiz">${t('Try True or myth')}</a>
+        </div>
+      </div>`;
+      if (top) burst(ui.stage);
+      ui.stage.focus({ preventScroll: true });
+    }
+    const next = () => { st.i++; st.picked = null; draw(); };
+    const onClick = (e) => {
+      const p = e.target.closest('[data-pick]'); if (p) return pick(p.dataset.pick);
+      const a = e.target.closest('[data-act]'); if (!a) return;
+      if (a.dataset.act === 'next') next();
+      else if (a.dataset.act === 'again') { Object.assign(st, { i: 0, picked: null, right: 0, marks: [] }); draw(); }
+    };
+    const onKey = (e) => {
+      if (typing(e) || e.ctrlKey || e.metaKey || st.i >= qs.length) return;
+      const k = e.key.toLowerCase();
+      if (st.picked === null) { if (k === 'y' || k === 'arrowleft') pick('yes'); else if (k === 'n' || k === 'arrowright') pick('no'); }
+      else if (k === 'arrowright' || k === 'enter') { if (k === 'enter' && e.target && e.target.closest && e.target.closest('button,a')) return; next(); }
+    };
+    root.addEventListener('click', onClick); document.addEventListener('keydown', onKey);
+    draw();
+    return () => { root.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); };
+  }
+
+  /* ====================================================================================================
    * ROUTE
    * ==================================================================================================== */
-  const GAME_FN = { cards: cardsGame, quiz: quizGame, match: matchGame, balance: balanceGame, story: storyGame };
+  const GAME_FN = { cards: cardsGame, quiz: quizGame, match: matchGame, balance: balanceGame, story: storyGame, origin: originGame };
   function page(root, _params, query) {
     const fn = GAME_FN[query.g];
     if (!fn) return hub(root);
     return fn(root, query);
   }
   B.route('/play', { layout: 'app', title: 'Mini games', auth: true, needsOnboarding: true, cls: 'v-play', page });
-  B.play = { GAMES, CARDS, QUIZ, MATCH, BALANCE, STORY: { WHEN, FIRST, SPEND, PER, WORDS } };
+  B.play = { GAMES, CARDS, QUIZ, MATCH, BALANCE, STORY: { WHEN, FIRST, SPEND, PER, WORDS }, ORIGIN, ORIGIN_LINE };
 })();
