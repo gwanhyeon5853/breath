@@ -48,7 +48,7 @@
       <header class="tp-top">
         <a href="${usr ? '#/dashboard' : '#/'}" aria-label="BREATH home">${u.logo()}</a>
         <div class="tp-top-r">
-          ${B.i18n.switcher()}
+          ${B.theme.prefs()}
           <button type="button" class="tp-leave" id="leave" title="Leaves this page right away">${icon('x')} Leave quickly</button>
         </div>
       </header>

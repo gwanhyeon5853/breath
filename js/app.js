@@ -43,13 +43,13 @@
           <a href="#/sos" class="side-sos">${icon('buoy')}<span>Craving SOS</span></a>
           <nav class="side-nav">${NAV.map((n) => html`<a href="${n.href}" data-nav="${n.href}">${icon(n.icon)}<span>${n.label}</span></a>`)}</nav>
           <div class="side-foot">
-            ${B.i18n.switcher()}
+            ${B.theme.prefs()}
             <div class="side-user"><span class="avatar">${(usr.name || 'F').trim().charAt(0).toUpperCase()}</span><div><div class="side-name">${usr.guest ? 'Guest' : usr.name}</div><div class="xs muted">${usr.guest ? 'Demo session' : 'Signed in'}</div></div></div>
             ${usr.remote ? html`<button type="button" class="tag tag-ok tag-btn" id="demo-info" title="Where is my data?">Saved to your account ${icon('info')}</button>` : html`<button type="button" class="tag tag-demo tag-btn" id="demo-info" title="What does this mean?">Demo mode · stays on this device ${icon('info')}</button>`}
           </div>
         </aside>
         <div class="content">
-          <header class="mtop"><a href="#/dashboard">${u.logo()}</a><span class="mtop-r">${B.i18n.switcher()}<a href="#/settings" class="icon-btn" aria-label="Settings">${icon('sliders')}</a></span></header>
+          <header class="mtop"><a href="#/dashboard">${u.logo()}</a><span class="mtop-r">${B.theme.prefs()}<a href="#/settings" class="icon-btn" aria-label="Settings">${icon('sliders')}</a></span></header>
           <main id="main" tabindex="-1"></main>
         </div>
         <nav class="tabbar" aria-label="Primary">

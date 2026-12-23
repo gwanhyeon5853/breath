@@ -45,8 +45,9 @@
             <span class="hint">Used only to add extra care in the coach and community. BREATH is for ages 14 and older for now.</span></div>
         </section>
 
-        <section class="card set rise" data-seg="me" style="--d:1"><h2>${icon('globe')} Language</h2>
+        <section class="card set rise" data-seg="me" style="--d:1"><h2>${icon('globe')} Language and display</h2>
           <div class="set-row"><div><b>Display language</b><p class="muted small">Changes the whole app. The coach answers in the language you write in.</p></div>${B.i18n.switcher()}</div>
+          <div class="set-row"><div><b>Display mode</b><p class="muted small">Light or dark. Saved on this device.</p></div>${B.theme.switcher()}</div>
         </section>
 
         <section class="card set rise" data-seg="me" style="--d:2"><h2>${icon('sprout')} Your plan</h2>

@@ -64,7 +64,7 @@
   function page(root, _p, query, mode) {
     root.innerHTML = html`
     <div class="au">
-      <div class="au-top">${B.i18n.switcher()}</div>
+      <div class="au-top">${B.theme.prefs()}</div>
       <main class="au-main" id="main">
         <div class="au-card">
           <div class="au-brand">

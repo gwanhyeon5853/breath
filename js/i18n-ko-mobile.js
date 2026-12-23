@@ -3,6 +3,13 @@
 (function () {
   const B = window.BREATH;
   B.i18n.add('ko', {
+    /* ---- display mode (light / dark), next to the language toggle ---- */
+    "Display mode": "화면 모드",
+    "Light mode": "라이트 모드",
+    "Dark mode": "다크 모드",
+    "Language and display": "언어와 화면",
+    "Light or dark. Saved on this device.": "밝은 화면 또는 어두운 화면. 이 기기에 저장돼요.",
+
     "My journey": "내 여정",
     "Show all {n}": "{n}개 모두 보기",
     "Show fewer": "접기",

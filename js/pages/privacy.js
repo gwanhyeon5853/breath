@@ -12,7 +12,7 @@
     const remote = B.store.remote();
     root.innerHTML = html`
     <div class="doc">
-      <header class="doc-top"><a href="#/" class="doc-logo">${u.logo()}</a><span class="tp-top-r">${B.i18n.switcher()}<a class="btn btn-ghost btn-sm" href="${B.store.user() ? '#/settings' : '#/'}">${icon('arrow-left')} Back</a></span></header>
+      <header class="doc-top"><a href="#/" class="doc-logo">${u.logo()}</a><span class="tp-top-r">${B.theme.prefs()}<a class="btn btn-ghost btn-sm" href="${B.store.user() ? '#/settings' : '#/'}">${icon('arrow-left')} Back</a></span></header>
       <main class="doc-main pv">
         <span class="tag tag-demo">Draft. To be reviewed by legal counsel before public launch.</span>
         <h1>Privacy policy</h1>
