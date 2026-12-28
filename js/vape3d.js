@@ -15,6 +15,7 @@
   const B = (window.BREATH = window.BREATH || {});
   /* where /vendor lives, found from this script's own address (the app is at /, the intro page at /about/ — a relative path would only work from one of them) */
   const VENDOR = (() => { try { return new URL('../vendor/three/', document.currentScript.src).href; } catch (e) { return 'vendor/three/'; } })();
+  const HERE = (document.currentScript && document.currentScript.src) || '';
   const TAU = Math.PI * 2, S = 0.01;                     // one flat-drawing unit = 0.01 world units
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const lerp = (a, b, f) => a + (b - a) * f;
@@ -555,5 +556,18 @@
     return api;
   }
 
-  B.vape3d = { available: canGL, mount, load: loadThree };
+  /* js/fruit3d.js (the 3D fruit beside the vape and the fruit photos on the flavour buttons): fetched once, from this script's own folder with the same version mark */
+  let fruitLoad = null;
+  function loadFruit() {
+    if (B.fruit3d) return Promise.resolve(B.fruit3d);
+    if (!fruitLoad) fruitLoad = new Promise((res, rej) => {
+      if (!HERE) { rej(new Error('no path')); return; }
+      const s = document.createElement('script'); s.src = HERE.replace(/vape3d\.js(\?.*)?$/, 'fruit3d.js$1'); s.async = true;
+      s.onload = () => (B.fruit3d ? res(B.fruit3d) : rej(new Error('fruit3d'))); s.onerror = () => { fruitLoad = null; rej(new Error('load')); };
+      document.head.appendChild(s);
+    });
+    return fruitLoad;
+  }
+
+  B.vape3d = { available: canGL, mount, load: loadThree, fruit: loadFruit };
 })();

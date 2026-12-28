@@ -87,7 +87,7 @@ html[data-theme="dark"] .au-card { box-shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 34px
 html[data-theme="dark"] .age-block { background: #2B2415; border-color: #4A3C1E; color: #EACB8C; }
 html[data-theme="dark"] .v-ob { background: radial-gradient(90% 60% at 50% -10%, #13261D 0%, var(--bg) 65%); }
 html[data-theme="dark"] .ob-prog i { background: rgba(255, 255, 255, .12); }
-html[data-theme="dark"] .ob2-stage { background: radial-gradient(ellipse 66% 42% at 50% 78%, rgba(25, 179, 116, .26), rgba(25, 179, 116, 0) 72%), radial-gradient(rgba(127, 224, 176, .1) 1.2px, transparent 1.6px) 0 0 / 22px 22px, linear-gradient(180deg, #15281F, #111B17), var(--bg); }
+html[data-theme="dark"] :is(.ob2-stage, .vs-view) { background: radial-gradient(ellipse 66% 42% at 50% 78%, rgba(25, 179, 116, .26), rgba(25, 179, 116, 0) 72%), radial-gradient(rgba(127, 224, 176, .1) 1.2px, transparent 1.6px) 0 0 / 22px 22px, linear-gradient(180deg, #15281F, #111B17), var(--bg); }
 html[data-theme="dark"] :is(.ob2-say, .ob2-say::before) { background: #212C28; }
 html[data-theme="dark"] :is(.ob-card, .ob-rand, .ob-shape-g) { background: rgba(255, 255, 255, .05); }
 html[data-theme="dark"] :is(.ob-card, .ob-rand):hover { background: rgba(255, 255, 255, .09); }
@@ -106,7 +106,6 @@ html[data-theme="dark"] .tp-safety { background: #2C2714; border-color: #4A3F1C;
 /* mobile.css and desktop.css: the bars that float over the page */
 html[data-theme="dark"] :is(.seg-bar, .vs-save, .ci-actions) { background: var(--glass); }
 html[data-theme="dark"] :is(.vs-save, .ci-actions) { box-shadow: 0 10px 30px -14px rgba(0, 0, 0, .8); }
-html[data-theme="dark"] .vs-hold { background: linear-gradient(#13231B, var(--bg)); }
 html[data-theme="dark"] .ob-foot { background: linear-gradient(to top, var(--bg) 0, var(--bg) calc(100% - 24px), rgba(14, 20, 18, 0)); }
 
 /* vape.css: my vape */
@@ -114,16 +113,14 @@ html[data-theme="dark"] .vh { background: linear-gradient(135deg, #18221E 0%, #1
 html[data-theme="dark"] :is(.vh-tag, .vh-edit, .vh-bubble, .vh-bubble::before) { background: #222D29; }
 html[data-theme="dark"] .vh-bar { background: #3A2622; box-shadow: none; }
 html[data-theme="dark"] .vh-victory-on { background: linear-gradient(135deg, #29251A 0%, #13251C 100%); }
-html[data-theme="dark"] .vs-stage { background: linear-gradient(#13231B, var(--paper-3) 70%); }
 html[data-theme="dark"] .vs-dg { background: rgba(255, 255, 255, .045); }
 html[data-theme="dark"] .vs-tile { background: #1B2420; }
 html[data-theme="dark"] .vs-tile[aria-checked="true"] { background: #1A3127; }
-html[data-theme="dark"] :is(.vs-fi, .vs-fchip[aria-pressed="true"] .vs-fi) { background: #2A3631; }
 html[data-theme="dark"] .vs-ice { background: var(--paper-3); }
 html[data-theme="dark"] .vs-ice:has(input:checked) { background: #12262E; }
-html[data-theme="dark"] .vs-ice-i { background: #163340; }
 html[data-theme="dark"] .vs-ice::after { background-color: #3A4741; }
 html[data-theme="dark"] .vh-zoom { background: rgba(34, 45, 41, .94); }
+html[data-theme="dark"] .vs-hold .vs-id { background: rgba(21, 29, 26, .86); box-shadow: 0 6px 16px -12px rgba(0, 0, 0, .8); }
 
 /* play.css: the mini games. Their chunky outlines and hard shadows were drawn in ink; in dark they use a quiet edge colour,
    while the words inside stay light. */

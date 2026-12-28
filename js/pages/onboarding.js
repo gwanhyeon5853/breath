@@ -41,19 +41,8 @@
     understand: 'Fair. Let’s get to know me properly first.',
   };
 
-  /* js/fruit3d.js lives with the intro page; here it is fetched when the 3D vape is up (same folder, same version mark as js/vape3d.js) */
-  let fruitLoad = null;
-  function loadFruit() {
-    if (B.fruit3d) return Promise.resolve(B.fruit3d);
-    if (!fruitLoad) fruitLoad = new Promise((res, rej) => {
-      const me = document.querySelector('script[src*="js/vape3d.js"]');
-      if (!me) { rej(new Error('no path')); return; }
-      const s = document.createElement('script'); s.src = me.src.replace(/vape3d\.js(\?.*)?$/, 'fruit3d.js$1'); s.async = true;
-      s.onload = () => (B.fruit3d ? res(B.fruit3d) : rej(new Error('fruit3d'))); s.onerror = () => { fruitLoad = null; rej(new Error('load')); };
-      document.head.appendChild(s);
-    });
-    return fruitLoad;
-  }
+  /* js/fruit3d.js is fetched when the 3D vape is up (js/vape3d.js knows where it lives) */
+  const loadFruit = () => (B.vape3d && B.vape3d.fruit ? B.vape3d.fruit() : Promise.reject(new Error('no 3D')));
 
   function page(root, _params, query) {
     const redo = !!query.redo;

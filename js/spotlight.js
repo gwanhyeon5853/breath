@@ -44,7 +44,7 @@
   };
 
   let spotOpen = null;
-  function spotlight({ svg, name = '', sub = '', chips = [], tint = '#19B374', flat = false, vape3d = null, fruit = null } = {}) {
+  function spotlight({ svg, name = '', sub = '', chips = [], tint = '#19B374', flat = false, vape3d = null, fruit = null, onClose = null } = {}) {
     if (spotOpen) return spotOpen;
     const calm = reduced();
     const last = document.activeElement;
@@ -71,6 +71,7 @@
     const glow = el.querySelector('.spot-glow');
     const close = () => {
       if (closed) return; closed = true; spotOpen = null; if (three) { three.destroy(); three = null; }
+      if (onClose) try { onClose(); } catch (e) { /* the caller's own business */ }
       document.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', close);
       document.body.style.overflow = prevOverflow;
       const done = () => { el.remove(); if (last && last.focus) try { last.focus({ preventScroll: true }); } catch (e) { /* noop */ } };

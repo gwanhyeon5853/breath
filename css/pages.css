@@ -126,7 +126,9 @@
 
 /* the page: your vape on a 3D stage (it stays), the speech bubble and the choices beside it (they change) */
 .ob2-main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 22px 28px 56px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 44px; align-items: start; }
-.ob2-stage { position: sticky; top: 18px; height: clamp(440px, calc(100vh - 128px), 760px); isolation: isolate; overflow: hidden; border-radius: var(--r);
+.ob2-stage { position: sticky; top: 18px; height: clamp(440px, calc(100vh - 128px), 760px); isolation: isolate; overflow: hidden; border-radius: var(--r); }
+/* the soft green room the 3D vape stands in (getting started and the My Vape preview) */
+.ob2-stage, .vs-view {
   background: radial-gradient(ellipse 66% 42% at 50% 78%, rgba(25, 179, 116, .3), rgba(25, 179, 116, 0) 72%), radial-gradient(rgba(11, 122, 75, .12) 1.2px, transparent 1.6px) 0 0 / 22px 22px, linear-gradient(180deg, rgba(169, 235, 203, .38), rgba(220, 238, 223, .18)), var(--bg); }
 .ob2-char { position: absolute; inset: 0; }
 .ob2-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; outline: none; animation: obIn .7s var(--ease) both; }

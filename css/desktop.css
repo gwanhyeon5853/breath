@@ -180,9 +180,9 @@
 
 /* ---------- My vape on a tablet: keep the preview beside the choices instead of above them ---------- */
 @media (min-width: 761px) and (max-width: 980px) {
-  .vs-grid { grid-template-columns: minmax(200px, 240px) minmax(0, 1fr); gap: 18px; }
-  .vs-stage { position: sticky; top: 84px; padding: 16px 14px; }
-  .vs-view { max-width: 190px; }
+  .vs-grid { grid-template-columns: minmax(230px, 280px) minmax(0, 1fr); gap: 18px; }
+  .vs-stage { position: sticky; top: 84px; padding: 14px; }
+  .vs-view { height: clamp(260px, 40vh, 340px); }
   .vs-bhint { display: none; }
   .vs-swatches { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
 }
