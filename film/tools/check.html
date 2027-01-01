@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>BREATH film — check</title><meta name="robots" content="noindex"></head>
+<body>
+<video id="v" muted playsinline preload="auto"></video>
+<script>
+/* BREATH film — plays the finished MP4 in Chrome and compares it with the pictures it was made from:
+ * duration, size, a handful of frames (PSNR against the rendered JPEGs), and the sound (length, loudness, where the loud moments are). */
+(function () {
+  'use strict';
+  const v = document.getElementById('v');
+  const once = (el, ev) => new Promise((r) => el.addEventListener(ev, r, { once: true }));
+  const img = async (url) => createImageBitmap(await (await fetch(url, { cache: 'no-store' })).blob());
+  function psnr(a, b) { let s = 0; for (let i = 0; i < a.length; i += 4) { for (let c = 0; c < 3; c++) { const d = a[i + c] - b[i + c]; s += d * d; } } const mse = s / (a.length / 4 * 3); return mse ? 10 * Math.log10(255 * 255 / mse) : 99; }
+  function meanRGB(a) { const m = [0, 0, 0]; for (let i = 0; i < a.length; i += 4) { m[0] += a[i]; m[1] += a[i + 1]; m[2] += a[i + 2]; } const n = a.length / 4; return m.map((x) => +(x / n).toFixed(1)); }
+  window.CHECK = {
+    async run(o) {
+      const out = {};
+      /* a blob URL, not the file's address: the little local server does not answer byte-range requests, and without them a video cannot seek */
+      v.src = URL.createObjectURL(await (await fetch(o.src, { cache: 'no-store' })).blob()); await once(v, 'loadeddata');
+      out.duration = +v.duration.toFixed(3); out.size = [v.videoWidth, v.videoHeight];
+      const W = v.videoWidth, H = v.videoHeight, cv = new OffscreenCanvas(W, H), g = cv.getContext('2d', { willReadFrequently: true });
+      let subs = {}; try { subs = await (await fetch(o.subsUrl, { cache: 'no-store' })).json(); } catch (e) { /* none */ }
+      const picks = [0.1, 0.27, 0.43, 0.61, 0.78, 0.93].map((f) => Math.min(o.frames - 1, Math.round(f * o.frames)));
+      out.frames = [];
+      for (const i of picks) {
+        if (subs[i]) continue;
+        v.currentTime = (i + 0.5) / o.fps; await once(v, 'seeked');
+        g.drawImage(v, 0, 0, W, H); const a = g.getImageData(0, 0, W, H).data;
+        const src = await img(o.frameUrl.replace('%05d', String(i).padStart(5, '0')));
+        g.drawImage(src, 0, 0, W, H); const b = g.getImageData(0, 0, W, H).data;
+        out.frames.push({ i, psnr: +psnr(a, b).toFixed(2), video: meanRGB(a), source: meanRGB(b) });
+      }
+      try {
+        const ac = new OfflineAudioContext(2, 48000, 48000);
+        const buf = await ac.decodeAudioData(await (await fetch(o.src, { cache: 'no-store' })).arrayBuffer());
+        const d0 = buf.getChannelData(0), d1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : d0;
+        let pk = 0, ss = 0; for (let i = 0; i < d0.length; i++) { const x = Math.max(Math.abs(d0[i]), Math.abs(d1[i])); if (x > pk) pk = x; ss += d0[i] * d0[i]; }
+        /* the ten loudest 50 ms windows, as times: they should sit on the film's hits */
+        const win = Math.round(buf.sampleRate * 0.05), en = [];
+        for (let s = 0; s + win <= d0.length; s += win) { let e = 0; for (let i = s; i < s + win; i++) e += d0[i] * d0[i] + d1[i] * d1[i]; en.push([s / buf.sampleRate, e]); }
+        const loud = en.slice().sort((a, b) => b[1] - a[1]).slice(0, 10).map((x) => +x[0].toFixed(2)).sort((a, b) => a - b);
+        out.audio = { duration: +buf.duration.toFixed(3), sampleRate: buf.sampleRate, channels: buf.numberOfChannels, peak: +pk.toFixed(3), rms: +Math.sqrt(ss / d0.length).toFixed(4), loudest: loud };
+      } catch (e) { out.audio = 'decode failed: ' + e; }
+      return out;
+    },
+  };
+})();
+</script>
+</body>
+</html>

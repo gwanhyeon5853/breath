@@ -1,0 +1,104 @@
+/* BREATH film — 1080 × 1920 film pixels. Nothing here animates on its own (the film is drawn one frame at a time on its own clock):
+   no CSS transitions or animations anywhere. */
+*, *::before, *::after { box-sizing: border-box; transition: none !important; animation: none !important; }
+html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+body { width: 1080px; height: 1920px; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; font-kerning: normal; }
+body.fitted { width: 100vw; height: 100vh; display: flex; align-items: flex-start; justify-content: center; background: #111; }
+
+#film {
+  position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #041A2E; color: #F0F8FA; transform-origin: 0 0;
+  font-family: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', sans-serif; font-feature-settings: 'ss06' 0;
+  contain: strict; isolation: isolate;
+}
+body.fitted #film { transform-origin: 50% 0; flex: none; }
+.sc { position: absolute; inset: 0; overflow: hidden; }
+.abs { position: absolute; }
+.full { position: absolute; inset: 0; }
+.cv { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+.center { position: absolute; left: 0; right: 0; text-align: center; }
+
+/* ---------- type ---------- */
+.hx { font-weight: 780; letter-spacing: -0.045em; line-height: 1.06; word-break: keep-all; }
+.hx.b { font-weight: 860; }
+.en { font-family: 'Space Grotesk', 'Pretendard Variable', sans-serif; letter-spacing: -0.03em; }
+.sub { font-weight: 520; letter-spacing: -0.02em; line-height: 1.35; word-break: keep-all; }
+.num { font-family: 'Space Grotesk', 'Pretendard Variable', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; font-weight: 700; }
+.ch, .wd { display: inline-block; white-space: pre; }
+.ln { display: block; white-space: nowrap; }
+.mask { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.04em 0.02em 0.1em; margin: -0.04em -0.02em -0.1em; }
+
+/* the wordmark: BREATH with a sea-green full stop */
+.mark { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
+.mark .dot { color: #36D9C6; }
+
+/* ---------- the rolling number (FL.odo) ---------- */
+/* inline-block with a hidden "0" as its strut: the number sits on the same baseline as the text around it (flex boxes with clipped columns would not) */
+.odo { display: inline-block; line-height: 1; white-space: nowrap; overflow: visible; font-variant-numeric: tabular-nums; }
+.odo-s { display: inline-block; width: 0; visibility: hidden; }
+/* each figure is clipped top and bottom only: the padding (taken back by the margin) leaves room for strokes that reach sideways, like the flag of a 1 */
+.odo-d { display: inline-block; vertical-align: top; height: 1.06em; overflow: hidden; padding: 0 0.14em; margin: 0 -0.14em; width: calc(var(--dw, 0.6em) * var(--v, 1) + 0.28em); opacity: var(--v, 1); position: relative; }
+.odo-c { display: flex; flex-direction: column; align-items: center; will-change: transform, filter; }
+.odo-n { display: block; height: 1em; line-height: 1; text-align: center; width: var(--dw, 0.6em); }
+
+/* ---------- the phone (FL.phone): a real screenshot of the app in a plain device ---------- */
+.ph { position: absolute; border-radius: calc(58px * var(--s)); background: linear-gradient(160deg, #1B2A33, #070C10 46%, #121D24); will-change: transform;
+  box-shadow: 0 calc(40px * var(--s)) calc(90px * var(--s)) rgba(0, 10, 20, 0.42), inset 0 0 0 calc(1.6px * var(--s)) rgba(255, 255, 255, 0.14); }
+.ph-s { position: absolute; inset: calc(11px * var(--s)); border-radius: calc(47px * var(--s)); overflow: hidden; background: #F4F8F9; transform: translateZ(0); }
+.ph-i { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; will-change: transform; }
+.ph-tap { position: absolute; width: calc(90px * var(--s)); height: calc(90px * var(--s)); border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.35) 45%, rgba(255, 255, 255, 0) 70%); opacity: 0; pointer-events: none; mix-blend-mode: normal; }
+.ph-g { position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) calc(var(--gx, -40%) - 18%), rgba(255, 255, 255, 0.16) var(--gx, -40%), rgba(255, 255, 255, 0) calc(var(--gx, -40%) + 18%)); }
+
+/* ---------- the 3D vape (js/vape3d.js studio canvas) ---------- */
+.v3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vhost { position: absolute; }
+
+/* ---------- texture ---------- */
+.grain { position: absolute; inset: -256px; background: url(../img/grain.png) repeat; background-size: 256px 256px; mix-blend-mode: overlay; pointer-events: none; }
+
+/* ---------- looking at it in a browser ---------- */
+.hud { position: fixed; right: 12px; bottom: 12px; z-index: 99; font: 600 13px/1 ui-monospace, Menlo, monospace; color: #9FF0E4; background: rgba(0, 0, 0, 0.6); padding: 8px 10px; border-radius: 10px; }
+body.safe #film::after { content: ''; position: absolute; z-index: 999; left: 90px; right: 90px; top: 240px; bottom: 240px; outline: 2px solid rgba(255, 80, 80, 0.8); pointer-events: none; }
+
+/* ---------- the lockup (FX.lockup): app icon + wordmark, sized by font-size ---------- */
+.lockup { position: absolute; display: flex; align-items: center; gap: 0.26em; line-height: 1; }
+.lk-i { width: 1.07em; height: 1.07em; display: block; border-radius: 0.24em; }
+.lk-w { font-size: 1em; }
+
+/* ---------- a screen of the app as a pane in 3D (FX.slab) ---------- */
+.slab { position: absolute; left: 0; top: 0; overflow: hidden; background: #0B1F2E; will-change: transform; transform-origin: 50% 50%;
+  box-shadow: 0 60px 120px rgba(2, 20, 35, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06); backface-visibility: hidden; }
+.slab-i, .slab-o { position: absolute; left: 0; top: 0; display: block; height: auto; }
+
+/* ---------- the SOS breathing circle (PARTS.orb), as in css/app.css .bcircle ---------- */
+.orb { position: absolute; left: 0; top: 0; display: grid; place-items: center; --halo: 1; }
+.orb-b { width: 100%; height: 100%; border-radius: 50%; display: grid; place-content: center; text-align: center; color: #04303D;
+  background: radial-gradient(circle at 35% 30%, #E8FBF8, #5EDFD1 55%, #14A195);
+  box-shadow: 0 0 0 calc(0.11em * 4.4) rgba(54, 217, 198, calc(0.14 * var(--halo))), 0 0 0 calc(0.26em * 4.4) rgba(54, 217, 198, calc(0.08 * var(--halo))), 0 1.2em 3.2em -0.8em rgba(54, 217, 198, calc(0.5 * var(--halo))); }
+.orb-w { font-size: 1em; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
+.orb-n { font-size: 1.5em; display: flex; justify-content: center; opacity: 0.75; margin-top: 0.05em; line-height: 1; }
+
+/* ---------- the HP line (PARTS.hp) ---------- */
+.hp { position: absolute; }
+.hp-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.35em; font-weight: 700; letter-spacing: 0.06em; color: rgba(240, 248, 250, 0.7); }
+.hp-n { color: #F0F8FA; letter-spacing: 0; display: inline-flex; align-items: baseline; }
+.hp-max { opacity: 0.7; white-space: pre; }
+.hp-bar { height: 0.36em; border-radius: 10px; background: rgba(240, 248, 250, 0.12); overflow: hidden; }
+.hp-bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #FF6A4D, #FF9C86); }
+
+/* ---------- a month of days (PARTS.days) ---------- */
+.days { position: absolute; display: grid; }
+.day { position: relative; border-radius: 10px; background: #0F3556; overflow: hidden; }
+.day-f { position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at 35% 30%, #E8FBF8, #5EDFD1 55%, #14A195); opacity: 0; }
+.day-t { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: 0.34em; font-weight: 700; }
+
+/* ---------- the HP card (PARTS.hpCard) ---------- */
+.hpc { position: absolute; left: 110px; top: 1420px; width: 840px; height: 170px; border-radius: 28px; background: rgba(240, 248, 250, 0.06); will-change: transform, opacity; }
+.hpc-d { position: absolute; left: 40px; top: 0; display: flex; align-items: baseline; white-space: nowrap; font: 700 64px/1 'Space Grotesk', sans-serif; color: #36D9C6; letter-spacing: -0.01em; }
+.hpc-dn, .hpc-day { display: inline-block; white-space: nowrap; }
+.hpc-r { position: absolute; right: 40px; top: 0; display: flex; align-items: baseline; gap: 18px; white-space: nowrap; }
+.hpc-l { font: 800 40px/1 'Pretendard Variable', sans-serif; color: #9FB8C8; }
+.hpc-n { display: inline-flex; align-items: baseline; font: 700 60px/1 'Space Grotesk', sans-serif; color: #F0F8FA; letter-spacing: -0.01em; }
+.hpc-max { white-space: pre; }
+.hpc-bar { position: absolute; left: 40px; top: 110px; width: 760px; height: 24px; border-radius: 12px; background: #16344A; overflow: hidden; }
+.hpc-bar i { display: block; height: 100%; border-radius: 12px; background: linear-gradient(90deg, #E98A73, #F2B49B); }

@@ -12,3 +12,7 @@ server/data/
 *.db
 *.db-wal
 *.db-shm
+
+# the film: rendered pictures, sound and MP4 (rebuild with film/tools/render.py), and the app screens it uses (film/tools/shots.py)
+film/out/
+film/shots/

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>BREATH — film</title>
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=1080">
+  <!-- the film's own clock must come first: every script after it sees film time, not wall-clock time -->
+  <script src="clock.js"></script>
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="film.css">
+</head>
+<body>
+  <div id="film"></div>
+  <script>window.BREATH = window.BREATH || {}; BREATH.u = { reduceMotion: function () { return false; } };</script>
+  <script src="../js/vape-art.js"></script>
+  <script src="vape3d-film.js"></script>
+  <script src="../js/fruit3d.js"></script>
+  <script src="lib.js"></script>
+  <script src="fx.js"></script>
+  <script src="engine.js"></script>
+  <script src="parts.js"></script>
+  <!-- the scenes, in film order (each file registers one or more scenes with FILM.scene) -->
+  <script src="scenes/00-grain.js"></script>
+  <script src="scenes/10-open.js"></script>
+  <script src="scenes/20-myvape.js"></script>
+  <script src="scenes/30-sos-checkin.js"></script>
+  <script src="scenes/40-coach-more.js"></script>
+  <script src="scenes/50-finale.js"></script>
+  <!-- the music and the sound effects: every cue of the film, in one place -->
+  <script src="score.js"></script>
+  <script src="sound.js"></script>
+  <script>FILM.boot();</script>
+</body>
+</html>

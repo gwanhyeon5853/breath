@@ -1,0 +1,53 @@
+# BREATH film
+
+A 34-second vertical film (1080 × 1920, 30 fps, H.264 + AAC) that introduces BREATH: what it is, its features and "My Vape", to keep
+and to show people. It is made from the app itself — the real 3D vape (a film copy of `js/vape3d.js`), real screens of the app, the
+app's fonts and colours — and its sound is synthesised from scratch (`sound.js`, with every cue in `score.js`), in the family of
+phantom.land's interface sounds but none of theirs. Nothing in the app or the about page is changed by it.
+
+The story, on a 120 BPM grid: the logo on the sea rings → "전자담배, 끊고 싶어요?" → "BREATH랑 같이 끊어 봐요." over the real home screen →
+나의 vape (shape, flavour, colour, then the fight: every vape-free day lands a hit, D-30 / 300 → D-12 / 127) → SOS breathing (the one quiet
+moment) → the daily check-in → the coach → "읽고, 풀고, 도움받고." → the 30-day grid to D-DAY → K.O. → the logo again, with
+gwanhyeon.kr/breath and "만 14세부터 쓸 수 있어요". The storyboard lives outside the repository; the scene files say what each part does.
+
+The film is **rendered**, not recorded: `index.html` can draw any moment, on its own clock (`clock.js`), so every render comes out
+the same, however slow the computer is.
+
+## Make the MP4
+
+```
+python3 film/tools/render.py all
+```
+
+That takes every picture (`film/out/frames/`), makes the sound (`film/out/sound.wav`), encodes both into
+`film/out/BREATH-film.mp4` in a headless Chrome (WebCodecs), and checks the result (plays it back and compares frames, reads the sound,
+asks macOS for its duration and codecs). `film/out/` is not committed.
+
+Needs only what is on the Mac: Python 3 and Google Chrome. The script starts its own local web server and its own headless Chrome.
+
+Steps one at a time: `render.py frames`, `render.py sound`, `render.py mp4`, `render.py check`. `sound --mix sfx` and `mp4 --mix sfx`
+make a second version with the sound effects only (no pad, no pulse): `film/out/BREATH-film-sfx.mp4`.
+A look at single moments: `render.py peek 1.5 7.2 14 --sheet film/out/peek.png`. In a browser: `film/index.html?t=12.5` (one moment),
+`?play=1` (plays roughly), `?safe=1` (shows the area Instagram's buttons leave free), `?only=<scene ids>`.
+
+The real app screens in `film/shots/` come from `python3 film/tools/shots.py dark` and `… light` (demo records, Korean, 390 × 844 at 3×).
+
+## Files
+
+| | |
+|---|---|
+| `index.html` | the film page: loads the clock, the fonts, the 3D vape, the helpers, the scenes and the score |
+| `vape3d-film.js` | the film's copy of the app's `js/vape3d.js` (made by a script from it): no vapour, no sparks, a softer floor ring and flash, quick fruit swaps, the fruit can shrink away, the camera can be held still |
+| `clock.js` | the film's clock: time, animation frames, timers and random numbers only move when the renderer says so |
+| `engine.js` | the timeline: scenes, sound cues, motion blur, getting ready, one frame at a time |
+| `lib.js`, `fx.js`, `parts.js` | helpers: easing, keyframes, text, rolling numbers; rings, tunnels, the login screen's row sweep, screens in 3D; the app's pieces (3D vape, SOS circle, HP line, days) |
+| `scenes/` | `00-grain.js` (the grain over every frame), `10-open.js` (S01–S03), `20-myvape.js` (S04–S08), `30-sos-checkin.js` (S09–S10), `40-coach-more.js` (S11–S12), `50-finale.js` (S13–S15) |
+| `score.js` | every sound cue of the film, the pulse and the pad's movement |
+| `sound.js` | every sound, made in an OfflineAudioContext, mixed to about −14 LUFS |
+| `tools/render.py` | renders, encodes, checks |
+| `tools/encode.html`, `tools/mp4.js` | the encoder (H.264 High, BT.709 limited range, AAC 192 kb/s) and a small MP4 writer (index first, edit list for the AAC priming) |
+| `tools/check.html` | plays the MP4 back in Chrome and compares it with the pictures |
+| `tools/shots.py` | takes the real app screens |
+
+In the film the 3D vape never lets out vapour and never stands beside an e-liquid bottle (`vape3d-film.js`, `parts.js`), whatever the app does.
+The letters "AI", the community tab and home's vaping-count chips never show in the film's crops of the app screens.
