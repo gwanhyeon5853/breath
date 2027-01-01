@@ -180,3 +180,11 @@ html[data-theme="dark"] .fan { background: rgba(7, 33, 55, .95); border-color: r
 html[data-theme="dark"] .fan-i { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .08); box-shadow: none; }
 html[data-theme="dark"] .fan-i:hover { background: rgba(255, 255, 255, .12); }
 html[data-theme="dark"] .fan-i .i { color: var(--green-ink); }
+
+/* search in the top bar (js/search.js) */
+html[data-theme="dark"] .srch.open .srch-f { background: #0B2A42; border-color: rgba(255, 255, 255, .09); box-shadow: 0 10px 26px -16px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .06); }
+html[data-theme="dark"] .srch:not(.open) .srch-b:hover, html[data-theme="dark"] .srch-x:hover { background: rgba(255, 255, 255, .08); }
+html[data-theme="dark"] .srch-scrim { background: rgba(0, 8, 16, .35); }
+html[data-theme="dark"] .srch-p { background: rgba(7, 33, 55, .94); border-color: rgba(255, 255, 255, .09); box-shadow: 0 30px 70px -28px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .07); }
+html[data-theme="dark"] .sr-i.on, html[data-theme="dark"] .sr-more.on, html[data-theme="dark"] .sr-more:hover { background: rgba(255, 255, 255, .09); box-shadow: none; }
+html[data-theme="dark"] .srch-p mark { background: rgba(54, 217, 198, .28); color: #fff; }

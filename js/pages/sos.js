@@ -79,8 +79,8 @@
     }
     function choose(id) { S.support = id; S.t0 = Date.now(); step3(); }
     function launch(a) {
-      if (a === 'ground' || a === 'facts') { S.support = 'activity'; S.activityId = a; S.t0 = Date.now(); S.step = 3; return activity(); }
       if (['talk', 'breathing', 'break', 'activity'].includes(a)) return choose(a);
+      if (C().ACTIVITIES.some((x) => x.id === a)) { S.support = 'activity'; S.activityId = a; S.t0 = Date.now(); S.step = 3; return activity(); }     // any quick activity (from Learn or the search)
       step2();
     }
 

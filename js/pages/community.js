@@ -117,4 +117,5 @@
   }
 
   B.route('/community', { layout: 'app', title: 'Community & Support', auth: true, needsOnboarding: true, page });
+  B.help = { KR, CRISIS, INTL };                  // the help lines, for the search in the top bar (js/search.js)
 })();
