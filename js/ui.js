@@ -113,6 +113,13 @@
         if (mt) st.setProperty('--mtop-h', mt.offsetHeight + 'px'); if (bar) st.setProperty('--seg-h', bar.offsetHeight + 'px');
       }
       root.querySelectorAll('[data-seg-go]').forEach((b) => { const sel = b.dataset.segGo === cur; b.setAttribute('aria-selected', sel ? 'true' : 'false'); b.classList.toggle('on', sel); b.tabIndex = sel ? 0 : -1; });
+      // the highlight runs to the chosen tab (and follows a finger or the mouse dragged along the row): js/fx.js
+      const sb = root.querySelector('.seg-bar');
+      if (sb && B.fx) {
+        const fits = () => sb.scrollWidth <= sb.clientWidth + 1;                 // a row too long for a small phone scrolls sideways instead
+        sb.style.touchAction = fits() ? '' : 'pan-x pan-y';
+        B.fx.lens(sb, { kind: 'seg', item: ':scope > .seg-b', active: () => sb.querySelector('.seg-b.on'), canDrag: fits }).sync();
+      }
     }
     function go(id, keepScroll) {
       if (id === cur) return; cur = id;

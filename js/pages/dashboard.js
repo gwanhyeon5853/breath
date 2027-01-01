@@ -27,7 +27,8 @@
       if (window.matchMedia && window.matchMedia('(min-width: 1160px)').matches) {
         w.style.zoom = '';
         const cs = getComputedStyle(w), nw = parseFloat(cs.getPropertyValue('--need-w')) || 0, nh = parseFloat(cs.getPropertyValue('--need-h')) || 0;
-        if (nw && nh) z = Math.max(1, Math.min(1.8, root.clientWidth / nw, window.innerHeight / nh));
+        const top = document.querySelector('.mtop'), th = top ? top.offsetHeight : 0;      // the top bar takes its share of the height
+        if (nw && nh) z = Math.max(1, Math.min(1.8, root.clientWidth / nw, (window.innerHeight - th) / nh));
       }
       w.style.zoom = z > 1.02 ? String(Math.round(z * 100) / 100) : '';
     };

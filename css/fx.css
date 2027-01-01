@@ -1,0 +1,58 @@
+/* ==========================================================================
+   BREATH — the small moving parts (js/fx.js, js/theme.js): the display switch, the text morph, the ring that becomes a checkbox.
+   App only. Loaded after shell.css.
+   ========================================================================== */
+
+/* ---------- the display switch: a glass knob with the sun or the moon. It stretches while it travels and squashes when it lands ---------- */
+.tsw { position: relative; flex: none; width: 54px; height: 30px; padding: 0; border-radius: var(--r); cursor: pointer;
+  background: rgb(var(--ink-rgb) / .08); box-shadow: inset 0 1px 2px rgb(var(--ink-rgb) / .14); transition: background-color .45s ease, box-shadow .45s ease; }
+.tsw[aria-checked="true"] { background: #0C3A5E; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35); }
+.tsw-k { position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: var(--r); display: grid; place-items: center;
+  background: linear-gradient(180deg, #FFFFFF, #EAF3F6); box-shadow: 0 2px 6px -1px rgba(6, 42, 74, .38), inset 0 1px 0 #fff, inset 0 -1px 2px rgba(6, 42, 74, .08);
+  transition: translate .56s cubic-bezier(.55, 0, .25, 1), background .45s ease; }
+.tsw[aria-checked="true"] .tsw-k { translate: 24px 0; background: linear-gradient(180deg, #EAF5F8, #BFD8E2); }
+.tsw.go .tsw-k { animation: tsw-squash .62s linear; }
+/* it stretches most in the middle of the trip, where it is fastest, and squashes when it hits the far end */
+@keyframes tsw-squash { 0% { scale: 1 1; } 18% { scale: 1.12 .92; } 46% { scale: 1.46 .76; } 74% { scale: .84 1.14; } 88% { scale: 1.05 .96; } 100% { scale: 1 1; } }
+.tsw-i { grid-area: 1 / 1; display: grid; place-items: center; transition: opacity .35s ease, filter .35s ease, rotate .5s var(--ease), scale .5s var(--ease); }
+.tsw-i .i { width: 15px; height: 15px; stroke-width: 2.2; }
+.tsw-sun { color: #E8950E; }
+.tsw-moon { color: #0C3A5E; opacity: 0; filter: blur(3px); rotate: -80deg; scale: .4; }
+.tsw[aria-checked="true"] .tsw-sun { opacity: 0; filter: blur(3px); rotate: 80deg; scale: .4; }
+.tsw[aria-checked="true"] .tsw-moon { opacity: 1; filter: blur(0); rotate: 0deg; scale: 1; }
+.tsw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* on the login page the switch sits on the dark gradient */
+.au .au-top .tsw { background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.au .au-top .tsw[aria-checked="true"] { background: rgba(255, 255, 255, .1); }
+@media (max-width: 400px) { .tsw { width: 50px; } .tsw[aria-checked="true"] .tsw-k { translate: 20px 0; } }
+@media (prefers-reduced-motion: reduce) { .tsw.go .tsw-k { animation: none; } }
+
+/* ---------- text morph: each letter is its own span; the shared ones slide, the new ones fade in (js/fx.js B.fx.morph) ---------- */
+.mo { position: relative; display: inline-block; white-space: nowrap; }
+.mo-v { display: inline-flex; }
+.mo-l { display: inline-block; white-space: pre; }
+.mo-ghost { position: absolute; pointer-events: none; white-space: pre; }
+
+/* ---------- the ring that closes, becomes a checkbox and draws its own tick (login, sign-up) ---------- */
+.rc-btn { gap: 0; }
+.rc { position: relative; display: inline-grid; place-items: center; width: 0; height: 22px; margin-right: 0; opacity: 0; overflow: visible; transition: width .32s var(--ease), margin .32s var(--ease), opacity .2s ease; }
+.rc.on { width: 22px; margin-right: 10px; opacity: 1; }
+.rc > * { grid-area: 1 / 1; }
+.rc-ring { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 15 42; transform-origin: 50% 50%; transition: stroke-dasharray .3s ease, opacity .16s ease; }
+.rc.spin .rc-ring { animation: rc-spin .75s linear infinite; }
+.rc.close .rc-ring { stroke-dasharray: 57 0; }
+@keyframes rc-spin { to { transform: rotate(360deg); } }
+.rc-box { display: block; width: 20px; height: 20px; border-radius: 50%; border: 2.4px solid currentColor; opacity: 0; }
+.rc.box .rc-ring { opacity: 0; }
+.rc.box .rc-box { opacity: 1; animation: rc-box .36s cubic-bezier(.3, 1.4, .5, 1) forwards; }
+@keyframes rc-box {
+  0% { border-radius: 50%; background: transparent; scale: 1; }
+  45% { border-radius: 7px; background: var(--mint); border-color: var(--mint); scale: .86 1.1; }
+  75% { scale: 1.08 .94; }
+  100% { border-radius: 6px; background: var(--mint); border-color: var(--mint); scale: 1; }
+}
+.rc-tick { position: relative; width: 18px; height: 18px; fill: none; stroke: #062A4A; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16; stroke-dashoffset: 16; }
+.rc.tick .rc-tick { transition: stroke-dashoffset .34s cubic-bezier(.6, 0, .3, 1); stroke-dashoffset: 0; }
+.rc-btn.rc-busy { pointer-events: none; }
+.rc-btn.rc-busy:disabled { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .rc.spin .rc-ring { animation: none; stroke-dasharray: 57 0; } .rc.box .rc-box { animation: none; border-radius: 6px; background: var(--mint); border-color: var(--mint); } }

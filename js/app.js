@@ -33,37 +33,98 @@
   ];
 
   let cleanup = null, layout = null, mainEl = null;
+  let menuOpen = false, menuOpener = null, tabLens = null, lastPlace = '';
   const app = () => document.getElementById('app');
+  const swap = (a, b) => u.raw(B.fx.swapIcons(a, b));
 
+  /* the frame of every logged-in page: one top bar (menu, logo, display toggles, settings), the frosted glass menu that slides over the page,
+     and on phones the floating tab bar. The menu opens from ≡ in the top bar (computers) or More in the tab bar (phones); both turn into ×. */
   function shell() {
     const usr = B.store.user();
+    menuOpen = false;
     app().innerHTML = html`
       <div class="shell">
-        <aside class="side" aria-label="Primary">
-          <a href="#/dashboard" class="side-logo">${u.logo()}</a>
-          <a href="#/sos" class="side-sos">${icon('buoy')}<span>Craving SOS</span></a>
-          <nav class="side-nav">${NAV.map((n) => html`<a href="${n.href}" data-nav="${n.href}">${icon(n.icon)}<span>${n.label}</span></a>`)}</nav>
-          <div class="side-foot">
-            ${B.theme.prefs()}
-            <div class="side-user"><span class="avatar">${(usr.name || 'F').trim().charAt(0).toUpperCase()}</span><div><div class="side-name">${usr.guest ? 'Guest' : usr.name}</div><div class="xs muted">${usr.guest ? 'Demo session' : 'Signed in'}</div></div></div>
-            ${usr.remote ? html`<button type="button" class="tag tag-ok tag-btn" id="demo-info" title="Where is my data?">Saved to your account ${icon('info')}</button>` : html`<button type="button" class="tag tag-demo tag-btn" id="demo-info" title="What does this mean?">Demo mode · stays on this device ${icon('info')}</button>`}
-          </div>
-        </aside>
         <div class="content">
-          <header class="mtop"><a href="#/dashboard">${u.logo()}</a><span class="mtop-r">${B.theme.prefs()}<a href="#/settings" class="icon-btn" aria-label="Settings">${icon('sliders')}</a></span></header>
+          <header class="mtop top">
+            <div class="top-l">
+              <button type="button" class="icon-btn top-menu swap" id="menu-btn" aria-expanded="false" aria-controls="gmenu" aria-label="Menu">${swap(icon('menu'), icon('x'))}</button>
+              <a href="#/dashboard" class="top-logo">${u.logo()}</a>
+            </div>
+            <div class="top-r">
+              <div class="srch" id="srch"></div>
+              <a href="#/sos" class="top-sos">${icon('buoy')}<span>Craving SOS</span></a>
+              ${B.theme.prefs()}
+              <a href="#/settings" class="icon-btn top-set swap" id="set-btn" aria-label="Settings">${swap(icon('sliders'), icon('x'))}</a>
+            </div>
+          </header>
           <main id="main" tabindex="-1"></main>
         </div>
+        <div class="gm-scrim" id="gm-scrim" aria-hidden="true"></div>
+        <nav class="gmenu" id="gmenu" aria-label="Menu" inert>
+          <a href="#/sos" class="gm-sos" data-gm>${icon('buoy')}<span>Craving SOS</span></a>
+          <div class="gm-nav">${NAV.map((n, i) => html`<a href="${n.href}" data-nav="${n.href}" data-gm style="--i:${i}">${icon(n.icon)}<span>${n.label}</span></a>`)}</div>
+          <div class="gm-foot">
+            <div class="side-user"><span class="avatar">${(usr.name || 'F').trim().charAt(0).toUpperCase()}</span><div><div class="side-name">${usr.guest ? 'Guest' : usr.name}</div><div class="xs muted">${usr.guest ? 'Demo session' : 'Signed in'}</div></div></div>
+            ${usr.remote ? html`<button type="button" class="tag tag-ok tag-btn" id="demo-info" title="Where is my data?">Saved to your account ${icon('info')}</button>` : html`<button type="button" class="tag tag-demo tag-btn" id="demo-info" title="What does this mean?">Demo mode · stays on this device ${icon('info')}</button>`}
+            <div class="gm-links"><a href="#/privacy" data-gm>${icon('shield')}<span>Privacy policy</span></a><button type="button" id="gm-out">${icon('logout')}<span>Log out</span></button></div>
+          </div>
+        </nav>
         <nav class="tabbar" aria-label="Primary">
           <a href="#/dashboard" data-nav="#/dashboard">${icon('home')}<span>Home</span></a>
           <a href="#/coach" data-nav="#/coach">${icon('chat')}<span>Coach</span></a>
           <a href="#/sos" class="tab-sos" aria-label="Craving SOS"><span class="tab-sos-btn">${icon('buoy')}</span><span>SOS</span></a>
           <a href="#/journey" data-nav="#/journey">${icon('mountain')}<span>Journey</span></a>
-          <button id="more-btn" data-nav="more">${icon('menu')}<span>More</span></button>
+          <button type="button" id="more-btn" class="swap" data-nav="more" aria-expanded="false" aria-controls="gmenu">${swap(icon('menu'), icon('x'))}<span>More</span></button>
         </nav>
       </div>`.s;
     mainEl = document.getElementById('main');
-    document.getElementById('more-btn').addEventListener('click', openMore);
-    const di = document.getElementById('demo-info'); if (di) di.addEventListener('click', explainDemo);
+    const gm = document.getElementById('gmenu');
+    document.getElementById('menu-btn').addEventListener('click', (e) => menu(!menuOpen, e.currentTarget));
+    document.getElementById('more-btn').addEventListener('click', (e) => menu(!menuOpen, e.currentTarget));
+    document.getElementById('gm-scrim').addEventListener('click', () => menu(false));
+    gm.addEventListener('click', (e) => { if (e.target.closest('[data-gm]')) menu(false, null, true); });
+    document.getElementById('gm-out').addEventListener('click', async () => { menu(false, null, true); await B.store.logout(); B.resetShell(); B.go('#/'); u.toast(B.t('You’ve been logged out.'), { icon: 'logout' }); });
+    const di = document.getElementById('demo-info'); if (di) di.addEventListener('click', () => { menu(false, null, true); explainDemo(); });
+    /* settings ↔ ×: on the settings page the same button closes it and goes back to the page before */
+    document.getElementById('set-btn').addEventListener('click', (e) => {
+      if (!/^#\/settings/.test(location.hash)) return;
+      e.preventDefault(); B.go(lastPlace || '#/dashboard');
+    });
+    const tb = u.$('.tabbar');
+    tabLens = B.fx.lens(tb, { kind: 'tab', active: () => (menuOpen ? document.getElementById('more-btn') : tb.querySelector(':scope > .active')) });
+    if (B.search && B.search.mount) B.search.mount(document.getElementById('srch'));
+  }
+  function onMenuKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); menu(false); return; }
+    if (e.key !== 'Tab') return;
+    const gm = document.getElementById('gmenu'), opener = menuOpener;
+    const f = u.$$('a, button', gm).filter((x) => x.offsetParent !== null); if (!f.length) return;
+    // Tab stays between the menu and the button that opened it
+    const ring = opener ? [opener].concat(f) : f, i = ring.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault(); ring[(i + (e.shiftKey ? ring.length - 1 : 1)) % ring.length].focus();
+  }
+  function menu(open, opener, quiet) {
+    const gm = document.getElementById('gmenu'); if (!gm || open === menuOpen) return;
+    menuOpen = open;
+    gm.parentElement.classList.toggle('gm-open', open);
+    if (open) gm.removeAttribute('inert'); else gm.setAttribute('inert', '');
+    ['menu-btn', 'more-btn'].forEach((id) => {
+      const b = document.getElementById(id); if (!b) return;
+      b.classList.toggle('on', open); b.setAttribute('aria-expanded', String(open));
+    });
+    const mb = document.getElementById('menu-btn'); if (mb) mb.setAttribute('aria-label', B.t(open ? 'Close menu' : 'Menu'));
+    if (open) {
+      menuOpener = opener || document.activeElement;
+      document.addEventListener('keydown', onMenuKey);
+      const keyboard = opener && opener.matches && opener.matches(':focus-visible');
+      if (keyboard) setTimeout(() => { const f = gm.querySelector('.gm-nav a.active') || gm.querySelector('a'); if (f) f.focus({ preventScroll: true }); }, 80);
+    } else {
+      document.removeEventListener('keydown', onMenuKey);
+      if (!quiet && menuOpener && menuOpener.focus && (gm.contains(document.activeElement) || document.activeElement === document.body)) menuOpener.focus({ preventScroll: true });
+      menuOpener = null;
+    }
+    if (tabLens) tabLens.sync();
   }
   function explainDemo() {
     if (B.store.account()) return u.modal({
@@ -89,15 +150,6 @@
       actions: [{ label: 'Privacy policy', onClick: () => { B.go('#/privacy'); } }, { label: 'Got it', kind: 'btn-primary' }],
     });
   }
-  function openMore() {
-    const items = ['#/vape', '#/play', '#/checkin', '#/learn', '#/community', '#/settings'].map((h) => NAV.find((n) => n.href === h));
-    const m = u.modal({
-      title: 'More',
-      body: html`<div class="more-list">${items.map((n) => html`<a href="${n.href}" class="more-item" data-close-more>${icon(n.icon)}<span>${n.label}</span>${icon('chevron-right')}</a>`)}<a href="#/privacy" class="more-item" data-close-more>${icon('shield')}<span>Privacy policy</span>${icon('chevron-right')}</a><button class="more-item" id="more-out">${icon('logout')}<span>Log out</span>${icon('chevron-right')}</button></div>`,
-    });
-    m.el.addEventListener('click', (e) => { if (e.target.closest('[data-close-more]')) m.close(); });
-    m.el.querySelector('#more-out').addEventListener('click', async () => { m.close(); await B.store.logout(); B.resetShell(); B.go('#/'); u.toast(B.t('You’ve been logged out.'), { icon: 'logout' }); });
-  }
   function markNav(path) {
     u.$$('[data-nav]').forEach((a) => {
       const href = a.getAttribute('data-nav');
@@ -108,6 +160,10 @@
     });
     const more = document.getElementById('more-btn');
     if (more) more.classList.toggle('active', /^\/(vape|play|checkin|learn|community|settings)/.test(path));
+    // settings ↔ ×
+    const sb = document.getElementById('set-btn'), onSet = /^\/settings/.test(path);
+    if (sb) { sb.classList.toggle('on', onSet); sb.setAttribute('aria-label', B.t(onSet ? 'Close settings' : 'Settings')); }
+    if (tabLens) tabLens.sync();
   }
 
   function render() {
@@ -132,6 +188,8 @@
     let host;
     if (route.layout === 'app') {
       if (layout !== 'app') { shell(); layout = 'app'; }
+      menu(false, null, true);
+      if (!/^\/settings/.test(path)) lastPlace = location.hash;
       host = mainEl;
       markNav(path);
     } else {

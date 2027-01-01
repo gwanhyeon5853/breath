@@ -91,10 +91,12 @@
     const fineBrowser = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;     // a keyboard is at hand: put the cursor in the first field (on a phone that would cover the card with the keyboard)
     let cur = '';
 
+    const tabBar = u.$('.au-tabs', root);
     function show(m, keepEmail, focus) {
       const email = keepEmail && u.$('#email', body) ? u.$('#email', body).value : '';
       cur = m;
       tabs.forEach((t) => { const on = t.dataset.m === m; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+      B.fx.lens(tabBar, { kind: 'pill', item: ':scope > button', active: () => tabBar.querySelector('[aria-selected="true"]') }).sync();
       body.setAttribute('aria-labelledby', 'tab-' + m);
       body.innerHTML = (m === 'signup' ? signupForm() : loginForm()).s;
       if (email) u.$('#email', body).value = email;
@@ -129,11 +131,10 @@
     if (card) { card.classList.remove('au-shake'); void card.offsetWidth; card.classList.add('au-shake'); setTimeout(() => card.classList.remove('au-shake'), 500); }
     try { err.scrollIntoView({ block: 'center', behavior: B.u.reduceMotion && B.u.reduceMotion() ? 'auto' : 'smooth' }); } catch (e) { /* old browser */ }
   };
-  /* it worked: the button turns into a check for a moment, then the next screen opens */
-  const done = (btn, label, go) => {
-    btn.classList.add('au-ok'); btn.innerHTML = icon('check') + '<span>' + u.esc(B.t(label)) + '</span>';
-    setTimeout(go, B.u.reduceMotion && B.u.reduceMotion() ? 0 : 520);
-  };
+  /* waiting: a ring turns in the button and its words change ("Log in" → "Logging in…": the shared letters slide, the rest fade in).
+     It worked: the ring closes, becomes a checkbox and draws its own tick ("Logged in"), then the next screen opens (js/fx.js) */
+  const busy = (btn, label) => { const r = B.fx.ring(btn); r.spin(B.t(label)); return r; };
+  const done = async (r, label, go) => { await r.done(B.t(label)); go(); };
 
   function wireSignup(root) {
     let age = '';
@@ -155,10 +156,11 @@
       const c2 = u.$('#consent2', root);
       if (c2 && !c2.checked) { fail('Please agree to both consents to continue.'); return; }
       goBtn.disabled = true;
+      const r = busy(goBtn, 'Creating your account…');
       try {
         await B.store.signup(Object.assign({}, fields, { consent: { privacy: true, health: c2 ? c2.checked : false } }));
-        done(goBtn, 'Account created', () => B.go('#/onboarding'));
-      } catch (ex) { err.textContent = ex.message; err.hidden = false; goBtn.disabled = false; showErr(err); }
+        await done(r, 'Account created', () => B.go('#/onboarding'));
+      } catch (ex) { r.reset(B.t('Create account')); err.textContent = ex.message; err.hidden = false; goBtn.disabled = false; showErr(err); }
     });
   }
 
@@ -167,11 +169,12 @@
     u.$('#f', root).addEventListener('submit', async (e) => {
       e.preventDefault(); err.hidden = true;
       const btn = u.$('#go', root); btn.disabled = true;
+      const r = busy(btn, 'Logging in…');
       try {
         await B.store.login(u.$('#email', root).value, u.$('#pw', root).value);
         const next = query.next && /^#\//.test(query.next) ? query.next : '#/dashboard';
-        done(btn, 'Logged in', () => B.go(B.store.p().onboarded ? next : '#/onboarding'));
-      } catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; showErr(err); }
+        await done(r, 'Logged in', () => B.go(B.store.p().onboarded ? next : '#/onboarding'));
+      } catch (ex) { r.reset(B.t('Log in')); err.textContent = ex.message; err.hidden = false; btn.disabled = false; showErr(err); }
     });
   }
 
