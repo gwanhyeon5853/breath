@@ -34,6 +34,9 @@
     return glOK && !(navigator.connection && navigator.connection.saveData);
   }
   const loadScript = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(s); });
+  /* one download per file for the whole page: the intro page's 3D stage (js/stage.js) asks for the same files, and two copies of three.js
+     racing each other would leave one of them without its add-ons */
+  const once = (key, src) => { const S = (B.__load = B.__load || {}); return S[key] || (S[key] = loadScript(src).catch((e) => { delete S[key]; throw e; })); };
   let loading = null;
   function loadThree() {
     if (window.THREE && window.THREE.RoomEnvironment) return Promise.resolve();
@@ -42,8 +45,8 @@
     console.warn = function (m) { if (typeof m === 'string' && m.indexOf('build/three') > -1) return; return warn.apply(console, arguments); };
     loading = (async () => {
       try {
-        if (!window.THREE) await loadScript(VENDOR + 'three.min.js');
-        if (!window.THREE.RoomEnvironment) await loadScript(VENDOR + 'RoomEnvironment.js');
+        if (!window.THREE) await once('three', VENDOR + 'three.min.js');
+        if (!window.THREE.RoomEnvironment) await once('room', VENDOR + 'RoomEnvironment.js');
       } finally { console.warn = warn; }
     })().catch((e) => { loading = null; throw e; });
     return loading;

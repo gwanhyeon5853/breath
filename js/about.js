@@ -85,7 +85,7 @@
   if (cfg.apiBase) els.forEach((el) => { const o = ACCT[el.dataset.i]; if (o) { el.__ko = o[0]; EN[el.dataset.i] = o[1]; } });
   const t = (key, lang) => (lang === 'en' ? EN[key] : (KO_EXTRA[key] || null));
   /* screen-reader labels: the markup holds the English text, Korean is swapped in */
-  const ARIA_KO = { 'Features': '기능', 'Steps': '단계', 'Sections': '페이지 구간', 'Page sections': '페이지 구간', 'Language': '언어', 'Type': '종류', 'Colour': '색', 'Your vape character': '내 vape 캐릭터', 'Credits': '만든 사람', 'Footer': '푸터' };
+  const ARIA_KO = { 'Features': '기능', 'Steps': '단계', 'Sections': '페이지 구간', 'Page sections': '페이지 구간', 'Language': '언어', 'Type': '종류', 'Colour': '색', 'Your vape character': '내 vape 캐릭터', 'Credits': '만든 사람', 'Footer': '푸터', "Healthy lungs and a vaper's lungs": '건강한 폐와 전자담배를 피운 폐', 'Drag to compare': '끌어서 비교하기' };
   const labelled = Array.from(document.querySelectorAll('[aria-label]')).filter((el) => ARIA_KO[el.getAttribute('aria-label')]);
   labelled.forEach((el) => { el.__en = el.getAttribute('aria-label'); });
 
@@ -100,7 +100,7 @@
     els.forEach((el) => { const v = lang === 'en' ? EN[el.dataset.i] : el.__ko; if (v != null) el.innerHTML = v; });
     labelled.forEach((el) => el.setAttribute('aria-label', lang === 'en' ? el.__en : ARIA_KO[el.__en]));
     document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-    document.title = lang === 'en' ? 'BREATH — A free web app for quitting vaping' : 'BREATH — 전자담배 끊기 도우미 소개';
+    document.title = 'BREATH';                                                             // the tab shows just the name, in both languages
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.content = lang === 'en' ? 'BREATH is a free web app for people who want to quit vaping. Turn your vape into a character you beat day by day, and tap SOS when an urge hits.' : '전자담배를 끊으려는 사람을 위한 무료 웹 도우미, BREATH. 쓰던 전담을 캐릭터로 만들어 하루씩 이겨 가고, 충동이 오면 SOS를 눌러요.';
     fillFooter();

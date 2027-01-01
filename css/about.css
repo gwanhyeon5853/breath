@@ -252,3 +252,20 @@ html[lang="ko"] .site .fx-end .fx-h-lg { line-height: 1.12; }
 .about .s-hero .s-panel > :nth-child(4) { transition-delay: .24s; }
 .about .s-hero .s-panel > :nth-child(n+5) { transition-delay: .32s; }
 html.intro-hold .about .s-hero .s-panel > * { opacity: 0; transform: translateY(26px); transition: none; }
+
+/* before · after: two pairs of 3D lungs split by a divider you drag (js/about-lungs.js). No words on purpose.
+   An opaque sheet in the page's own paper colour, so it reads like one of the 3D screens while the shared stage behind it pauses. */
+.about .s-lungs { height: 100vh; height: 100svh; min-height: 520px; background: var(--paper); border-block: 0; overflow: hidden; touch-action: pan-y; cursor: ew-resize; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.s-lungs .lg-view { position: absolute; inset: 0; }
+.s-lungs .lg-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.s-lungs .lg-div { position: absolute; top: calc(var(--hh) + 7svh); bottom: 7svh; left: calc(var(--x, .5) * 100%); width: 0; pointer-events: none; opacity: var(--a, 0); }
+.s-lungs .lg-div::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(16, 22, 20, .1), 0 0 16px rgba(16, 22, 20, .12); -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); }
+.s-lungs .lg-knob { position: absolute; left: 0; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; display: grid; place-items: center; border-radius: var(--r); background: #fff; color: var(--ink); box-shadow: 0 12px 28px -12px rgba(16, 22, 20, .5), 0 0 0 1px rgba(16, 22, 20, .06); pointer-events: auto; cursor: grab; touch-action: none; transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+.s-lungs .lg-knob svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.s-lungs.drag .lg-knob { transform: scale(1.1); cursor: grabbing; }
+.s-lungs .lg-knob:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+html.no-gl .s-lungs, .s-lungs.lg-off { display: none; }
+@media (max-width: 900px) {
+  html:not(.no-gl) .about .s-lungs { scroll-snap-align: start; scroll-snap-stop: always; }
+  .s-lungs .lg-div { top: calc(var(--hh) + 9svh); bottom: 9svh; }
+}

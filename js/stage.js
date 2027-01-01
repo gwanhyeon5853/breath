@@ -40,14 +40,17 @@
   function loadScript(src) {
     return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(s); });
   }
+  /* one download per file for the whole page (js/vape3d.js asks for the same ones): two copies of three.js racing each other would leave
+     the one that ends up as window.THREE without the add-ons loaded into the other ("RoundedBoxGeometry is not a constructor") */
+  const once = (key, src) => { const S = (B.__load = B.__load || {}); return S[key] || (S[key] = loadScript(src).catch((e) => { delete S[key]; throw e; })); };
   async function loadThree(base) {
     if (window.THREE && window.THREE.RoundedBoxGeometry && window.THREE.RoomEnvironment) return;
     const warn = console.warn;                                   // three r159's classic build prints a deprecation note on load; it is harmless
     console.warn = function (m) { if (typeof m === 'string' && m.indexOf('build/three') > -1) return; return warn.apply(console, arguments); };
     try {
-      if (!window.THREE) await loadScript(base + 'vendor/three/three.min.js');
-      if (!window.THREE.RoundedBoxGeometry) await loadScript(base + 'vendor/three/RoundedBoxGeometry.js');
-      if (!window.THREE.RoomEnvironment) await loadScript(base + 'vendor/three/RoomEnvironment.js');
+      if (!window.THREE) await once('three', base + 'vendor/three/three.min.js');
+      if (!window.THREE.RoundedBoxGeometry) await once('rbox', base + 'vendor/three/RoundedBoxGeometry.js');
+      if (!window.THREE.RoomEnvironment) await once('room', base + 'vendor/three/RoomEnvironment.js');
     } finally { console.warn = warn; }
   }
 
