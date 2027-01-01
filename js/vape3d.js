@@ -299,7 +299,7 @@
     const FOV = 30, camera = new T.PerspectiveCamera(FOV, 1, 0.1, 60);
     scene.add(new T.HemisphereLight(0xffffff, 0xd9cdb8, 0.55));
     const key = new T.DirectionalLight(0xffffff, 1.05); key.position.set(2.4, 3.6, 5); scene.add(key);
-    const rim = new T.DirectionalLight(new T.Color(o.tint || '#19B374').lerp(new T.Color(0xffffff), 0.45), 0.9); rim.position.set(-4, 2, -3.5); scene.add(rim);
+    const rim = new T.DirectionalLight(new T.Color(o.tint || B.tint || '#19B374').lerp(new T.Color(0xffffff), 0.45), 0.9); rim.position.set(-4, 2, -3.5); scene.add(rim);
     const rig = new T.Group(), holder = new T.Group(); holder.add(built.model); rig.add(holder); scene.add(rig);
 
     /* the soft shadow on the floor, computed in a shader */
@@ -309,10 +309,10 @@
       fragmentShader: 'varying vec2 vUv; uniform float uOp; void main(){ float r=length(vUv-0.5)*2.0; float a=pow(1.0-smoothstep(0.0,1.0,r),1.6)*uOp; gl_FragColor=vec4(0.0,0.0,0.0,a); \n#include <colorspace_fragment>\n}',
     }));
     shadow.renderOrder = 0; scene.add(shadow);
-    const ring = new T.Mesh(new T.RingGeometry(0.92, 1, 72).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: new T.Color(o.tint || '#19B374').lerp(new T.Color(0xffffff), 0.5), transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
+    const ring = new T.Mesh(new T.RingGeometry(0.92, 1, 72).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: new T.Color(o.tint || B.tint || '#19B374').lerp(new T.Color(0xffffff), 0.5), transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
     ring.visible = false; scene.add(ring);
     const sparks = particles(T, 220, true, true), mist = particles(T, 40, false, true); scene.add(mist.pts); scene.add(sparks.pts);
-    const pal = ['#FFFFFF', '#FFD166', o.tint || '#19B374', B.vapeArt.mix(m.liquid, '#ffffff', 0.35), '#FF6A4D'].map((h) => new T.Color(h));
+    const pal = ['#FFFFFF', '#FFD166', o.tint || B.tint || '#19B374', B.vapeArt.mix(m.liquid, '#ffffff', 0.35), '#FF6A4D'].map((h) => new T.Color(h));
     const hitPal = ['#FFFFFF', '#FFD166', '#FF6A4D', '#FF9680'].map((h) => new T.Color(h));
 
     /* camera: fit the whole model in the middle ~72% of the canvas height (the studio also leaves room for the fruit beside it and follows the canvas shape) */

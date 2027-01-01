@@ -34,9 +34,9 @@
 
       // soft outer glow
       let g = ctx.createRadialGradient(cx, cy, base * 0.1, cx, cy, base * 1.05);
-      g.addColorStop(0, 'rgba(119,185,149,' + (0.22 + v * 0.14) + ')');
-      g.addColorStop(0.55, 'rgba(119,185,149,0.06)');
-      g.addColorStop(1, 'rgba(119,185,149,0)');
+      g.addColorStop(0, 'rgba(54,217,198,' + (0.2 + v * 0.13) + ')');
+      g.addColorStop(0.55, 'rgba(54,217,198,0.06)');
+      g.addColorStop(1, 'rgba(54,217,198,0)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 
       // morphing rings
@@ -56,19 +56,19 @@
           i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
         }
         ctx.closePath();
-        ctx.strokeStyle = `rgba(${150 + k * 8},${211 - k * 4},${178 - k * 2},${0.5 - f * 0.34})`;
+        ctx.strokeStyle = `rgba(${70 + k * 10},${205 - k * 4},${196 - k * 2},${0.5 - f * 0.34})`;
         ctx.lineWidth = 1.2;
         ctx.stroke();
-        if (k === 1 || k === 3) { ctx.fillStyle = `rgba(119,185,149,${0.035 + v * 0.025})`; ctx.fill(); }
+        if (k === 1 || k === 3) { ctx.fillStyle = `rgba(54,217,198,${0.035 + v * 0.025})`; ctx.fill(); }
       }
       ctx.globalCompositeOperation = 'source-over';
 
       // luminous core
       const cr = base * 0.34 * s;
       g = ctx.createRadialGradient(cx - cr * 0.25, cy - cr * 0.3, cr * 0.1, cx, cy, cr);
-      g.addColorStop(0, '#E9F7EE'); g.addColorStop(0.45, '#7FE0B0'); g.addColorStop(1, '#4F9A75');
+      g.addColorStop(0, '#E8FBF8'); g.addColorStop(0.45, '#5EDFD1'); g.addColorStop(1, '#0D7F7B');
       ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fillStyle = g;
-      ctx.shadowColor = 'rgba(159,211,178,0.55)'; ctx.shadowBlur = 40 + v * 30; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.shadowColor = 'rgba(94,223,209,0.5)'; ctx.shadowBlur = 40 + v * 30; ctx.fill(); ctx.shadowBlur = 0;
 
       // drifting particles
       if (!still) {
@@ -77,7 +77,7 @@
           const rr = base * (0.55 + ((i * 37) % 50) / 100) * (0.95 + v * 0.1);
           const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr * 0.96;
           ctx.beginPath(); ctx.arc(x, y, 1 + (i % 3) * 0.6, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(216,235,221,${0.15 + 0.35 * Math.abs(Math.sin(T * 0.5 + i))})`; ctx.fill();
+          ctx.fillStyle = `rgba(206,242,238,${0.15 + 0.35 * Math.abs(Math.sin(T * 0.5 + i))})`; ctx.fill();
         }
       }
       if (running) raf = requestAnimationFrame(frame);

@@ -68,10 +68,11 @@
       <main class="au-main" id="main">
         <div class="au-card">
           <div class="au-brand">
-            <span class="au-mark" aria-hidden="true"><img src="img/brand/favicon.svg" alt="" width="56" height="56"></span>
+            <span class="au-mark" aria-hidden="true"><img src="img/brand/mark-sea.svg" alt="" width="56" height="56"></span>
             <b>BREATH<i>.</i></b>
             <p class="au-tag">A companion for quitting vaping</p>
           </div>
+          <div class="au-sheet">
           <div class="seg au-tabs" role="tablist" aria-label="Log in or create an account">
             <button type="button" role="tab" id="tab-login" aria-controls="au-body" data-m="login">Log in</button>
             <button type="button" role="tab" id="tab-signup" aria-controls="au-body" data-m="signup">Create account</button>
@@ -79,6 +80,7 @@
           <div class="au-body" id="au-body" role="tabpanel"></div>
           <div class="auth-or"><span>or</span></div>
           <button class="btn btn-outline btn-block" id="guest" type="button">Explore the demo without an account</button>
+          </div>
         </div>
         <p class="au-age"><b>14+</b><span>BREATH is for ages 14 and older for now.</span></p>
       </main>

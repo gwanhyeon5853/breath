@@ -116,7 +116,7 @@
       if (v3 || v3Busy || v3Fail) return;
       if (!(B.vape3d && B.vape3d.available())) { v3Fail = true; return; }
       v3Busy = true;
-      B.vape3d.mount({ host: charEl, opts: look(), tint: '#19B374', studio: true, className: 'ob2-canvas', calm: u.reduceMotion(), isAlive: () => alive }).then((api) => {
+      B.vape3d.mount({ host: charEl, opts: look(), tint: B.tint || '#19B374', studio: true, className: 'ob2-canvas', calm: u.reduceMotion(), isAlive: () => alive }).then((api) => {
         v3Busy = false;
         if (!api) { v3Fail = true; return; }
         if (!alive) { api.destroy(); return; }

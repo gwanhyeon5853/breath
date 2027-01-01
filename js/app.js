@@ -3,6 +3,7 @@
   const B = window.BREATH;
   const u = B.u;
   const { html, icon } = u;
+  B.tint = '#36D9C6';          // the app's accent light for the 3D scenes and the confetti (turquoise; the about page keeps its green)
 
   const routes = [];
   B.route = (path, opts) => {

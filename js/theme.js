@@ -6,7 +6,7 @@
 (function () {
   const B = window.BREATH;
   const KEY = 'breath.theme';
-  const BAR = { light: '#F3F5F3', dark: '#0E1412' }; // the browser bar colour on phones (meta theme-color)
+  const BAR = { light: '#EEF3F5', dark: '#041A2B' }; // the browser bar colour on phones (meta theme-color)
   const root = document.documentElement;
   let mode = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 

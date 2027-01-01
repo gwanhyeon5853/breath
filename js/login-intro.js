@@ -18,7 +18,7 @@
   if (!html.classList.contains('li-on')) { cv.parentNode.removeChild(cv); return; }
   const g = cv.getContext && cv.getContext('2d');
 
-  const TAU = Math.PI * 2, BG = '#0F1D18', INK = '#F2F8F2', DOT = '#19B374';
+  const TAU = Math.PI * 2, BG = '#062A4A', INK = '#F0F8FA', DOT = '#36D9C6';
   const A0 = 0.1, SPA = 0.26, DURA = 0.58;        // the word flows in: first row starts at A0, the last SPA later, each takes DURA (seconds)
   const AUTO = 1.02;                              // then the sweep starts by itself
   let SPB = 0.32, DURB = 0.64;                    // the sweep: spread of the start moments, and how long each row takes

@@ -10,8 +10,8 @@
     const r = (size - stroke) / 2, circ = 2 * Math.PI * r, off = circ * (1 - u.clamp(pct, 0, 1));
     return html`<div class="ring" style="width:${size}px;height:${size}px" role="img" aria-label="${label || Math.round(pct * 100) + '% of goal'}">
       <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
-        <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7FE0B0"/><stop offset="1" stop-color="#5FA882"/></linearGradient></defs>
-        <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--ring-track, #E4EAE3)" stroke-width="${stroke}"/>
+        <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36D9C6"/><stop offset="1" stop-color="#0D7F7B"/></linearGradient></defs>
+        <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--ring-track, var(--well))" stroke-width="${stroke}"/>
         <circle class="ring-fg" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="url(#rg)" stroke-width="${stroke}" stroke-linecap="round"
           stroke-dasharray="${circ.toFixed(1)}" style="--c:${circ.toFixed(1)};--o:${off.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
       </svg>

@@ -1,0 +1,56 @@
+/* ==========================================================================
+   BREATH — the app's colours: the sea. Turquoise #36D9C6, teal #0D7F7B and navy #062A4A on a cool pale paper,
+   with a fine grain (img/grain.png) over the deep gradients so they feel printed rather than flat.
+   Loaded by the app only (index.html), after the other styles and before theme-dark.css: the about page keeps its green.
+   Dark mode values for the same names: css/theme-dark.css.
+   ========================================================================== */
+:root {
+  --paper: #EEF3F5;
+  --paper-2: #E0E9EC;
+  --paper-3: #FAFCFD;
+  --ink: #0B2131;
+  --ink-2: #22394A;
+
+  --green: #0D7F7B;          /* the accent fill: teal (white text on it reads at 4.8:1) */
+  --green-ink: #0A6E6A;      /* teal as text on paper (5.4:1) */
+  --mint: #36D9C6;           /* turquoise: highlights, and the accent on navy */
+  --mint-soft: #D5F1EE;
+  --forest: #062A4A;         /* navy: dark scenes */
+
+  --muted: #5A6B75;
+  --muted-2: #41535E;
+  --dark: #062A4A;
+  --dark-2: #0A3658;
+  --dark-3: #0E4468;
+  --line: #D3DEE3;
+  --line-2: #BBCAD1;
+
+  --m-great: #0D7F7B;
+  --m-good: #7FD3C9;
+
+  --on-dark: #E6F2F6;
+  --on-dark-muted: #9DB7C4;
+  --accent-on-dark: #36D9C6;
+
+  --accent-rgb: 13 127 123;
+  --glow-rgb: 54 217 198;
+  --ink-rgb: 11 33 49;
+  --on-accent: #FFFFFF;
+  --well: #E3EBEE;
+  --btn: #062A4A;            /* the main button: navy */
+  --btn-hover: #0C3C63;
+  --vh-wash: #E7F5F5;
+  --vs-on: #EDF8F7;
+
+  --shadow-sm: 0 1px 0 rgba(6, 42, 74, .05);
+  --shadow-md: 0 1px 0 rgba(6, 42, 74, .05), 0 14px 30px -20px rgba(6, 42, 74, .32);
+}
+
+/* the app's page: a soft turquoise light in the top corner and a very fine grain over the whole paper (fixed, so it does not move while scrolling) */
+.shell { position: relative; isolation: isolate; }
+.shell::before, .shell::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.shell::before { background: radial-gradient(70% 55% at 100% 0%, rgba(54, 217, 198, .16), rgba(54, 217, 198, 0) 70%), radial-gradient(60% 45% at 0% 100%, rgba(13, 127, 123, .07), rgba(13, 127, 123, 0) 70%); }
+.shell::after { background: url(../img/grain.png) 0 0 / 128px 128px; opacity: .32; }
+
+/* the login page: the card floats on the deep sea gradient */
+.au { background: url(../img/grain.png) 0 0 / 128px 128px, radial-gradient(70% 60% at 88% 8%, rgba(54, 217, 198, .62), rgba(54, 217, 198, 0) 62%), radial-gradient(80% 70% at 6% 96%, rgba(13, 127, 123, .7), rgba(13, 127, 123, 0) 64%), linear-gradient(165deg, #0A3B5E 0%, #062A4A 52%, #041E36 100%); background-color: #062A4A; }

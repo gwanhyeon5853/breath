@@ -167,7 +167,7 @@
     function mount3d() {
       if (v3 || v3Busy || v3Fail || !(B.vape3d && B.vape3d.available())) return;
       v3Busy = true; dirty = false;
-      B.vape3d.mount({ host: charEl, opts: opts({ anim: false }), tint: '#19B374', studio: true, className: 'vs-canvas', calm: u.reduceMotion(), isAlive: () => alive }).then((api) => {
+      B.vape3d.mount({ host: charEl, opts: opts({ anim: false }), tint: B.tint || '#19B374', studio: true, className: 'vs-canvas', calm: u.reduceMotion(), isAlive: () => alive }).then((api) => {
         v3Busy = false;
         if (!api) { v3Fail = true; return; }
         if (!alive) { api.destroy(); return; }

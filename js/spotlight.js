@@ -44,13 +44,13 @@
   };
 
   let spotOpen = null;
-  function spotlight({ svg, name = '', sub = '', chips = [], tint = '#19B374', flat = false, vape3d = null, fruit = null, onClose = null } = {}) {
+  function spotlight({ svg, name = '', sub = '', chips = [], tint = B.tint || '#19B374', flat = false, vape3d = null, fruit = null, onClose = null } = {}) {
     if (spotOpen) return spotOpen;
     const calm = reduced();
     const last = document.activeElement;
     const el = document.createElement('div');
     el.className = 'spot' + (flat ? ' spot-flat' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('Your vape, up close'));
-    el.style.setProperty('--tint', /^#[0-9a-f]{3,8}$/i.test(tint) ? tint : '#19B374');
+    el.style.setProperty('--tint', /^#[0-9a-f]{3,8}$/i.test(tint) ? tint : (B.tint || '#19B374'));
     el.innerHTML =
       '<button type="button" class="spot-x" aria-label="' + esc(t('Close')) + '" data-close>' + X + '</button>' +
       '<div class="spot-glow" aria-hidden="true"></div>' +
@@ -89,7 +89,7 @@
       if (three) { three.tap(); return; }
       if (calm) return;
       ch.classList.remove('bump'); void ch.offsetWidth; ch.classList.add('bump');
-      const cols = ['#FFFFFF', '#19B374', '#FF6A4D', '#FFD166', 'var(--tint)'];
+      const cols = ['#FFFFFF', B.tint || '#19B374', '#FF6A4D', '#FFD166', 'var(--tint)'];
       for (let i = 0; i < 9; i++) {
         const sp = document.createElement('i'); sp.className = 'spot-sp'; sp.setAttribute('aria-hidden', 'true');
         const ang = (Math.PI * 2 * i) / 9 + Math.random() * .5, dist = 90 + Math.random() * 70;

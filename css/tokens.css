@@ -44,6 +44,13 @@
   --on-dark-muted: #9FB2A8;
   --accent-on-dark: #7FE0B0;
 
+  /* the same colours as numbers, for see-through tints: rgb(var(--accent-rgb) / .2) */
+  --accent-rgb: 25 179 116;   /* focus rings and chosen outlines */
+  --glow-rgb: 25 179 116;     /* soft light under a character, halos */
+  --ink-rgb: 16 22 20;        /* hover washes and quiet tracks */
+  --on-accent: #0E1F19;       /* an icon or number on an accent fill */
+  --well: #EDF0EC;            /* the sunken track behind segmented tabs and bars */
+
   /* one corner rounding for every component (buttons, cards, inputs, chips, icon tiles, menus) */
   --r: 10px;           /* small enough that even a 28px tag keeps visible corners, so tags, chips, buttons and cards all read as the same shape */
   --r-xs: var(--r);

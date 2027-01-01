@@ -8,7 +8,7 @@
 #li { display: none; }
 html.li-on #li {
   display: block; position: fixed; inset: 0; z-index: 9999; width: 100%; height: 100%;
-  background: #0F1D18; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent;
+  background: #062A4A; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent;
   animation: liKill 0s linear 6.5s forwards;                       /* last resort: if the script never finishes, the screen still clears by itself */
 }
 html.li-on #li.drawn { background: transparent; }
