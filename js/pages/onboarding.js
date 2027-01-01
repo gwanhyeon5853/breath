@@ -433,7 +433,7 @@
               <button role="radio" data-v="date" aria-pressed="${u.tf(startChoice === 'date')}">Pick a date</button>
               <button role="radio" data-v="later" aria-pressed="${u.tf(startChoice === 'later')}">Not yet</button>
             </div>
-            <div id="date-wrap" ${startChoice === 'date' ? '' : 'hidden'} style="margin-top:12px;max-width:260px"><input type="date" class="input" id="date" value="${startDate}" aria-label="Quit date"></div>
+            <div id="date-wrap" ${startChoice === 'date' ? '' : 'hidden'} style="margin-top:12px;max-width:340px"><div id="date" aria-label="Quit date"></div></div>
             <div class="label" style="margin-top:22px">A first goal <span class="muted" style="font-weight:400">(you can change it any time)</span></div>
             <div class="chips" id="goals" role="radiogroup" aria-label="Goal in days">${[7, 14, 30, 60, 90].map((n) => html`<button class="chip" role="radio" data-d="${n}" aria-pressed="${u.tf(goal === n)}">${n} days</button>`)}</div>
           </div>`}
@@ -445,8 +445,16 @@
           const b = e.target.closest('[data-v]'); if (!b) return; startChoice = b.dataset.v;
           u.$$('#start button', panel).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
           u.$('#date-wrap', panel).hidden = startChoice !== 'date';
+          pickDate();
         });
-        u.$('#date', panel).addEventListener('change', (e) => { startDate = e.target.value || u.today(); });
+        /* the date on three wheels (js/odometer.js), made the first time the wheels can be seen */
+        let dp = null;
+        const pickDate = () => {
+          if (dp || startChoice !== 'date') return;
+          const t = u.today();
+          dp = B.fx.datePick(u.$('#date', panel), { value: startDate, min: u.addDays(t, -365 * 5), max: u.addDays(t, 365), onChange: (k) => { startDate = k; } });
+        };
+        pickDate();
         u.$('#goals', panel).addEventListener('click', (e) => {
           const b = e.target.closest('[data-d]'); if (!b) return; goal = +b.dataset.d;
           u.$$('#goals .chip', panel).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));

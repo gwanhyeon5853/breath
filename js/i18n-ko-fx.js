@@ -95,5 +95,18 @@
     "dark mode light mode night theme display screen": "다크 모드 라이트 모드 밤 어둡게 밝게 테마 화면",
     "Switch between Korean and English.": "한국어와 영어를 바꿔요.",
     "language korean english 한국어 영어": "언어 한국어 영어 국문 영문",
+
+    /* ---- the journey dialog: date wheels and rolling numbers (js/flows.js, js/odometer.js) ---- */
+    "Year": "연도",
+    "Month": "월",
+    "Day": "일",
+    "Not decided yet": "아직 안 정했어요",
+    "Starting today": "오늘부터 시작해요",
+    "{n} days vape-free so far": "안 피운 지 {n}일",
+    "{n} day vape-free so far": "안 피운 지 {n}일",
+    "Starts in {n} days": "{n}일 뒤 시작",
+    "Starts in {n} day": "{n}일 뒤 시작",
+    "Type the goal in days": "목표 일수 직접 적기",
+    "Type the weekly amount": "일주일 금액 직접 적기",
   });
 })();
