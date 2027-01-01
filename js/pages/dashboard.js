@@ -27,6 +27,7 @@
       { href: '#/vape', icon: 'vape', label: 'My Vape' },
       { href: '#/learn', icon: 'book', label: 'Learn & Discover' },
       { href: '#/community', icon: 'users', label: 'Support' },
+      { href: '#/teens', icon: 'sprout', label: 'Teen guide' },
     ];
     let fanApi = null;
     /* computers: on a big window the whole Home scales up (CSS `zoom`) so the character and the buttons fill the space instead of sitting in
@@ -294,7 +295,6 @@
         </header>
         ${seg.bar()}
 
-        ${usr.ageGroup === 'under18' ? html`<div class="banner rise" data-seg="today" style="--d:1">${icon('users')}<div><b>Does asking for help feel awkward?</b><span class="muted small"> That’s really common. Here’s how to start quietly, and what to say when you’re ready.</span></div><a class="btn btn-sm btn-dark" href="#/teens">Teen guide</a></div>` : ''}
         ${showReminder && !hasVape ? html`<div class="banner rise" data-seg="today" style="--d:1">${icon('calendar-check')}<div><b>Time for your daily check-in</b><span class="muted small"> It only takes thirty seconds.</span></div><a class="btn btn-sm btn-dark" href="#/checkin">Check in</a></div>` : ''}
 
         <section class="card vh rise ${hasVape ? '' : 'vh-none'}" data-seg="today" style="--d:1" id="vh" aria-label="${hasVape ? 'Your vape character' : 'Meet your vape'}">${heroInner()}</section>
@@ -357,11 +357,11 @@
               </div>
             </section>
 
-            <section class="card card-soft rise" data-seg="journey" style="--d:4" aria-label="Insight">
+            <section class="card card-soft rise" data-seg="journey" style="--d:4" aria-label="Insight" data-find="insight">
               ${ins.list.length ? html`<div class="insight-top">${icon(ins.list[0].icon)}<span class="card-title" style="color:var(--accent-ink)">Insight</span></div><p class="insight-text">${ins.list[0].text}</p><p class="xs" style="color:var(--accent-ink)">${ins.list[0].evidence}</p><a class="link small" href="#/journey">See all insights ${icon('arrow-right')}</a>`
                 : html`<div class="insight-top">${icon('bulb')}<span class="card-title" style="color:var(--accent-ink)">Insights</span></div><p class="insight-text">${ins.total >= 3 ? 'Keep checking in — patterns will appear as you log cravings and what helps.' : `Check in ${ins.needed} more ${ins.needed === 1 ? 'time' : 'times'} and BREATH will start showing your patterns.`}</p><p class="xs" style="color:var(--accent-ink)">Insights only use what you record.</p>`}
             </section>
-            ${fact ? html`<section class="card fact-card rise" data-seg="journey" style="--d:5" aria-label="Did you know?">
+            ${fact ? html`<section class="card fact-card rise" data-seg="journey" style="--d:5" aria-label="Did you know?" data-find="fact">
               <div class="insight-top">${icon('info')}<span class="card-title">Did you know?</span></div>
               <p class="fact-text">${fact.text}</p>
               <p class="xs muted">Source: ${fact.src}</p>

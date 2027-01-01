@@ -58,26 +58,26 @@
     const TABS = [['help', 'Expert resources', 'steth'], ['cheer', 'Encouragement', 'sun'], ['story', 'Personal stories', 'pen'], ['anon', 'Anonymous support', 'users']];
     function body() {
       if (tab === 'help') return html`
-        <div class="res-sec"><h2>Talk to a person</h2><p class="muted">BREATH is a self-help tool. Trained counselors can offer what an app can’t.</p><div class="res-list">${KR.map(card)}</div></div>
-        <div class="res-sec card"><h2>Too embarrassed to ask for help?</h2><p class="muted">Lots of teens feel this way. The teen guide shows how to start in private, who you could tell and exactly what you could say.</p><a class="btn btn-primary" href="#/teens">Open the teen guide ${icon('arrow-right')}</a></div>
-        <div class="res-sec"><h2>If you’re struggling emotionally</h2><div class="res-list">${CRISIS.map(card)}</div></div>
-        <div class="res-sec card"><h2>Preparing for a conversation</h2><p class="muted">Bring a short summary of your own records to a counselor or doctor. It’s created on this device and only shared if you copy it.</p>
+        <div class="res-sec" data-find="talk"><h2>Talk to a person</h2><p class="muted">BREATH is a self-help tool. Trained counselors can offer what an app can’t.</p><div class="res-list">${KR.map(card)}</div></div>
+        <div class="res-sec card" data-find="teen"><h2>Too embarrassed to ask for help?</h2><p class="muted">Lots of teens feel this way. The teen guide shows how to start in private, who you could tell and exactly what you could say.</p><a class="btn btn-primary" href="#/teens">Open the teen guide ${icon('arrow-right')}</a></div>
+        <div class="res-sec" data-find="crisis"><h2>If you’re struggling emotionally</h2><div class="res-list">${CRISIS.map(card)}</div></div>
+        <div class="res-sec card" data-find="prepare"><h2>Preparing for a conversation</h2><p class="muted">Bring a short summary of your own records to a counselor or doctor. It’s created on this device and only shared if you copy it.</p>
           <ul class="ask">${ASK.map((q) => html`<li>${icon('message')}<span>${q}</span></li>`)}</ul><button class="btn btn-primary" id="summary">${icon('file')} Create my summary</button></div>
-        <div class="res-sec"><h2>Outside Korea</h2><div class="res-list">${INTL.map((r) => html`<div class="res"><div class="res-b"><b>${r.t}</b><p class="muted small">${r.d}</p></div><a class="btn btn-outline btn-sm" href="${r.href}" target="_blank" rel="noopener noreferrer">Visit ${icon('external')}</a></div>`)}</div></div>`;
+        <div class="res-sec" data-find="intl"><h2>Outside Korea</h2><div class="res-list">${INTL.map((r) => html`<div class="res"><div class="res-b"><b>${r.t}</b><p class="muted small">${r.d}</p></div><a class="btn btn-outline btn-sm" href="${r.href}" target="_blank" rel="noopener noreferrer">Visit ${icon('external')}</a></div>`)}</div></div>`;
       if (tab === 'cheer') {
         const earned = B.stats.BADGES.filter((b) => p.badges[b.id]);
         return html`
         <div class="cheer card card-dark"><div class="cheer-q">“${C().ENCOURAGEMENTS[encIdx]}”</div><button class="btn btn-outline btn-sm" id="another">${icon('refresh')} Another</button></div>
-        <div class="res-sec"><h2>Moments worth celebrating</h2>
+        <div class="res-sec" data-find="moments"><h2>Moments worth celebrating</h2>
           ${earned.length ? html`<div class="badges">${earned.map((b) => B.ui.badgeCard(b, p.badges[b.id]))}</div>` : html`<p class="muted">Your first badge is closer than you think — a single check-in is enough.</p>`}</div>
-        <div class="res-sec card card-soft"><h2>Support from people around you</h2><p>Choose someone calm and non-judgmental and tell them how to help: “I don’t need advice — could you check in on me on Friday night?” <a class="link" href="#/learn/stay-tell">Read more ${icon('arrow-right')}</a></p></div>`;
+        <div class="res-sec card card-soft" data-find="people"><h2>Support from people around you</h2><p>Choose someone calm and non-judgmental and tell them how to help: “I don’t need advice — could you check in on me on Friday night?” <a class="link" href="#/learn/stay-tell">Read more ${icon('arrow-right')}</a></p></div>`;
       }
       if (tab === 'story') return html`
-        <div class="res-sec card"><div class="sec-row"><h2>Your reasons</h2><button class="btn btn-outline btn-sm" id="add">${icon('plus')} Add</button></div>
+        <div class="res-sec card" data-find="reasons"><div class="sec-row"><h2>Your reasons</h2><button class="btn btn-outline btn-sm" id="add">${icon('plus')} Add</button></div>
           ${p.reasons.length ? html`<ul class="reasons">${p.reasons.map((r, i) => html`<li><span>${r}</span><button class="icon-btn" data-del="${i}" aria-label="Remove reason">${icon('trash')}</button></li>`)}</ul>` : html`<p class="muted">Write one honest sentence about why this matters. It will show up in SOS when you need it.</p>`}
         </div>
-        <div class="res-sec card"><h2>A letter to your future self</h2><p class="muted small">${B.store.account() ? 'Private. Saved only to your account.' : 'Private. Stored on this device only.'}</p><textarea class="textarea" id="letter" rows="6" maxlength="1500" placeholder="Dear future me…">${p.letter || ''}</textarea><div class="row" style="margin-top:10px"><span class="xs muted" id="lsaved"></span></div></div>
-        <div class="res-sec card card-soft"><h2>Stories from others</h2><p>We’ll share stories only with the author’s clear consent, with names and details removed, once our moderation tools are ready. Until then, we won’t show anything we can’t stand behind.</p></div>`;
+        <div class="res-sec card" data-find="letter"><h2>A letter to your future self</h2><p class="muted small">${B.store.account() ? 'Private. Saved only to your account.' : 'Private. Stored on this device only.'}</p><textarea class="textarea" id="letter" rows="6" maxlength="1500" placeholder="Dear future me…">${p.letter || ''}</textarea><div class="row" style="margin-top:10px"><span class="xs muted" id="lsaved"></span></div></div>
+        <div class="res-sec card card-soft" data-find="stories"><h2>Stories from others</h2><p>We’ll share stories only with the author’s clear consent, with names and details removed, once our moderation tools are ready. Until then, we won’t show anything we can’t stand behind.</p></div>`;
       return html`
         <div class="lock-card card card-dark"><div><h2>Anonymous support is not open yet</h2><p>We’d rather open late than open unsafe. The community will switch on only after the safeguards below are in place and tested.</p></div></div>
         <div class="res-sec"><h2>The standards it has to meet</h2><div class="safe-list">${SAFETY.map(([t, d]) => html`<div class="safe"><div><b>${t}</b><p class="muted small">${d}</p></div><span class="tag">In design</span></div>`)}</div></div>

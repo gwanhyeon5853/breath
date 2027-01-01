@@ -181,7 +181,9 @@
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-lang]'); if (!b) return;
-    set(b.dataset.lang);
+    const l = b.dataset.lang;
+    if (B.fx && B.fx.langSwap) B.fx.langSwap(b, () => set(l));       // the highlight runs over, then the words blur into the new language
+    else set(l);
   });
 
   B.i18n = {

@@ -156,3 +156,11 @@
 .btn .swap-i { width: 1.15em; height: 1.15em; }
 .btn .swap-i .i { width: 1.15em; height: 1.15em; }
 .bcircle small.odo { display: flex; justify-content: center; }
+
+/* ---------- switching the language: the old words blur out as the new ones blur in (js/fx.js langSwap, a View Transition) ----------
+   Both halves run on the same curve, so together they always add up to one whole page (no grey dip halfway). */
+html.vt-lang::view-transition-old(root) { animation: vt-lang-out .36s cubic-bezier(.4, 0, .2, 1) both; }
+html.vt-lang::view-transition-new(root) { animation: vt-lang-in .36s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes vt-lang-out { from { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(4px); } }
+@keyframes vt-lang-in { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: blur(0); } }
+@media (prefers-reduced-motion: reduce) { html.vt-lang::view-transition-old(root), html.vt-lang::view-transition-new(root) { animation: none; } }

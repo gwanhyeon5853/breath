@@ -7,6 +7,8 @@
  *   B.fx.morph(el, text)                     changes a label: the letters the old and new words share slide to their new places, the others fade.
  *   B.fx.ring(btn)                           the login button's ring: spin() while waiting, done(label) closes the ring, turns it into a checkbox
  *                                            and draws the tick; reset(label) puts the button back.
+ *   B.fx.langSwap(btn, done)                 the language toggle (EN | 한국어): its highlight runs over to the language picked, like the other
+ *                                            rows of tabs, then done() switches the language while the page's words blur into the new ones.
  * Nothing moves with reduced motion: everything jumps straight to its end. */
 (function () {
   const B = (window.BREATH = window.BREATH || {});
@@ -304,8 +306,55 @@
     return { show, hide, get open() { return open; }, destroy() { stop(); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', onKey); } };
   }
 
+  /* ---------- the language toggle ----------
+     Its highlight is a lens too (it stretches over and snaps, and gives under a finger). It is made the first time the toggle is touched,
+     because the toggle is drawn again on every page. Then the words change: in a View Transition where the browser has one (the old page
+     blurs out while the new one blurs in, css/fx.css), otherwise a quick fade. The new page's own entrance animations are skipped. */
+  function langLens(g) {
+    if (g.__lens) return g.__lens;
+    const lz = lens(g, { kind: 'lang', item: ':scope > button', active: () => g.querySelector('[aria-pressed="true"]') });
+    lz.sync(true);                                     // at once on the current language, before the finger moves it
+    return lz;
+  }
+  document.addEventListener('pointerdown', (e) => { const g = e.target.closest && e.target.closest('.lang'); if (g) langLens(g); }, true);
+  function swapWords(done) {
+    const root = document.documentElement;
+    const settle = () => { try { document.getAnimations().forEach((a) => { if (a.animationName === 'rise' || a.animationName === 'pageIn') a.finish(); }); } catch (e) { /* old browser */ } };
+    const go = () => { done(); settle(); };
+    if (document.startViewTransition) {
+      root.classList.add('vt-lang');
+      let vt = null;
+      try { vt = document.startViewTransition(go); } catch (e) { vt = null; }
+      if (!vt) { root.classList.remove('vt-lang'); go(); return; }
+      const end = () => root.classList.remove('vt-lang');
+      vt.finished.then(end, end);
+      return;
+    }
+    const app = document.getElementById('app') || document.body;
+    const out = app.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' });
+    out.onfinish = () => { go(); out.cancel(); app.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.22,.8,.24,1)' }); };
+  }
+  function langSwap(btn, done) {
+    const g = btn && btn.closest('.lang');
+    if (!g || calm() || !g.isConnected || (!g.__t && btn.getAttribute('aria-pressed') === 'true')) { done(); return; }
+    const l = btn.getAttribute('data-lang'), fresh = !g.__lens;
+    g.__done = done; g.__to = l;                                           // a second press in flight wins: the last one counts
+    langLens(g);
+    const go = () => {
+      document.querySelectorAll('.lang [data-lang]').forEach((x) => x.setAttribute('aria-pressed', String(x.getAttribute('data-lang') === l)));
+      document.querySelectorAll('.lang').forEach((o) => { if (o.__lens) o.__lens.sync(); });
+      clearTimeout(g.__t);
+      g.__t = setTimeout(() => {                                           // the highlight lands first, then the words change
+        g.__t = 0;
+        const d = g.__done; g.__done = null;
+        if (d && !(B.i18n && B.i18n.lang && B.i18n.lang() === g.__to)) swapWords(d);   // there and back again: nothing to change
+      }, 340);
+    };
+    if (fresh) requestAnimationFrame(go); else go();                       // made just now (keyboard): let it settle on the old one first
+  }
+
   /* ---------- the icon swap (≡ ↔ ×, settings ↔ ×): two icons stacked, the CSS blurs one into the other when .on changes ---------- */
   const swapIcons = (a, b) => '<span class="swap-i" aria-hidden="true"><span class="sw-a">' + a + '</span><span class="sw-b">' + b + '</span></span>';
 
-  B.fx = { lens, morph, paint, ring, fan, swapIcons, calm };
+  B.fx = { lens, morph, paint, ring, fan, swapIcons, langSwap, calm };
 })();

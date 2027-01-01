@@ -64,14 +64,14 @@
         <p class="age14"><b>14+</b><span>BREATH is for ages 14 and older for now. If you’re younger, a parent, a school nurse or the youth line 1388 can help.</span></p>
       </section>
 
-      <section class="tp-sec">
+      <section class="tp-sec" data-find="thoughts">
         <h2>Three thoughts that keep people quiet</h2>
         <div class="tp-thoughts">
           ${THOUGHTS.map(([q, a]) => html`<div class="tp-thought"><b>${q}</b><p>${a}</p></div>`)}
         </div>
       </section>
 
-      <section class="tp-sec">
+      <section class="tp-sec" data-find="private">
         <h2>Four things you can do in private</h2>
         <ol class="tp-steps">${STEPS.map(([t, d]) => html`<li><div><b>${t}</b><span>${d}</span></div></li>`)}</ol>
         <div class="tp-tip">${icon('shield')}<div><b>On a shared phone or computer?</b>${B.store.remote() ? 'As a guest, BREATH keeps your records in this browser only. If other people use this device, open BREATH in a private window (your records disappear when you close it) — and if you have an account, use Log out when you’re done, which also removes your records from this device. ' : 'BREATH keeps your records in this browser only. If other people use this device, open BREATH in a private window (your records disappear when you close it), or use Settings → Delete my account and all data when you’re done. '}The “Leave quickly” button at the top takes you off this page instantly.</div></div>
@@ -88,7 +88,7 @@
         <ul class="tp-before">${BEFORE.map((t) => html`<li>${t}</li>`)}</ul>
       </section>
 
-      <section class="tp-sec">
+      <section class="tp-sec" data-find="real">
         <h2>You can still get real support</h2>
         <p class="lead muted">These are free. You can ask how your information is handled before you share anything — and you can end a call whenever you want.</p>
         <div class="tp-help">
@@ -101,7 +101,7 @@
         <div class="tp-safety"><b>If you ever feel unsafe at home, or you’re thinking about hurting yourself</b>Please reach out right now: 112 / 119 (emergency) · 1388 (youth line) · 109 (suicide prevention, 24 hours) · 1577-0199 (mental-health crisis line).</div>
       </section>
 
-      <section class="tp-sec">
+      <section class="tp-sec" data-find="slip">
         <h3 class="tp-sub" style="margin-top:6px">If you slip, you haven’t failed</h3>
         <p class="muted">Almost everyone who quits has a rough patch. A slip tells you what to plan for next. BREATH never deletes your progress — you can start again any time.</p>
         ${usr ? html`<a class="link" href="#/learn/wd-slip">Read: Starting again is allowed ${icon('arrow-right')}</a>` : ''}
