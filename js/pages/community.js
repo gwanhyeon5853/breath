@@ -112,7 +112,7 @@
       }
     });
     root.addEventListener('input', u.debounce((e) => {
-      if (e.target.id === 'letter') { p.letter = e.target.value; B.store.save(); const s = u.$('#lsaved', root); if (s) s.textContent = B.t(B.store.account() ? 'Saved to your account' : 'Saved on this device'); }
+      if (e.target.id === 'letter') { p.letter = e.target.value; B.store.save(); const s = u.$('#lsaved', root); if (s) B.fx.morph(s, B.t(B.store.account() ? 'Saved to your account' : 'Saved on this device')); }
     }, 400));
   }
 

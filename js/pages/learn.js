@@ -124,7 +124,7 @@
     </div>`.s;
     u.$('#bm', root).addEventListener('click', (e) => {
       const i = p.saved.indexOf(a.id); i >= 0 ? p.saved.splice(i, 1) : p.saved.push(a.id); B.store.save();
-      e.currentTarget.setAttribute('aria-pressed', String(saved())); e.currentTarget.lastElementChild.textContent = saved() ? 'Saved' : 'Save for later';
+      e.currentTarget.setAttribute('aria-pressed', String(saved())); B.fx.morph(e.currentTarget.lastElementChild, B.t(saved() ? 'Saved' : 'Save for later'));
     });
   }
 

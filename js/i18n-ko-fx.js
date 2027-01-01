@@ -108,5 +108,8 @@
     "Starts in {n} day": "{n}일 뒤 시작",
     "Type the goal in days": "목표 일수 직접 적기",
     "Type the weekly amount": "일주일 금액 직접 적기",
+
+    /* ---- the breathing exercise: the words in the circle ---- */
+    "Hold": "참으세요",
   });
 })();

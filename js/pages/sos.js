@@ -120,21 +120,22 @@
           <div class="muted small" id="cy">Cycle 1 of ${P.cycles}</div>
           <div class="bcircle-wrap"><div class="bcircle" id="bc"><span id="bw">Get ready</span><small id="bn"></small></div></div>
           <div class="row row-center">
-            <button class="btn btn-outline" id="pause">${icon('pause')} Pause</button>
+            <button class="btn btn-outline swap" id="pause">${u.raw(B.fx.swapIcons(icon('pause'), icon('play')))} <span id="pz">Pause</span></button>
             <button class="btn btn-ghost" id="end">I’m done</button>
           </div>
         </section>`, { step: 3 });
         const bc = u.$('#bc', root), bw = u.$('#bw', root), bn = u.$('#bn', root), cy = u.$('#cy', root);
+        const tick = B.fx.odo(bn, { value: P.ph[0][1] }); bn.hidden = true;     // the seconds roll down one at a time (js/odometer.js)
         const phase = () => {
           const [name, secs, scale] = P.ph[pi]; left = secs;
-          bw.textContent = name; bn.textContent = left;
+          B.fx.morph(bw, B.t(name)); bn.hidden = false; tick.set(left);                 // "Breathe in" turns into "Breathe out": the shared letters slide over
           bc.style.transition = `transform ${secs}s ease-in-out`; bc.style.transform = `scale(${scale})`;
           cy.textContent = `Cycle ${cyc} of ${P.cycles}`;
         };
         bc.style.transform = 'scale(.55)';
         after(() => { phase(); every(() => {
           if (paused) return;
-          left -= 0.25; bn.textContent = Math.max(1, Math.ceil(left));
+          left -= 0.25; tick.set(Math.max(1, Math.ceil(left)));
           if (left <= 0) { pi++; if (pi >= P.ph.length) { pi = 0; cyc++; } if (cyc > P.cycles) return finish(); phase(); }
         }, 250); }, 700);
         const finish = () => { clearTimers(); frame(html`<section class="sos-step center rise"><h1>Nicely done.</h1><p class="muted">You just gave yourself a pause. That’s the skill.</p>${doneBtn()}</section>`, { step: 3 }); u.$('#cont', root).addEventListener('click', toReflect); };
@@ -142,7 +143,7 @@
           paused = !paused;
           if (paused) { const m = getComputedStyle(bc).transform; bc.style.transition = 'none'; bc.style.transform = m; }
           else { bc.style.transition = `transform ${Math.max(0.3, left)}s ease-in-out`; bc.style.transform = `scale(${P.ph[pi][2]})`; }
-          e.currentTarget.innerHTML = paused ? icon('play') + ' Resume' : icon('pause') + ' Pause';
+          e.currentTarget.classList.toggle('on', paused); B.fx.morph(u.$('#pz', root), B.t(paused ? 'Resume' : 'Pause'));     // the icon blurs into the other one
         });
         u.$('#end', root).addEventListener('click', toReflect);
       };

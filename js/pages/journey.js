@@ -129,7 +129,7 @@
         const id = b.dataset.fold; foldOpen[id] = !foldOpen[id];
         const list = b.previousElementSibling; if (list) list.classList.toggle('fold-open', !!foldOpen[id]);
         b.setAttribute('aria-expanded', foldOpen[id] ? 'true' : 'false');
-        b.textContent = foldOpen[id] ? B.t('Show fewer') : B.t('Show all {n}', { n: b.dataset.n });
+        B.fx.morph(b, foldOpen[id] ? B.t('Show fewer') : B.t('Show all {n}', { n: b.dataset.n }));     // the letters the two labels share slide over
       }));
       u.$('#restart', root).addEventListener('click', () => B.flows.restart(view));
       u.$('#pm', root).addEventListener('click', () => { const d = u.parseKey(month + '-01'); d.setMonth(d.getMonth() - 1); month = u.dateKey(d).slice(0, 7); view(); });

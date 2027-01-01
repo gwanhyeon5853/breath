@@ -71,7 +71,7 @@
             </div>
             ${it.when === 'start' ? html`<span></span>` : html`<button class="plan-swap" data-act="plan-swap" data-id="${it.id}" aria-label="Show a different idea" title="Show a different idea">${icon('refresh')}</button>`}
           </li>`)}</ul>
-          ${r.pending.length > 3 ? html`<button type="button" class="plan-toggle" data-act="plan-all" aria-expanded="${planOpen ? 'true' : 'false'}">${planOpen ? 'Show fewer' : B.t('Show all {n}', { n: r.pending.length })}</button>` : ''}`
+          ${r.pending.length > 3 ? html`<button type="button" class="plan-toggle" data-act="plan-all" aria-expanded="${planOpen ? 'true' : 'false'}">${planOpen ? B.t('Show fewer') : B.t('Show all {n}', { n: r.pending.length })}</button>` : ''}`
           : html`<div class="plan-clear">${icon('sprout')}<b>All clear for today.</b><p class="muted small">That counts. If an urge shows up later, SOS is one tap away.</p></div>`}
         ${r.done.length ? html`<details class="plan-done"><summary>Done today <b>${r.done.length}</b></summary><ul>${r.done.map((it) => html`<li>${icon('check')}<span>${it.title}</span>${it.auto ? '' : html`<button class="btn btn-ghost btn-sm" data-act="plan-undo" data-id="${it.id}">Undo</button>`}</li>`)}</ul></details>` : ''}
         <div class="plan-foot">${r.canMore ? html`<button class="btn btn-outline btn-sm" data-act="plan-more">${icon('plus')} Add another idea</button>` : ''}<p class="xs muted">General wellbeing ideas, not medical advice.</p></div>`;
@@ -447,7 +447,11 @@
         };
         if (li && !u.reduceMotion()) { li.classList.add('clearing'); later(finish, 340); } else finish();
       }
-      else if (act === 'plan-all') { planOpen = !planOpen; refreshPlan(false); const b = root.querySelector('.plan-toggle'); if (b) b.focus({ preventScroll: true }); }
+      else if (act === 'plan-all') {
+        const was = (root.querySelector('.plan-toggle') || {}).textContent || '';
+        planOpen = !planOpen; refreshPlan(false); const b = root.querySelector('.plan-toggle');
+        if (b) { const to = B.t(b.textContent.trim()); if (was.trim()) { B.fx.paint(b, was.trim()); B.fx.morph(b, to); } b.focus({ preventScroll: true }); }
+      }
       else if (act === 'plan-open') { const li = a.closest('.plan-item'); if (li) li.classList.toggle('open'); }
       else if (act === 'plan-undo') { B.routine.undo(p, a.dataset.id); refreshPlan(); refreshHero({}); rememberSeen(V.status(p)); }
       else if (act === 'plan-swap') { B.routine.swap(p, usr, a.dataset.id); refreshPlan(); }
