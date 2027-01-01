@@ -252,8 +252,60 @@
     };
   }
 
+  /* ---------- the features fan: one button; pressed, its links fly out of it one after another (stagger) and land in a glass panel ---------- */
+  function fan(btn, panel) {
+    let open = false, anims = [], closing = 0;
+    const items = () => Array.from(panel.querySelectorAll('.fan-i'));
+    const origin = () => { const o = (btn.querySelector('.fan-plus') || btn).getBoundingClientRect(); return [o.left + o.width / 2, o.top + o.height / 2]; };
+    const stop = () => { anims.forEach((a) => { try { a.cancel(); } catch (e) { /* gone */ } }); anims = []; clearTimeout(closing); };
+    function place() {                                 // below the button, or above it when the page has no room left under it
+      panel.classList.remove('up');
+      const r = btn.getBoundingClientRect(), ph = panel.offsetHeight;
+      const tb = document.querySelector('.tabbar'), top = document.querySelector('.mtop');
+      const lo = (tb && tb.offsetParent ? tb.getBoundingClientRect().top : window.innerHeight) - 8, hi = (top ? top.getBoundingClientRect().bottom : 0) + 8;
+      if (r.bottom + 8 + ph > lo && r.top - 8 - ph > hi) panel.classList.add('up');
+    }
+    const outside = (e) => { if (!panel.contains(e.target) && !btn.contains(e.target)) hide(); };
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); hide(true); } };
+    function show() {
+      if (open) return; open = true; stop();
+      panel.hidden = false; place();
+      btn.classList.add('on'); btn.setAttribute('aria-expanded', 'true');
+      document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', onKey);
+      if (calm()) return;
+      const [ox, oy] = origin();
+      anims.push(panel.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.22,.8,.24,1)' }));
+      items().forEach((it, i) => {
+        const r = it.getBoundingClientRect(), dx = ox - (r.left + r.width / 2), dy = oy - (r.top + r.height / 2);
+        anims.push(it.animate([
+          { transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(.2) rotate(' + (-28 + i * 4) + 'deg)', opacity: 0 },
+          { opacity: 1, offset: 0.45 },
+          { transform: 'none', opacity: 1 },
+        ], { duration: 560, delay: 40 + i * 48, easing: 'cubic-bezier(.3,1.32,.5,1)', fill: 'backwards' }));
+      });
+    }
+    function hide(focusBtn) {
+      if (!open) return; open = false; stop();
+      btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', onKey);
+      if (focusBtn) btn.focus({ preventScroll: true });
+      if (calm() || !panel.isConnected) { panel.hidden = true; return; }
+      const [ox, oy] = origin(), list = items(), n = list.length;
+      list.forEach((it, i) => {                          // back into the button, the last one first
+        const r = it.getBoundingClientRect(), dx = ox - (r.left + r.width / 2), dy = oy - (r.top + r.height / 2);
+        anims.push(it.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(.25) rotate(-20deg)', opacity: 0 }],
+          { duration: 300, delay: (n - 1 - i) * 26, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }));
+      });
+      anims.push(panel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: 120 + n * 26, easing: 'ease-in', fill: 'forwards' }));
+      closing = setTimeout(() => { if (!open) { panel.hidden = true; stop(); } }, 360 + n * 26);
+    }
+    btn.addEventListener('click', () => (open ? hide() : show()));
+    panel.addEventListener('click', (e) => { if (e.target.closest('.fan-i')) { open = false; stop(); btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', onKey); } });
+    return { show, hide, get open() { return open; }, destroy() { stop(); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', onKey); } };
+  }
+
   /* ---------- the icon swap (≡ ↔ ×, settings ↔ ×): two icons stacked, the CSS blurs one into the other when .on changes ---------- */
   const swapIcons = (a, b) => '<span class="swap-i" aria-hidden="true"><span class="sw-a">' + a + '</span><span class="sw-b">' + b + '</span></span>';
 
-  B.fx = { lens, morph, paint, ring, swapIcons, calm };
+  B.fx = { lens, morph, paint, ring, fan, swapIcons, calm };
 })();

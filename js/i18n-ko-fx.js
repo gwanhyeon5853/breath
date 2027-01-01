@@ -11,5 +11,9 @@
     /* ---- the login button: the ring that becomes a checkbox ---- */
     "Logging in…": "로그인하는 중…",
     "Creating your account…": "계정을 만드는 중…",
+
+    /* ---- home: the one Features button ---- */
+    "Features": "기능",
+    "Coach, progress, check-in, games and more": "AI 코치, 진행 상황, 체크인, 게임 등",
   });
 })();

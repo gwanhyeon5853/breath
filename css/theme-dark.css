@@ -176,3 +176,7 @@ html[data-theme="dark"] .q-tile.q-wide:hover { background: #3B3216; }
 html[data-theme="dark"] .st-nav { background: linear-gradient(to top, var(--surface) 70%, rgba(7, 35, 56, 0)); }
 html[data-theme="dark"] .tabbar { border-color: rgba(255, 255, 255, .08); }
 html[data-theme="dark"] .gm-foot { border-top-color: rgba(255, 255, 255, .08); }
+html[data-theme="dark"] .fan { background: rgba(7, 33, 55, .95); border-color: rgba(255, 255, 255, .09); box-shadow: 0 26px 60px -26px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .07); }
+html[data-theme="dark"] .fan-i { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .08); box-shadow: none; }
+html[data-theme="dark"] .fan-i:hover { background: rgba(255, 255, 255, .12); }
+html[data-theme="dark"] .fan-i .i { color: var(--green-ink); }

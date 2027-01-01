@@ -18,6 +18,17 @@
     let seenChecked = false;
     let stopShatter = null, shattering = false;
     const seg = B.ui.seg(root, 'home', [['today', 'Today'], ['journey', 'My journey']]);     // phones: two short screens instead of one very long page
+    /* one Features button instead of a row of shortcuts: pressed, the links fan out of it one after another (js/fx.js B.fx.fan) */
+    const FEATURES = [
+      { href: '#/coach', icon: 'chat', label: 'Talk to AI' },
+      { href: '#/journey', icon: 'trend', label: 'My Progress' },
+      { href: '#/checkin', icon: 'calendar-check', label: 'Daily Check-in' },
+      { href: '#/play', icon: 'gamepad', label: 'Mini games' },
+      { href: '#/vape', icon: 'vape', label: 'My Vape' },
+      { href: '#/learn', icon: 'book', label: 'Learn & Discover' },
+      { href: '#/community', icon: 'users', label: 'Support' },
+    ];
+    let fanApi = null;
     /* computers: on a big window the whole Home scales up (CSS `zoom`) so the character and the buttons fill the space instead of sitting in
        a narrow column. The layout's natural size is --need-w / --need-h in css/desktop.css; the scale never goes below 1 and never makes it scroll. */
     let fitRaf = 0;
@@ -336,16 +347,13 @@
           </div>
 
           <div class="col">
-            <section class="card quick-card rise" data-seg="today" style="--d:3" aria-label="Quick access">
-              <div class="card-title">Quick access</div>
-              <div class="quick">
-                <a href="#/coach" class="q-tile"><span>Talk to AI</span></a>
-                <a href="#/sos" class="q-tile"><span>Craving SOS</span></a>
-                <a href="#/journey" class="q-tile"><span>My Progress</span></a>
-                <a href="#/checkin" class="q-tile"><span>Daily Check-in</span></a>
-                <a href="#/play" class="q-tile q-wide"><span>Mini games</span><small>One-minute quizzes, flip cards and more</small></a>
-                <a href="#/vape" class="q-tile q-m"><span>My Vape</span></a>
-                <a href="#/learn" class="q-tile q-m"><span>Learn & Discover</span></a>
+            <section class="card quick-card fan-card rise" data-seg="today" style="--d:3" aria-label="Features">
+              <button type="button" class="fan-btn swap" id="fan-btn" aria-expanded="false" aria-controls="fan">
+                <span class="fan-t"><b>Features</b><small>Coach, progress, check-in, games and more</small></span>
+                <span class="fan-plus">${raw(B.fx.swapIcons(icon('plus'), icon('x')))}</span>
+              </button>
+              <div class="fan" id="fan" role="group" aria-label="Features" hidden>
+                ${FEATURES.map((f, i) => html`<a href="${f.href}" class="fan-i" style="--i:${i}">${icon(f.icon)}<span>${f.label}</span></a>`)}
               </div>
             </section>
 
@@ -366,6 +374,9 @@
 
       seg.apply();
       fitHome();
+      if (fanApi) fanApi.destroy();
+      const fb = root.querySelector('#fan-btn'), fp = root.querySelector('#fan');
+      fanApi = fb && fp ? B.fx.fan(fb, fp) : null;
       const el = root.querySelector('#vh');
       if (el && st0 && st0.defeated) el.classList.add('vh-victory-on');
       const bar = root.querySelector('#vh-bar-i');
@@ -462,7 +473,7 @@
       }
     });
 
-    return () => { timers.forEach(clearTimeout); if (stopShatter) stopShatter(); seg.destroy(); window.removeEventListener('resize', onFit); cancelAnimationFrame(fitRaf); };
+    return () => { timers.forEach(clearTimeout); if (stopShatter) stopShatter(); seg.destroy(); if (fanApi) fanApi.destroy(); window.removeEventListener('resize', onFit); cancelAnimationFrame(fitRaf); };
   }
 
   B.route('/dashboard', { layout: 'app', title: 'Home', auth: true, needsOnboarding: true, page });
