@@ -16,3 +16,5 @@ server/data/
 # the film: rendered pictures, sound and MP4 (rebuild with film/tools/render.py), and the app screens it uses (film/tools/shots.py)
 film/out/
 film/shots/
+# the finished films, if they are kept in this folder
+BREATH-film*.mp4

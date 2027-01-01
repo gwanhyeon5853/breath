@@ -14,6 +14,9 @@
     mango: '망고', pineapple: '파인애플', banana: '바나나', coconut: '코코넛', guava: '구아바', 'passion-fruit': '패션프루트', lychee: '리치', papaya: '파파야', 'dragon-fruit': '용과', kiwi: '키위', tropical: '트로피컬', apple: '사과', 'green-apple': '청사과', pear: '배', peach: '복숭아',
     apricot: '살구', plum: '자두', cherry: '체리', fig: '무화과', persimmon: '감', pomegranate: '석류', melon: '수박', cantaloupe: '칸탈로프 멜론', honeydew: '허니듀 멜론', 'korean-melon': '참외', grape: '포도', 'green-grape': '청포도', 'shine-muscat': '샤인머스캣',
     fruit: '믹스 과일', 'strawberry-banana': '딸기 바나나', 'mango-peach': '망고 복숭아', 'strawberry-kiwi': '딸기 키위', 'pineapple-coconut': '파인애플 코코넛', mint: '민트', menthol: '멘솔', tobacco: '담배 향', coffee: '커피', vanilla: '바닐라 / 디저트', cola: '콜라', other: '기타 / 잘 모르겠어요' };
+  /* the character the film designs (S04–S08), fights, and breaks at the K.O. (S14); the home screens in film/shots/ show it too (tools/shots.py):
+     a box mod whose glass tank is full of grape liquid, in the app's two-tone 'Pink Haze' (pink at the top, violet at the bottom), gold buttons */
+  P.HERO = { name: 'Puff', design: 'boxmod', color: '#FFB3D9', color2: '#B779F2', accent: '#E3B13C', pattern: 'none', flavor: 'grape', ice: false };
   P.STAGES = ['자신만만', '조금 긴장', '걱정', '겁먹음', '어지러움', '부서지기 직전'];
 
   /* ---------- the 3D vape: no vapour in the film ---------- *
@@ -38,7 +41,8 @@
   /* ---------- the 3D vape ---------- *
    * const v = P.vape(host, { tint, calm, film }); in enter(): await v.mount(look); in frame(): v.look(look) / v.fruit(id, ice) / v.hit() / v.spin(dx) / v.shatter()
    * a look is what the app's editor makes: { design, color, color2, accent, pattern, flavor, ice, name, dmg } (dmg 0‥1, how cracked it is)
-   * film: options of film/vape3d-film.js ({ ring: 0.35, flash: 0.3, fruitPop: 0.2, dpr }); also v.trick(name), v.fruitScale(k), v.lockFit(on), v.fx({ ring, flash }), v.state() */
+   * film: options of film/vape3d-film.js ({ ring: 0.35, flash: 0.3, fruitPop: 0.2, level: 1, pop: true, tex: 6, dpr }); also v.trick(name), v.fruitScale(k), v.lockFit(on),
+   * v.fx({ ring, flash, level, pop }) — level 0‥1: how full the tank is (of the level its HP gives); pop false: new looks swap in without the little pop — and v.state() */
   P.vape = (host, o = {}) => {
     let api = null, cur = null;
     const opts = (k) => {

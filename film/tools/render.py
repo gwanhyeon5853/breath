@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """BREATH film — render film/index.html into an MP4 (1080 x 1920, 30 fps, H.264 + AAC), using a headless Chrome.
 
-  python3 film/tools/render.py all                 pictures, sound, MP4 and checks (film/out/BREATH-film.mp4)
-  python3 film/tools/render.py frames [--from N] [--to N]
+  python3 film/tools/render.py all [--lang en]     pictures, sound, MP4 and checks (film/out/BREATH-film.mp4, in English film/out/BREATH-film-en.mp4)
+  python3 film/tools/render.py frames [--from N] [--to N] [--jobs 3]
   python3 film/tools/render.py sound
   python3 film/tools/render.py mp4
   python3 film/tools/render.py check
   python3 film/tools/render.py peek 0.4 2.5 7 ... [--sheet film/out/peek.png]     single moments, for a look
+
+--lang en: the English film (texts and app screens in English; the same pictures otherwise, the same sound). Its pictures go to film/out/frames-en/.
+--jobs 3: the pictures in three parts at the same time, each in its own Chrome (ports --port, +1, +2), cut where nothing with a history of its own
+  (the 3D vape) is on screen.
 
 Options: --dur S (render only the first S seconds), --q 95 (JPEG quality of the pictures), --bitrate 16000000, --port 9341 (Chrome's debugging port),
 --only a,b (build only those scenes: quicker, for working on them).
@@ -17,7 +21,7 @@ Nothing here needs installing: Python's standard library, the Chrome that is on 
 local web server that this script starts (the repository root, no caching). Chrome is started headless with a software WebGL (SwiftShader), so the
 3D looks the same on every run.
 """
-import base64, functools, http.server, json, os, shutil, socket, socketserver, subprocess, sys, threading, time, urllib.request
+import base64, functools, http.server, json, os, re, shutil, socket, socketserver, subprocess, sys, threading, time, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILM = os.path.dirname(HERE)
@@ -27,7 +31,11 @@ from chrome_cdp import Chrome  # noqa: E402
 
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 OUT = os.path.join(FILM, 'out')
-FRAMES = os.path.join(OUT, 'frames')
+LANG = sys.argv[sys.argv.index('--lang') + 1] if '--lang' in sys.argv else 'ko'
+LTAIL = '' if LANG == 'ko' else '-' + LANG
+FRAMES = os.path.join(OUT, 'frames' + LTAIL)
+FRAMES_URL = '/film/out/frames' + LTAIL
+PARTS = [6.4, 20.0]                                     # seconds where --jobs cuts the film: the 3D vape is on screen only between them (and, later, from its own start)
 
 
 def arg(name, default=None, cast=str):
@@ -110,6 +118,8 @@ def film_query():
     only = arg('--only')
     if only:
         parts.append('only=' + only)
+    if LANG != 'ko':
+        parts.append('lang=' + LANG)
     return '&'.join(parts)
 
 
@@ -119,14 +129,16 @@ def frames(c, base):
     n = info['frames']
     a = arg('--from', 0, int); b = min(arg('--to', n, int), n); q = arg('--q', 95, int)
     os.makedirs(FRAMES, exist_ok=True)
-    if a == 0:
-        for f in os.listdir(FRAMES):
-            if f.endswith('.jpg'):
-                os.remove(os.path.join(FRAMES, f))
+    if a == 0 and '--keep' not in sys.argv:
+        clear_frames()
+    for f in os.listdir(FRAMES):                            # the pictures this run makes again (a frame may have had another number of sub-pictures before)
+        if f.endswith('.jpg') and f[0] == 'f' and a <= int(f[1:6]) < b:
+            os.remove(os.path.join(FRAMES, f))
     subs = {}
     t0 = time.time()
-    for i in range(0, a):                                   # earlier frames are only stepped through (the 3D needs its history)
-        evaluate(c, f'FILM.frame({i})')
+    mid = f'FILM.scenes.some(s => s.stateful && {a} / FILM.FPS > s.start - s.pre && {a} / FILM.FPS < s.end + s.post - 1e-6)'
+    if a > 0 and evaluate(c, mid):                          # starting in the middle of something with a history of its own (the 3D): FILM.go steps through it first
+        evaluate(c, f'FILM.go({a - 1} / FILM.FPS)', timeout=900)
     for i in range(a, b):
         k = evaluate(c, f'FILM.subsAt ? FILM.subsAt({i}) : 1') or 1
         if k > 1:
@@ -142,17 +154,45 @@ def frames(c, base):
         if i % 30 == 0 or i == b - 1:
             el = time.time() - t0; done = i - a + 1
             print(f'  frame {i + 1}/{n}  {el:.0f}s  ({el / done:.2f}s a frame)', flush=True)
-    prev = {}
-    p = os.path.join(FRAMES, 'subs.json')
-    if a > 0 and os.path.exists(p):
-        prev = {int(k): v for k, v in json.load(open(p)).items()}
-    prev.update(subs)
-    json.dump({str(k): v for k, v in prev.items()}, open(p, 'w'))
     json.dump(info, open(os.path.join(FRAMES, 'info.json'), 'w'))
     e = errors(c)
     if e:
         print('  page errors:', *e[:12], sep='\n    ')
     return info
+
+
+def clear_frames():
+    if os.path.isdir(FRAMES):
+        for f in os.listdir(FRAMES):
+            if f.endswith('.jpg'):
+                os.remove(os.path.join(FRAMES, f))
+
+
+def frames_parts(jobs):
+    """the pictures in parts, each in its own render.py with its own Chrome, all at the same time"""
+    clear_frames()
+    port = arg('--port', 9341, int); dur = float(arg('--dur', 1e9)); cuts = [0] + [int(round(t * 30)) for t in PARTS if t < dur][:jobs - 1] + [10 ** 6]
+    keep = [x for i, x in enumerate(sys.argv[2:], 2) if x not in ('--jobs', '--port', '--keep', '--from', '--to') and sys.argv[i - 1] not in ('--jobs', '--port', '--from', '--to')]
+    ps = [(a, subprocess.Popen([sys.executable, os.path.abspath(__file__), 'frames', '--from', str(a), '--to', str(b), '--keep', '--port', str(port + k)] + keep,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)) for k, (a, b) in enumerate(zip(cuts, cuts[1:]))]
+    bad = 0
+    for a, p in ps:
+        out = p.communicate()[0]; lines = [x for x in out.splitlines() if x.strip()]
+        print(f'  from frame {a}:', lines[-2].strip() if len(lines) > 1 else '', *[x for x in lines if 'rror' in x or 'Traceback' in x], flush=True)
+        bad += p.returncode != 0
+    if bad:
+        raise SystemExit('some pictures failed')
+
+
+def write_subs():
+    """how many pictures each frame has (motion blur), read from the files themselves: subs.json, for the encoder and the check"""
+    subs = {}
+    for f in os.listdir(FRAMES):
+        m = re.fullmatch(r'f(\d{5})_(\d+)\.jpg', f)          # (nothing else: a synced folder may hold copies named "f00012_3 2.jpg")
+        if m:
+            subs[int(m[1])] = max(subs.get(int(m[1]), 0), int(m[2]) + 1)
+    json.dump({str(k): subs[k] for k in sorted(subs)}, open(os.path.join(FRAMES, 'subs.json'), 'w'))
+    return subs
 
 
 # ---------- the sound ----------
@@ -165,8 +205,8 @@ def mix_name():
 
 
 def sound_paths(m):
-    suffix = '' if m == 'full' else '-' + m
-    return os.path.join(OUT, f'sound{suffix}.wav'), os.path.join(OUT, f'sound{suffix}.json'), os.path.join(OUT, f'BREATH-film{suffix}.mp4')
+    suffix = '' if m == 'full' else '-' + m                # (the sound is the same in every language)
+    return os.path.join(OUT, f'sound{suffix}.wav'), os.path.join(OUT, f'sound{suffix}.json'), os.path.join(OUT, f'BREATH-film{LTAIL}{suffix}.mp4')
 
 
 def sound(c, base):
@@ -197,7 +237,10 @@ def sound(c, base):
 # ---------- the MP4 ----------
 def mp4(c, base):
     info = json.load(open(os.path.join(FRAMES, 'info.json')))
-    subs = {int(k): v for k, v in json.load(open(os.path.join(FRAMES, 'subs.json'))).items()} if os.path.exists(os.path.join(FRAMES, 'subs.json')) else {}
+    subs = write_subs()
+    lost = [i for i in range(info['frames']) if not os.path.exists(os.path.join(FRAMES, f'f{i:05d}.jpg' if i not in subs else f'f{i:05d}_{subs[i] - 1}.jpg'))]
+    if lost:
+        raise SystemExit(f'no picture for frames {lost[:10]} ({len(lost)} in all): run "render.py frames" first')
     m = mix_name()                                          # --mix sfx: the same pictures with the sound effects only
     wav_path, _, path = sound_paths(m)
     c.goto(f'{base}/film/tools/encode.html', 0.6)
@@ -207,7 +250,7 @@ def mp4(c, base):
         raise SystemExit(f'no {os.path.relpath(wav_path, ROOT)}: run "render.py sound --mix {m}" first')
     job = {
         'width': info['w'], 'height': info['h'], 'fps': info['fps'], 'frames': info['frames'], 'timescale': info['fps'] * 1000,
-        'frameUrl': '/film/out/frames/f%05d%d.jpg', 'subsAt': {str(k): v for k, v in subs.items()},
+        'frameUrl': FRAMES_URL + '/f%05d%d.jpg', 'subsAt': {str(k): v for k, v in subs.items()},
         'soundUrl': '/film/out/' + os.path.basename(wav_path) if have_sound else None, 'audioDelay': delay,
         'bitrate': arg('--bitrate', 16000000, int), 'codec': arg('--codec', 'avc1.640028'), 'keyEvery': 60,
     }
@@ -238,11 +281,11 @@ def mp4(c, base):
 
 # ---------- checks ----------
 def check(c, base):
-    path = os.path.join(OUT, 'BREATH-film.mp4')
+    path = os.path.join(OUT, f'BREATH-film{LTAIL}.mp4')
     info = json.load(open(os.path.join(FRAMES, 'info.json')))
     c.goto(f'{base}/film/tools/check.html', 0.6)
-    r = evaluate(c, 'CHECK.run(%s)' % json.dumps({'src': '/film/out/BREATH-film.mp4', 'frames': info['frames'], 'fps': info['fps'], 'frameUrl': '/film/out/frames/f%05d.jpg',
-                                                  'subsUrl': '/film/out/frames/subs.json', 'cues': arg('--cues', 1, int)}), timeout=900)
+    r = evaluate(c, 'CHECK.run(%s)' % json.dumps({'src': f'/film/out/BREATH-film{LTAIL}.mp4', 'frames': info['frames'], 'fps': info['fps'], 'frameUrl': FRAMES_URL + '/f%05d.jpg',
+                                                  'subsUrl': FRAMES_URL + '/subs.json', 'cues': arg('--cues', 1, int)}), timeout=900)
     print('  in Chrome:', json.dumps(r, ensure_ascii=False))
     for cmd in (['afinfo', path], ['mdls', '-name', 'kMDItemDurationSeconds', '-name', 'kMDItemPixelWidth', '-name', 'kMDItemPixelHeight', '-name', 'kMDItemCodecs', path]):
         if shutil.which(cmd[0]):
@@ -305,10 +348,15 @@ def peek(c, base, times):
 
 def main():
     what = sys.argv[1] if len(sys.argv) > 1 else 'all'
+    jobs = arg('--jobs', 1, int)
+    if jobs > 1 and what in ('frames', 'all') and '--from' not in sys.argv:
+        t0 = time.time(); print('pictures'); frames_parts(jobs); print(f'  {time.time() - t0:.0f}s', flush=True)
+        if what == 'frames':
+            return
     base = serve()
     c = chrome(arg('--port', 9341, int))
     t0 = time.time()
-    if what in ('frames', 'all'):
+    if what in ('frames', 'all') and not (jobs > 1 and '--from' not in sys.argv):
         print('pictures'); frames(c, base)
     if what in ('sound', 'all'):
         print('sound'); sound(c, base)

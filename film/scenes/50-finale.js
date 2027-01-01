@@ -2,13 +2,13 @@
  *
  *   S13  26.50–28.50  navy. Arrives from below with the whip (26.50–26.70). The real calendar card lies back in perspective and the camera
  *                     pushes through it (27.00–27.15) into the film's 30-day grid: days 1–18 pop in filled (27.10–27.37), days 19–30 fill one by
- *                     one, faster and faster (27.40–28.24), while the HP card counts D-12 / 127 down to D-DAY / 0. '하루하루 / 쌓이면,' slams at
- *                     26.72. 28.30–28.50: the picture freezes on 28.30 and loses 40 % of its colour.
- *   S14  28.50–30.50  ink, coral annulus. Hard cut. The last hit (28.50), the shatter (28.75) with the mint sprig shrinking away, a camera shake and
- *                     one soft flash; '목표한 날,' (28.50) and 'K.O.' (28.75). Slow push 29.10–30.20. (the 3D is mounted, hidden, from 28.20)
+ *                     one, faster and faster (27.40–28.24), while the HP card counts D-12 / 127 down to D-DAY / 0. '하루하루 / 쌓이면,' ('Day by day, /
+ *                     it adds up.') slams at 26.72. 28.30–28.50: the picture freezes on 28.30 and loses 40 % of its colour.
+ *   S14  28.50–30.50  ink, coral annulus. Hard cut. The last hit (28.50), the shatter (28.75) with the grapes shrinking away, a camera shake and
+ *                     one soft flash; '목표한 날,' / 'On your goal day,' (28.50) and 'K.O.' (28.75). Slow push 29.10–30.20. (the 3D is mounted, hidden, from 28.20)
  *   S15  30.20–34.00  the ring tunnel rushes out of the pile (30.20–30.50) and locks into the film's sea rings (FX.SEA); its last ring closes into
  *                     the breathing sphere, which glides onto the wordmark as its full stop (lands 31.30) while BREATH flows in through 2 px rows
- *                     (30.55–31.39). The URL (30.95) and the age line (31.15) below. Held to 34.00 so the last frame reads like S01 at 0.45 s.
+ *                     (30.55–31.39). The address of the intro page (30.95) and the age line (31.15) below. Held to 34.00 so the last frame reads like S01 at 0.45 s.
  * Every frame is a pure function of time (the 3D's hit and shatter are fired once, on the film clock).
  */
 (function () {
@@ -41,7 +41,7 @@
   .fin-lock { will-change: auto !important; gap: 0 !important; }
   .fin-lock .lk-i { width: 150px; height: 150px; will-change: transform, opacity, filter; }
   .fin-lock .lk-w { position: relative; margin-left: 36px; }
-  .fin-url { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; font: 500 54px/1 'Space Grotesk', sans-serif; letter-spacing: -0.01em;
+  .fin-url { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; font: 500 48px/1 'Space Grotesk', sans-serif; letter-spacing: -0.01em;
     text-indent: -0.01em; color: #BFEDE6; will-change: transform, opacity; }
   .fin-age { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; font: 500 44px/1 'Pretendard Variable', Pretendard, sans-serif;
     letter-spacing: -0.02em; text-indent: -0.02em; color: #8FB7C2; will-change: transform, opacity; }
@@ -68,8 +68,10 @@
   const FILLS = [27.40, 27.52, 27.63, 27.73, 27.82, 27.90, 27.97, 28.03, 28.09, 28.14, 28.19, 28.24];
   const HPS = [127, 116, 106, 95, 85, 74, 63, 53, 42, 32, 21, 11, 0];
   /* the calendar crop on shots/journey_cal_dark.jpg (re-measured on the JPEG): the card's inside, from its top edge ('2027년 1월') to just under the
-     legend row, without its 1 px outline (the pane draws its own rounded edge) */
-  const CAL = { sx: 57, sy: 816, sw: 1056, sh: 1248, k: 0.8 };
+     legend row, without its 1 px outline (the pane draws its own rounded edge). English (journey_cal_dark_en.jpg): the card starts 51 px lower and
+     its legend takes two rows (to y 2136; the line under it is y 2205) */
+  const CAL = Object.assign({ sx: 57, sw: 1056, k: 0.8 }, F.tr({ sy: 816, sh: 1248 }, { sy: 867, sh: 1320 }));
+  const H13 = F.tr(150, 140), H14 = F.tr(150, 112);        // the headlines' sizes (S13, S14)
   const G = { x: 115, y: 630, cell: 130, gap: 14, cols: 6 };
   const s13 = {};
   F.scene({
@@ -90,7 +92,7 @@
         s13.cells.push({ cell, fill, n0, n1 });
       }
       /* the real calendar card */
-      const img = new Image(); img.src = 'shots/journey_cal_dark.jpg'; await img.decode();
+      const img = new Image(); img.src = F.shot('journey_cal_dark'); await img.decode();
       const card = (s13.card = L.el('div', 'fin-cal', el));
       const W = Math.round(CAL.sw * CAL.k), H = Math.round(CAL.sh * CAL.k);
       L.css(card, { width: W + 'px', height: H + 'px', marginLeft: -W / 2 + 'px', marginTop: -H / 2 + 'px' });
@@ -98,8 +100,8 @@
       cv.getContext('2d').drawImage(img, CAL.sx, CAL.sy, CAL.sw, CAL.sh, 0, 0, CAL.sw, CAL.sh);
       s13.cardW = W; s13.cardH = H;
       /* the words */
-      s13.l1 = L.el('div', 'fin-hx', el, { fontSize: '150px' }); s13.l1.textContent = '하루하루';
-      s13.l2 = L.el('div', 'fin-hx', el, { fontSize: '150px' }); s13.l2.textContent = '쌓이면,';
+      s13.l1 = L.el('div', 'fin-hx', el, { fontSize: H13 + 'px' }); s13.l1.textContent = F.tr('하루하루', 'Day by day,');
+      s13.l2 = L.el('div', 'fin-hx', el, { fontSize: H13 + 'px' }); s13.l2.textContent = F.tr('쌓이면,', 'it adds up.');
       /* the HP card */
       s13.hp = P.hpCard(el);
     },
@@ -168,7 +170,7 @@
    * S14 — K.O.
    * ==================================================================================================================================== */
   const T14 = 28.50;
-  const LOOK14 = { design: 'podmod', color: '#7ED4B6', accent: '#FFFFFF', pattern: 'none', flavor: 'mint', ice: false, name: 'Puff', dmg: 1.0 };
+  const LOOK14 = Object.assign({}, P.HERO, { dmg: 1 });     // the character of S04–S08, at its last HP
   const VC = [540, 1112];                                  // the vape's centre (its canvas y 712–1512; the floor clears the HP card at 1420)
   const s14 = {};
   F.scene({
@@ -180,7 +182,7 @@
       s14.ring = L.canvas(w);
       s14.host = L.el('div', 'fin-vhost', w);
       const tx = (s14.text = L.el('div', 'fin-world', el));
-      s14.l1 = L.el('div', 'fin-hx', tx, { fontSize: '150px' }); s14.l1.textContent = '목표한 날,';
+      s14.l1 = L.el('div', 'fin-hx', tx, { fontSize: H14 + 'px' }); s14.l1.textContent = F.tr('목표한 날,', 'On your goal day,');
       s14.ko = L.el('div', 'fin-ko', tx); s14.ko.textContent = 'K.O.';
       s14.hp = P.hpCard(el);
       s14.flash = L.el('div', 'fin-flash', el);
@@ -194,25 +196,36 @@
       a.beginPath(); a.arc(VC[0], VC[1], 520, 0, TAU); a.arc(VC[0], VC[1], 420, 0, TAU, true); a.fillStyle = gr; a.fill('evenodd');
     },
     async enter() {
+      await BREATH.vape3d.load();
       s14.v = P.vape(s14.host, { tint: C.turq, film: { ring: 0.1, flash: 0.3, fruitPop: 0.2 } });     // as S08's mount
-      await s14.v.mount(LOOK14);
-      s14.v.lockFit(true);                              // the camera stays on the vape (centred), the sprig simply stands beside it
-      await s14.v.fruit('mint');
+      /* the 3D scene is kept while it is made, to reach the tank's steel rings: as they tumble, a flat side would mirror the bright room for a frame
+         or two at a time and flash pure white, so from the shatter on they are matt steel instead of polished (frame() below) */
+      const T = window.THREE, S0 = T.Scene; let sc3 = null;
+      T.Scene = class extends S0 { constructor() { super(); sc3 = sc3 || this; } };
+      try { await s14.v.mount(LOOK14); } finally { T.Scene = S0; }
+      const steel = (s14.steel = new Set()); if (sc3) sc3.traverse((o) => { if (o.material && o.material.metalness === 1) steel.add(o.material); });
+      s14.v.lockFit(true);                              // the camera stays on the vape (centred), the grapes simply stand beside it
+      await s14.v.fruit(LOOK14.flavor);
     },
     frame(lt, t) {
       L.css(s14.el, { visibility: lt < 0 ? 'hidden' : 'visible' });
       const v = s14.v;
       if (v) {
-        /* the floor ring stays soft on the hit and is left out on the shatter (it would grow past the canvas's lower edge and show its cut) */
+        /* the floor ring stays soft on the hit and is gone before it grows past the canvas's lower edge (the box mod is wide, so it grows fast);
+           on the shatter it is left out */
+        v.fx({ ring: 0.1 * (1 - clamp((lt - 0.03) / 0.11)) });
         if (F.once('S14-hit', lt >= 0)) v.hit();
-        if (F.once('S14-shatter', lt >= 0.25)) { v.fx({ ring: 0 }); v.shatter(); }
+        if (F.once('S14-shatter', lt >= 0.25)) {
+          s14.steel.forEach((m) => { m.color.set('#8F99A1'); m.metalness = 0.4; m.roughness = 0.75; m.envMapIntensity = 0.8; m.clearcoat = 0; });
+          v.shatter();
+        }
         v.fruitScale(1 - E.inOut3(clamp((lt - 0.25) / 0.15)));
       }
       if (lt < 0) return;
       /* camera: a small shake on the last hit, the big one on the shatter; slow push 29.10–30.20 */
       const a = shake(t, 28.50, 14, 0.2, 0), b = shake(t, 28.75, 22, 0.35, 2), dx = a[0] + b[0], dy = a[1] + b[1];
       const push = 1 + 0.05 * E.inOut3(clamp((t - 29.10) / 1.10));
-      L.css(s14.world, { transformOrigin: '380px 1330px', transform: `translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,0) scale(${push.toFixed(4)})` });
+      L.css(s14.world, { transformOrigin: '470px 1310px', transform: `translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,0) scale(${push.toFixed(4)})` });
       L.css(s14.text, { transform: `translate3d(${(dx * 0.6).toFixed(2)}px,${(dy * 0.6).toFixed(2)}px,0)` });
       /* the words */
       slam(s14.l1, lt, 0, 1.15, 8, 0.18);
@@ -224,7 +237,7 @@
       const fl = lt >= 0.25 ? 0.10 * (1 - clamp((lt - 0.25) / 0.15)) : 0;
       L.css(s14.flash, { opacity: fl.toFixed(3) });
     },
-    exit() { if (s14.v) { s14.v.destroy(); s14.v = null; } },
+    exit() { if (s14.v) { s14.v.destroy(); s14.v = null; s14.steel = null; } },
   });
 
   /* ======================================================================================================================================
@@ -234,7 +247,7 @@
   const KN = [520, 690, 900, 1180, 1500];                 // FX.SEA's edges, inside out
   const Rx = (x) => { if (x <= 0) return KN[0]; if (x >= 4) return KN[4] * Math.pow(1.27, x - 4); const i = Math.floor(x), f = x - i; return KN[i] * Math.pow(KN[i + 1] / KN[i], f); };
   const ringT = (t) => 0.45 + 0.6 * (t - 34.0);             // the sweep at 0.6× S01's spin, landing on S01's 0.45 s angle on the last frame
-  const PILE = [380, 1330];                                 // the heart of the pile: the body lies here (measured on the S14 frames)
+  const PILE = [470, 1310];                                 // the heart of the pile: the body lies here (measured on the S14 frames, 30.10)
   const TUN = { n: 5, m: 10, s0: 0.03 };
   const s15 = {};
   /* the canvas word and the sphere stay to the last frame: the DOM lockup's letters differ from the canvas's by the DOM's hinting (1 px on the caps'
@@ -275,8 +288,8 @@
       s15.word = L.canvas(el);
       const lk = (s15.lock = FX.lockup(el, { size: FX.LOCK.size })); lk.el.classList.add('fin-lock');
       s15.dot = lk.word.querySelector('.dot');
-      s15.url = L.el('div', 'fin-url', el); s15.url.textContent = 'gwanhyeon.kr/breath';
-      s15.age = L.el('div', 'fin-age', el); s15.age.textContent = '만 14세부터 쓸 수 있어요';
+      s15.url = L.el('div', 'fin-url', el); s15.url.textContent = 'gwanhyeon.kr/breath/about/';
+      s15.age = L.el('div', 'fin-age', el); s15.age.textContent = F.tr('만 14세부터 쓸 수 있어요', 'For ages 14 and up');
       F.extraText.push('BREATH.');
     },
     async layout() {

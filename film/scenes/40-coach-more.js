@@ -1,12 +1,13 @@
 /* BREATH film — S11 coach (20.75–23.50 s) and S12 read, play, help (23.50–26.70 s).
  *
- * S11  arrives from the right with the whip (20.75–20.95). A teal → navy world; the about page's headline '말하고 싶을 땐 / 코치에게' in screen
- *      space (the fly-through never moves it). The coach panel is a crop of the real coach screen (shots/coach_dark.jpg: the coach's message, the
- *      five quick replies and the input row only; never the page title, the demo badge or the disclaimer), shown in 3D with a soft top mask where
- *      the crop cuts the bubble. The quick reply '지금 충동이 와요' is its own layer in the same 3D space, floating a little above its slot; it is
- *      tapped at 22.30 (ripple, lift). 23.25–23.50 the camera flies into the panel about that chip; hard cut on 23.50.
+ * S11  arrives from the right with the whip (20.75–20.95). A teal → navy world; the about page's headline '말하고 싶을 땐 / 코치에게' (in English
+ *      'Need to talk? / Ask the coach.') in screen space (the fly-through never moves it). The coach panel is a crop of the real coach screen
+ *      (shots/coach_dark.jpg, coach_dark_en.jpg: the coach's message, its quick replies — five in Korean, four in English, where each takes a row of
+ *      its own — and the input row only; never the page title, the demo badge or the disclaimer), shown in 3D with a soft top mask where the crop
+ *      cuts the bubble. The quick reply '지금 충동이 와요' / 'I have a craving right now' is its own layer in the same 3D space, floating a little
+ *      above its slot; it is tapped at 22.30 (ripple, lift). 23.25–23.50 the camera flies into the panel about that chip; hard cut on 23.50.
  * S12  three hard cuts on the beat (23.50 / 24.50 / 25.50), each with its own world and a real screen card (알아보기, 미니 게임, 사람과
- *      이야기하기), while one sentence builds in place: '읽고, 풀고, / 도움받고.' (laid out once, so no word ever moves). At each cut the card
+ *      이야기하기), while one sentence builds in place: '읽고, 풀고, / 도움받고.' ('Read, play, / get help.'; laid out once, so no word ever moves). At each cut the card
  *      that leaves is seen for two frames as a smear in the direction it was moving. Whip up 26.50–26.70 into S13.
  * No sound here (film/score.js has every cue).
  */
@@ -78,12 +79,19 @@
    * S11 — coach
    * ===================================================================================================================================== */
   const S11 = { t0: 20.75, t1: 23.5 };
-  /* the crop of shots/coach_dark.jpg (1170 × 2532), measured on the JPEG: inside the chat card's border (x 57–1113), from just under the card's
+  /* Korean: the crop of shots/coach_dark.jpg (1170 × 2532), measured on the JPEG: inside the chat card's border (x 57–1113), from just under the card's
      top edge (its border is y 609–611; the chat scrolls under it) to just above the divider over the disclaimer (y 1827). The cut-off last line
      of the earlier message (y 612–636, x 271–571) is painted out with the bubble's own colour and the top is masked away down to y 694, where the
      coach's message '오늘 마음속에 무슨 생각이 있나요?' starts (y 698). The bubble is x 219–1013; the chip '지금 충동이 와요' is x 219–581,
-     y 993–1115 (radius 30). The page title, the demo badge (above y 575) and the disclaimer (below y 1827) are outside the crop. */
-  const CO = { sx: 57, sy: 613, sw: 1056, sh: 1213, k: 0.8, fade: 81, pad: 170, bg: 'rgb(7,35,56)', bubble: 'rgb(4,25,42)', chip: { x: 219, y: 993, w: 363, h: 123, r: 30 } };
+     y 993–1115 (radius 30). The page title, the demo badge (above y 575) and the disclaimer (below y 1827) are outside the crop.
+     English: shots/coach_dark_en.jpg, the chat 50 points further up (film/tools/shots.py), so the bubble shows 'What's on your mind today?' (from
+     y 648) right under the card's top edge (y 591–593). The crop begins 31 px above the card, so the fade is as long as the Korean one; everything
+     above row 604 is that row of the card and bubble, drawn upward (clean: nothing of the page above the card gets in). The last whole reply is
+     'How am I doing?' (to y 1562), the divider over the disclaimer is y 1821–1823, the chip 'I have a craving right now' is x 219–794, y 1017–1133. */
+  const CO = Object.assign({ sx: 57, sw: 1056, k: 0.8, fade: 81, pad: 170, bg: 'rgb(7,35,56)', bubble: 'rgb(4,25,42)' }, F.tr(
+    { sy: 613, sh: 1213, chip: { x: 219, y: 993, w: 363, h: 123, r: 30 } },
+    { sy: 563, sh: 1257, up: 604, chip: { x: 219, y: 1017, w: 576, h: 117, r: 30 } }));
+  const H11 = F.tr(140, 130);                              // the headline's size
   const PAN = { left: 118, top: 670 - 27 * 0.8, w: CO.sw * CO.k, h: CO.sh * CO.k, d: 2000 };
   let s11 = null;
 
@@ -105,9 +113,9 @@
       const ccan = L.el('canvas', '', chip);
       const sel = L.el('i', 'coa-sel', chip);
       const rip = L.el('i', 'coa-rip', chip);
-      const h1 = L.el('div', 'coa-hx', stage, { fontSize: '140px', color: WHITE }); h1.textContent = '말하고 싶을 땐';
-      const h2 = L.el('div', 'coa-hx', stage, { fontSize: '140px', color: WHITE }); h2.textContent = '코치에게';
-      const im = await loadImg('shots/coach_dark.jpg');
+      const h1 = L.el('div', 'coa-hx', stage, { fontSize: H11 + 'px', color: WHITE }); h1.textContent = F.tr('말하고 싶을 땐', 'Need to talk?');
+      const h2 = L.el('div', 'coa-hx', stage, { fontSize: H11 + 'px', color: WHITE }); h2.textContent = F.tr('코치에게', 'Ask the coach.');
+      const im = await loadImg(F.shot('coach_dark'));
       s11 = { el, move, stage, zoom, pan, pimg, csh, chip, ccan, sel, rip, h1, h2, im, cb };
     },
     async layout() {
@@ -119,7 +127,9 @@
       g.save(); g.shadowColor = 'rgba(2,14,28,0.50)'; g.shadowBlur = 150; g.shadowOffsetY = 70; g.fillStyle = CO.bg; rr(g, P, P, CO.sw, CO.sh, R); g.fill(); g.restore();
       g.save(); rr(g, P, P, CO.sw, CO.sh, R); g.clip(); g.drawImage(im, CO.sx, CO.sy, CO.sw, CO.sh, P, P, CO.sw, CO.sh);
       g.fillStyle = CO.bg; rr(g, P + c.x - CO.sx - 2, P + c.y - CO.sy - 2, c.w + 4, c.h + 4, c.r + 2); g.fill();
-      g.fillStyle = CO.bubble; g.fillRect(P + 222 - CO.sx, P + 612 - CO.sy, 1010 - 222, 642 - 612); g.restore();
+      if (CO.up) g.drawImage(im, CO.sx, CO.up, CO.sw, 1, P, P, CO.sw, CO.up - CO.sy);
+      else { g.fillStyle = CO.bubble; g.fillRect(P + 222 - CO.sx, P + 612 - CO.sy, 1010 - 222, 642 - 612); }
+      g.restore();
       /* top mask: fully clear above the crop's top edge, opaque CO.fade px lower (eased, so the bubble dissolves instead of ending on a line) */
       g.save(); g.globalCompositeOperation = 'destination-out';
       const gr = g.createLinearGradient(0, P, 0, P + CO.fade);
@@ -182,11 +192,16 @@
   /* the crops (full screen width, so the page's own margins frame them; measured on the JPEGs):
      learn_light: from under the top bar to between the first and the second article card (알아보기, the search, the topic chips, the first article)
      play_light:  the same top, to between the first and the second game card (미니 게임 and the first game)
-     support_dark: from under the community tabs (they end at y 765) to between the helpline card and the next one ('사람과 이야기하기', 1544-9030) */
+     support_dark: from under the community tabs (they end at y 765) to between the helpline card and the next one ('사람과 이야기하기', 1544-9030)
+     English: the same pieces of the English screens (the first article ends at y 1337, the next begins at 1368; the first game ends at 1022, the next
+     begins at 1056; the tabs end at 744, 'Talk to a person' stands at 880–916, the helpline card ends at 1571, the next begins at 1602). Of the
+     third topic chip only its first 20 px are on the English screen (x 1101–1122): a stray sliver, so it is covered with the page's own margin
+     (patch: [from x, y, to x, y, w, h]). The support card sits 20 px lower, clear of the g and p of 'get help.' */
+  const CR = F.tr([{ sy: 195, sh: 1118 }, { sy: 195, sh: 934 }, { sy: 850, sh: 848 }], [{ sy: 195, sh: 1158, patch: [1131, 678, 1096, 678, 36, 140] }, { sy: 195, sh: 845 }, { sy: 831, sh: 756 }]);
   const CARDS = [
-    { src: 'shots/learn_light.jpg', sx: 0, sy: 195, sw: 1170, sh: 1118, k: 0.75, left: 150 - 55 * 0.75, top: 700 - 20 * 0.75, shadow: '0 40px 80px rgba(11,31,46,0.16), 0 8px 22px rgba(11,31,46,0.06)', from: [900, 0], rot: ['ry', -22, -12], drift: [-26, 0], smear: 'x' },
-    { src: 'shots/play_light.jpg', sx: 0, sy: 195, sw: 1170, sh: 934, k: 0.75, left: 150 - 55 * 0.75, top: 700 - 20 * 0.75, shadow: '0 40px 80px rgba(6,42,74,0.22), 0 8px 22px rgba(6,42,74,0.08)', from: [0, 900], rot: ['rx', 24, 10], drift: [0, -26], smear: 'y' },
-    { src: 'shots/support_dark.jpg', sx: 0, sy: 850, sw: 1170, sh: 848, k: 0.8, left: 116 - 55 * 0.8, top: 716 - 10 * 0.8, shadow: '0 50px 110px rgba(1,10,22,0.55), 0 0 0 1px rgba(240,248,250,0.05)', from: [-900, 0], rot: ['ry', 20, 10], drift: [22, 0], smear: null },
+    { src: F.shot('learn_light'), sx: 0, sy: CR[0].sy, sw: 1170, sh: CR[0].sh, k: 0.75, left: 150 - 55 * 0.75, top: 700 - 20 * 0.75, shadow: '0 40px 80px rgba(11,31,46,0.16), 0 8px 22px rgba(11,31,46,0.06)', from: [900, 0], rot: ['ry', -22, -12], drift: [-26, 0], smear: 'x' },
+    { src: F.shot('play_light'), sx: 0, sy: CR[1].sy, sw: 1170, sh: CR[1].sh, k: 0.75, left: 150 - 55 * 0.75, top: 700 - 20 * 0.75, shadow: '0 40px 80px rgba(6,42,74,0.22), 0 8px 22px rgba(6,42,74,0.08)', from: [0, 900], rot: ['rx', 24, 10], drift: [0, -26], smear: 'y' },
+    { src: F.shot('support_dark'), sx: 0, sy: CR[2].sy, sw: 1170, sh: CR[2].sh, k: 0.8, left: 116 - 55 * 0.8, top: 716 - 10 * 0.8 + F.tr(0, 20), shadow: '0 50px 110px rgba(1,10,22,0.55), 0 0 0 1px rgba(240,248,250,0.05)', from: [-900, 0], rot: ['ry', 20, 10], drift: [22, 0], smear: null },
   ];
   const CUTS = [C1, C2, C3];
   const WORLDS = [MIST, TURQ, NAVY];
@@ -210,6 +225,11 @@
       const stage = L.el('div', 'coa-stage', move, { left: '0px', top: '0px' });
       const smears = [], cards = [];
       const ims = await Promise.all(CARDS.map((cd) => loadImg(cd.src)));
+      CR.forEach((c, i) => {
+        if (!c.patch) return;
+        const im = ims[i], k = cnv(im.naturalWidth, im.naturalHeight), g = k.getContext('2d'), [x0, y0, x1, y1, w, h] = c.patch;
+        g.drawImage(im, 0, 0); g.drawImage(im, x0, y0, w, h, x1, y1, w, h); ims[i] = k;
+      });
       CARDS.forEach((cd, i) => {
         smears.push(cd.smear ? L.el('canvas', 'coa-smear', stage) : null);
       });
@@ -219,8 +239,8 @@
         cards.push(cv);
       });
       const s1 = L.el('div', 'coa-s1', stage), s2 = L.el('div', 'coa-s2', stage);
-      const w1 = L.words(s1, '읽고, 풀고,'), w2 = L.words(s2, '도움받고.');
-      s12 = { el, move, bg, stage, smears, cards, ims, s1, s2, words: [w1[0], w1[1], w2[0]] };
+      const w1 = L.words(s1, F.tr('읽고, 풀고,', 'Read, play,')), w2 = L.words(s2, F.tr('도움받고.', 'get help.'));
+      s12 = { el, move, bg, stage, smears, cards, ims, s1, s2, words: [w1[0], w1[1], ...w2] };                 // (from the third on: the last cut)
     },
     async layout() {
       const o = s12;
@@ -271,7 +291,7 @@
       const col = w < 2 ? INK : WHITE;
       L.css(o.s1, { color: col }); L.css(o.s2, { color: col });
       o.words.forEach((sp, i) => {
-        const c = CUTS[i];
+        const c = CUTS[Math.min(i, 2)];
         if (t < c) { L.css(sp, { visibility: 'hidden' }); return; }
         const s = 1 + 0.06 * (1 - L.E.out2((t - c) / (4 / 30)));
         L.css(sp, { visibility: 'visible', transform: `scale(${s.toFixed(4)})` });

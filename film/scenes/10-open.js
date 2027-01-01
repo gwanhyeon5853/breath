@@ -3,12 +3,14 @@
  *   S02  1.00–4.46  a ring tunnel seen head-on round a flat navy core, the two question lines slam in on the beat; from 3.50 the whole picture
  *                   leaves to the left in 2 px rows, the login film's own sweep (js/login-intro.js), and S03 shows through
  *   S03  3.50–6.64  the teal world: the headline, the sub line and the real home screen as a slab in 3D; whip up at 6.40–6.64 (S04 comes from below)
- * Every frame is a pure function of time. Sizes and times are the storyboard's (film/board.md).
+ * Every frame is a pure function of time. Sizes and times are the storyboard's (film/board.md). Both films (Korean, English) share every time and
+ * every movement; texts, type sizes and the crops of the app's screens have a value per language, side by side (F.tr).
  */
 (function () {
   'use strict';
-  const F = window.FILM, L = window.FL, X = window.FX, { clamp, lerp } = L, E = L.E;
+  const F = window.FILM, L = window.FL, X = window.FX, { clamp } = L, E = L.E;
   const TAU = Math.PI * 2;
+  const H_SIZE = F.tr(132, 148);                      // S03's headline: Latin letters fill less of their em than Hangul, so English is set larger
   const TURQ = '#36D9C6', NAVY = '#062A4A', TEAL = '#0D7F7B', WHITE = '#F0F8FA';
 
   /* ---------- styles (all prefixed open-) ---------- */
@@ -21,7 +23,7 @@
     .open-lock .lk-w { position: relative; margin-left: 36px; }
     .open-s3 { will-change: transform; }
     .open-h { position: absolute; left: 90px; top: 0; white-space: nowrap; color: ${WHITE}; font-family: 'Pretendard Variable', sans-serif;
-      font-weight: 900; font-size: 132px; line-height: 1; letter-spacing: -0.03em; will-change: transform, opacity; }
+      font-weight: 900; font-size: ${H_SIZE}px; line-height: 1; letter-spacing: -0.03em; will-change: transform, opacity; }
     .open-h .open-en { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -0.02em; }
     .open-sub { position: absolute; left: 90px; top: 0; white-space: nowrap; color: rgba(240, 248, 250, 0.85); font-family: 'Pretendard Variable', sans-serif;
       font-weight: 700; font-size: 56px; line-height: 1; letter-spacing: -0.02em; will-change: transform, opacity; }
@@ -211,8 +213,9 @@
     if (t <= 2.5) { const u = t - 1.5; return a + RATE_R * u - (RATE_R - RATE_D) * (u - (1 - Math.pow(1 - u, 4)) / 4); }
     return a + RATE_R - (RATE_R - RATE_D) * 0.75 + RATE_D * (t - 2.5);
   };
-  const FONT2 = '900 156px "Pretendard Variable"', LS2 = -0.03 * 156;
-  const LINE1 = '전자담배,', LINE2 = '끊고 싶어요?';
+  const SIZE2 = F.tr(156, 146), FONT2 = `900 ${SIZE2}px "Pretendard Variable"`, LS2 = -0.03 * SIZE2;
+  const LINE1 = F.tr('전자담배,', 'Want to'), LINE2 = F.tr('끊고 싶어요?', 'quit vaping?');
+  const BASE1 = F.tr(880, 886), BASE2 = F.tr(1060, 1050);   // the English lines are smaller (the second one is long), so they stand closer round the same middle
   const SWEEP0 = 3.5, SPREAD = 0.32, ROW_DUR = 0.64, ROW_H = 2, WAVE_SEED = 3571;
   const slam = (t, t0) => { const e = E.outExpo((t - t0) / 0.18); return { on: t >= t0, s: 1.22 - 0.22 * e, b: 10 * (1 - e) }; };
   /* the lines' slow drift from 2.40 (scale 1 → 1.04 by 3.50, easing in, then on at the same pace while the rows take them away) */
@@ -245,8 +248,8 @@
     const d = drift(t);
     g.translate(CX, CY); g.scale(d, d); g.translate(-CX, -CY);
     const a = slam(t, 1.0), b = slam(t, 1.5);
-    if (a.on) drawLine(g, s2.l1, CX + s2.l1.dx, 880, a.s, a.b);
-    if (b.on) drawLine(g, s2.l2, CX + s2.l2.dx, 1060, b.s, b.b);
+    if (a.on) drawLine(g, s2.l1, CX + s2.l1.dx, BASE1, a.s, a.b);
+    if (b.on) drawLine(g, s2.l2, CX + s2.l2.dx, BASE2, b.s, b.b);
     g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'none';
   }
 
@@ -264,8 +267,8 @@
     },
     layout() {
       s2.l1 = textCv(LINE1, FONT2, LS2, WHITE); s2.l2 = textCv(LINE2, FONT2, LS2, WHITE);
-      /* centred on the ink, with the trailing comma / question mark hanging a quarter of its width (optical centring) */
-      const hang = (txt) => { const m = ink(txt.slice(-1), FONT2); return 0.25 * (m.l + m.r); };
+      /* centred on the ink, with a trailing comma / question mark hanging a quarter of its width (optical centring); a letter does not hang */
+      const hang = (txt) => { if (!/[,?]$/.test(txt)) return 0; const m = ink(txt.slice(-1), FONT2); return 0.25 * (m.l + m.r); };
       s2.l1.dx = hang(LINE1); s2.l2.dx = hang(LINE2);
     },
     frame(lt, t) {
@@ -282,11 +285,15 @@
    * S03 — with BREATH, the phone (3.50–6.64 s)
    * ==================================================================================================================================== */
   const SRC_W = 1170, SLAB_W = 640, SLAB_H = 1385, K = SLAB_W / SRC_W;      // the slab shows the screen at 0.547
-  const TOP_SRC = 173.67, TOP_H = 95;                 // the top bar (home_dark y 0–173.67 → 95 film px)
-  const C0 = 808;                                     // the content starts under the '기능' card (it ends at y 795): the HP card is the first thing under the bar
+  const TOP_SRC = 173.67, TOP_H = 95;                 // the top bar (home_dark y 0–173.67 → 95 film px; the same in both languages)
+  /* measured on home_full_dark(.jpg / _en.jpg): the 'Features' card ends at y 795 / 786, the HP card starts at 831 / 822 */
+  const C0 = F.tr(808, 799);                          // the content starts between them: the HP card is the first thing under the bar
   const SCROLL = 64;                                  // scrolled 64 source px over 4.20–6.35: D-12 stays whole under the bar (the board's 270 hid it by 5.5)
-  const CUT_A = 1850, CUT_B = 2245;                   // rows 1850–2245 of home_full_dark (the "오늘 전담을 몇 번 피웠어?" chips) are taken out
-  const NAV_SRC = 2229;                               // the bottom nav from home_dark y 2229 (the SOS button's top) to 2532
+  /* the question how often someone vaped today and its chips are taken out: from 16 px above the dashed line (y 1866 / 1845) to 14 px under
+     the last chip (2231 / 2207) */
+  const CUT_A = F.tr(1850, 1829), CUT_B = F.tr(2245, 2222);
+  /* the bottom nav, from the SOS button's top (home_dark y 2229 / 2232) to 2532; the bar itself runs from BAR_SRC to 2502 */
+  const NAV_SRC = F.tr(2229, 2232), BAR_SRC = F.tr(2266, 2269);
   const loadImg = async (src) => { const im = new Image(); im.decoding = 'sync'; im.src = src; await im.decode(); return im; };
   const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
 
@@ -295,22 +302,13 @@
     const src = document.createElement('canvas'); src.width = SRC_W; src.height = H1 + H2;
     const g = src.getContext('2d');
     g.drawImage(full, 0, C0, SRC_W, H1, 0, 0, SRC_W, H1);
-    g.drawImage(full, 0, CUT_B, SRC_W, H2, 0, H1, SRC_W, H2);   // the rows either side of the cut match within 5 levels (flat card fills)
-    /* retouch: the flat art's two small vapour puffs above the character (x 221–281, y 833–910) are covered with the card's own fill, copied
-       from the same rows 90 px to the right (a flat fill there), blended in over a soft 5 px edge. The card's top edge (y 831–832) is not touched. */
-    const x0 = 214, x1 = 292, y0 = 833, y1 = 912, OFF = 90, FE = 5;
-    const w = x1 - x0, h = y1 - y0, yy = y0 - C0;
-    const a = g.getImageData(x0, yy, w, h), b = g.getImageData(x0 + OFF, yy, w, h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const ex = Math.min(x, w - 1 - x) / FE, ey = (h - 1 - y) / FE;              // soft at the left, right and bottom edges; hard under the card edge
-      const k = L.smooth(0, 1, Math.min(1, ex, ey)), i = (y * w + x) * 4;
-      for (let c = 0; c < 3; c++) a.data[i + c] = Math.round(lerp(a.data[i + c], b.data[i + c], k));
-    }
-    g.putImageData(a, x0, yy);
+    g.drawImage(full, 0, CUT_B, SRC_W, H2, 0, H1, SRC_W, H2);   // the rows either side of the cut match within 7 levels (flat card fills)
+    /* reading back (twice) makes Chrome keep this canvas on the CPU, it seems, before it is reduced to 640 px: the reduction then gives the same pixels as in
+       the film's first version, which read it for a retouch; without this every letter on the screen is resampled a little differently */
+    for (let i = 0; i < 2; i++) g.getImageData(0, 0, 1, 1);
     const out = document.createElement('canvas'); out.width = SLAB_W; out.height = Math.ceil(src.height * K);
     const o = out.getContext('2d'); o.imageSmoothingEnabled = true; o.imageSmoothingQuality = 'high';
     o.drawImage(src, 0, 0, SRC_W, src.height, 0, 0, SLAB_W, src.height * K);
-    s3.retouchSrc = src;                              // kept for a look at full size (FILM debugging)
     return out;
   }
   function composeBars(home) {
@@ -321,7 +319,7 @@
     const n = nav.getContext('2d'); n.imageSmoothingQuality = 'high';
     n.save(); n.scale(K, K);
     /* only the floating bar and the SOS button's dark surround (what lies behind them in home_dark is not our page) */
-    n.beginPath(); n.roundRect(37, 2266 - NAV_SRC, 1096, 236, 44); n.roundRect(495, 2229 - NAV_SRC, 180, 184, 48); n.clip();
+    n.beginPath(); n.roundRect(37, BAR_SRC - NAV_SRC, 1096, 2502 - BAR_SRC, 44); n.roundRect(495, 0, 180, 184, 48); n.clip();
     n.drawImage(home, 0, NAV_SRC, SRC_W, navH, 0, 0, SRC_W, navH);
     n.restore();
     return { top, nav, navY: SLAB_H - navH * K };
@@ -344,22 +342,23 @@
       [[0, 0.25], [0.2, 0.225], [0.4, 0.165], [0.6, 0.095], [0.8, 0.035], [1, 0]].forEach(([p, a]) => rg.addColorStop(p, `rgba(54,217,198,${a})`));
       g.fillStyle = rg; g.fillRect(0, 0, F.W, F.H);
       /* the headline, the sub line */
-      s3.h1 = L.el('div', 'open-h', s3.root); s3.h1.innerHTML = '<span class="open-en">BREATH</span>랑';
-      s3.h2 = L.el('div', 'open-h', s3.root); s3.h2.textContent = '같이 끊어 봐요.';
-      s3.sub = L.el('div', 'open-sub', s3.root); s3.sub.textContent = '가입 없이 무료로';
+      s3.h1 = L.el('div', 'open-h', s3.root); s3.h1.innerHTML = F.tr('<span class="open-en">BREATH</span>랑', 'Do it with');
+      s3.h2 = L.el('div', 'open-h', s3.root); s3.h2.innerHTML = F.tr('같이 끊어 봐요.', '<span class="open-en">BREATH.</span>');
+      s3.sub = L.el('div', 'open-sub', s3.root); s3.sub.textContent = F.tr('가입 없이 무료로', 'Free, no account needed');
       /* the phone: one canvas in a frameless slab, redrawn each frame from pictures composed once */
       s3.slab = L.el('div', 'slab open-slab', s3.root);
       s3.sc = L.el('canvas', '', s3.slab); s3.sc.width = SLAB_W; s3.sc.height = SLAB_H; s3.sg = s3.sc.getContext('2d');
-      const [home, full] = await Promise.all([loadImg('shots/home_dark.jpg'), loadImg('shots/home_full_dark.jpg')]);
+      const [home, full] = await Promise.all([loadImg(F.shot('home_dark')), loadImg(F.shot('home_full_dark'))]);
       s3.content = composeContent(full);
       Object.assign(s3, composeBars(home));
     },
     layout() {
       /* optical left edge: each line's ink starts at x 90 */
       const inkL = (el, txt, font) => { el.style.left = (90 + ink(txt, font).l).toFixed(2) + 'px'; };
-      inkL(s3.h1, 'B', '700 132px "Space Grotesk"');
-      inkL(s3.h2, '같', '900 132px "Pretendard Variable"');
-      inkL(s3.sub, '가', '700 56px "Pretendard Variable"');
+      const SG = `700 ${H_SIZE}px "Space Grotesk"`, PR = `900 ${H_SIZE}px "Pretendard Variable"`;
+      inkL(s3.h1, F.tr('B', 'D'), F.tr(SG, PR));
+      inkL(s3.h2, F.tr('같', 'B'), F.tr(PR, SG));
+      inkL(s3.sub, F.tr('가', 'F'), '700 56px "Pretendard Variable"');
       L.toBaseline(s3.h1, 400); L.toBaseline(s3.h2, 550); L.toBaseline(s3.sub, 660);
     },
     frame(lt, t) {

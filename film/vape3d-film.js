@@ -1,4 +1,4 @@
-/* BREATH film — a copy of the app's js/vape3d.js for the film only (made by a script from the app's file; the app's own file is never changed).
+/* BREATH film — a copy of the app's js/vape3d.js for the film only (made by tools/vape3d_copy.py from the app's file; the app's own file is never changed).
  *
  * The same model, lights, tricks, hits and shatter, with these differences, so the film keeps to its rules (no vapour, no sparkles, calm light):
  *   - no vapour wisp from the mouthpiece, ever
@@ -10,6 +10,15 @@
  *   - api.trick(name): start one named trick ('spin', 'flip', 'hop', 'intro', 'hit') instead of the next one in turn
  *   - o.film.dpr: the drawing's pixel ratio (the app: up to 2)
  *   - api.state(): { dist, cx, yaw, trick } for checking
+ *   - the rounded slabs (bodies, pods, buttons) are cut from a clean outline: where a straight side met a round corner the app's outline has two
+ *     points almost on top of each other, and the bevel went the wrong way there (sides sunk in, corners sticking out, a broken-looking button)
+ *   - the liquid is richer (less of the bright room mirrored in it, a little deeper and denser) and the pod's plastic clearer, so a grape tank
+ *     reads as grape from across the room
+ *   - the liquid fills its tank (or pod) to the glass, with a thin metal chimney down the middle of a glass tank; its level can be set (o.film.level or
+ *     api.fx({ level }), 0‥1 of the level the HP gives) for a tank that fills up, and its surface stays level a moment late when the body tips or spins
+ *   - o.film.pop: false = a new look swaps in without the little pop (for quick runs of looks)
+ *   - o.film.tex: how finely the face is drawn (the app: 4 × the flat drawing; the film: 6 ×)
+ *   - the tube mod's side button sits on its body (in the flat drawing it stands a little away from it)
  * Everything runs on the film's clock (film/clock.js), so every render is the same.
  */
 /* BREATH — "My vape" in real 3D.
@@ -101,8 +110,8 @@
       cap: phys({ color: C('#BAC2C7'), roughness: 0.26, metalness: 1, clearcoat: 0.2, envMapIntensity: 1.3 }),
       accent: phys({ color: C(m.accent), roughness: 0.34, metalness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.12 }),
       glass: phys({ color: C('#ffffff'), transparent: true, opacity: 0.2, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 2.1, depthWrite: false, side: T.DoubleSide }),
-      pod: phys({ color: C(B.vapeArt.mix(m.color, '#ffffff', 0.4)), transparent: true, opacity: 0.4, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.8, depthWrite: false, side: T.DoubleSide }),
-      liquid: phys({ color: C(m.liquid), roughness: 0.14, metalness: 0, clearcoat: 0.8, emissive: C(m.liquid), emissiveIntensity: 0.2, transparent: true, opacity: 0.84, depthWrite: false }),
+      pod: phys({ color: C(B.vapeArt.mix(m.color, '#ffffff', 0.55)), transparent: true, opacity: 0.2, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.8, depthWrite: false, side: T.DoubleSide }),
+      liquid: phys({ color: C(B.vapeArt.shade(m.liquid, -0.12, 0.14)), roughness: 0.16, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.08, envMapIntensity: 0.28, emissive: C(B.vapeArt.shade(m.liquid, -0.08, 0.1)), emissiveIntensity: 0.2, transparent: true, opacity: 0.93, depthWrite: false }),
       coil: phys({ color: C('#3C4246'), roughness: 0.35, metalness: 0.8 }),
       wick: phys({ color: C('#F3EBDD'), roughness: 0.9 }),
       dark: phys({ color: C('#2C3438'), roughness: 0.3, metalness: 0.3, clearcoat: 0.6 }),
@@ -152,7 +161,10 @@
       sh.absarc(X(x + w - rb), Y(y + h - rb), rb * S, 0, -Math.PI / 2, true); sh.lineTo(X(x + rb), Y(y + h));
       sh.absarc(X(x + rb), Y(y + h - rb), rb * S, -Math.PI / 2, -Math.PI, true); sh.lineTo(X(x), Y(y + rt));
       sh.absarc(X(x + rt), Y(y + rt), rt * S, Math.PI, Math.PI / 2, true);
-      return sh;
+      const raw = sh.getPoints(16), pts = [];
+      raw.forEach((q) => { const l = pts[pts.length - 1]; if (!l || l.distanceTo(q) > 1e-5) pts.push(q); });
+      while (pts.length > 3 && pts[0].distanceTo(pts[pts.length - 1]) < 1e-5) pts.pop();
+      return new T.Shape(pts);
     }
     /* a soft-edged slab: extruded outline with a rounded bevel; `front`/`back` are the flat-drawing materials wrapped onto its two faces */
     function slab(p, D, material, o) {
@@ -191,7 +203,7 @@
     }
 
     /* -------- assemble -------- */
-    let tipTop = new T.Vector3(0, Y(y0) + 0.05, 0);
+    let tipTop = new T.Vector3(0, Y(y0) + 0.05, 0); const liquids = [];
     parts.forEach((p) => {
       if (p.k === 'body') {
         if (round) model.add(lathe(p, mat.body, 1, { front: frontMat, back: backMat }));
@@ -200,7 +212,7 @@
         model.add(lathe(p, mat.tip, 0.82)); tipTop = new T.Vector3(X(p.x + p.w / 2), Y(p.y) + 0.03, 0);
       } else if (p.k === 'cap') model.add(lathe(p, mat.cap, 1));
       else if (p.k === 'ring') model.add(lathe(p, mat.accent, 1));
-      else if (p.k === 'btn') model.add(slab(p, 15, mat.accent, { bs: 2.6, bt: 3.5 }));
+      else if (p.k === 'btn') model.add(slab(m.design === 'tube' ? Object.assign({}, p, { x: 127.5 }) : p, 15, mat.accent, { bs: 2.6, bt: 3.5 }));
       else if (p.fill === 'glass' || p.k === 'pod') {
         const isPod = p.k === 'pod', dep = isPod ? bodyD * 0.88 : p.w * 0.96;
         const shell = isPod ? slab(p, dep, mat.pod, { bs: 4, bt: 6 }) : lathe(p, mat.glass, 0.96);
@@ -208,9 +220,12 @@
         // the liquid inside (and the coil it wets), sized from the window of the flat drawing
         const w = m.win;
         if (w && w[0] + 1 >= p.x && w[0] + w[2] <= p.x + p.w + 1 && w[1] + 1 >= p.y && w[1] + w[3] <= p.y + p.h + 1) {
-          const lh = Math.max(8, w[3] * (0.34 + 0.62 * m.hp)), lp = { x: w[0] + 1.5, y: w[1] + w[3] - lh, w: w[2] - 3, h: lh, rt: 3, rb: Math.min(w[4] || 6, 9) };
-          const liq = isPod ? slab(lp, dep * 0.62, mat.liquid, { bs: 2, bt: 3 }) : lathe(lp, mat.liquid, 0.94);
+          const inX = isPod ? 5 : 2.6, bot = p.y + p.h - (isPod ? 4 : 5), room = bot - p.y - (isPod ? 8 : 9);
+          const lh = Math.max(8, room * (0.34 + 0.62 * m.hp)), lp = { x: p.x + inX, y: bot - lh, w: p.w - 2 * inX, h: lh, rt: isPod ? clamp(p.rt - 6 - (room - lh), 2.5, 14) : 2.5, rb: isPod ? Math.max(3, p.rb) : Math.max(3, p.rb - 2) };
+          const liq = isPod ? slab(lp, dep - 12, mat.liquid, { bs: 2, bt: 3 }) : lathe(lp, mat.liquid, 0.92);
           liq.traverse((o) => { if (o.isMesh) o.renderOrder = 4; }); model.add(liq);
+          liquids.push({ meshes: liq.children.map((me) => ({ g: me.geometry, base: me.geometry.attributes.position.array.slice() })), x0: X(p.x + p.w / 2), yb: Y(bot), yt: Y(bot - lh) });
+          if (!isPod) model.add(lathe({ x: p.x + p.w / 2 - 3.2, y: p.y + 4, w: 6.4, h: w[1] + w[3] - 4 - p.y - w[3] * 0.62 * (m.coil || 1), rt: 1, rb: 1 }, mat.cap, 1));
           if (m.coil) {
             const cw = Math.max(8, w[2] * 0.2 * m.coil), ch = w[3] * 0.62 * m.coil, cy = w[1] + w[3] - ch - 2;
             model.add(lathe({ x: w[0] + w[2] / 2 - cw / 2, y: cy, w: cw, h: ch, rt: 3, rb: 3 }, mat.coil, 1));
@@ -237,7 +252,7 @@
       bg.scale.setScalar(K * S); bg.position.set(X(m.bx), Y(m.GROUND), 0); model.add(bg);
     }
     const floorY = Y(y1), halfH = (y1 - y0) / 2 * S;
-    return { model, floorY, halfH, width: (x1 - x0) * S, height: (y1 - y0) * S, tipTop, dispose() { disposables.forEach((o) => o.dispose && o.dispose()); model.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } };
+    return { model, liquids, floorY, halfH, width: (x1 - x0) * S, height: (y1 - y0) * S, tipTop, dispose() { disposables.forEach((o) => o.dispose && o.dispose()); model.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } };
   }
 
   /* ---------- soft round / sparkle points, drawn by a shader (no 2D-canvas textures) ---------- */
@@ -286,10 +301,10 @@
     const A = B.vapeArt; if (!A || !A.model) return null;
     try { await loadThree(); } catch (e) { return null; }
     const T = window.THREE, studio = !!o.studio;
-    const FO = Object.assign({ sparks: false, mist: false, ring: 0.35, flash: 0.3, fruitPop: 0.2, dpr: 0 }, o.film || {});
+    const FO = Object.assign({ sparks: false, mist: false, ring: 0.35, flash: 0.3, fruitPop: 0.2, dpr: 0, tex: 6, level: 1, pop: true }, o.film || {});
     let fitLocked = false;
     let m = A.model(o.opts), curOpts = o.opts;
-    const scale = innerWidth < 800 ? 3 : 4;
+    const scale = FO.tex || (innerWidth < 800 ? 3 : 4);
     const mkTex = async (opts, mm) => {
       const [cf, cb] = await Promise.all([
         rasterize(A.svg(Object.assign({}, opts, { anim: false, flat3d: true, shadow: false, hit: false })), mm.W, mm.H, scale),
@@ -435,6 +450,16 @@
     let alive = true, paused = false, raf = 0, yaw = 0, pitch = 0, vYaw = 0, idle = 99, drag = null, trick = null, glowPulse = 0, ringT = -1, mistT = 0, tapKey = 0, popT = -1, updTok = 0;
     const rng = (() => { let a = 12345; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();
     const wp = new T.Vector3();
+    const sl = { x: 0, v: 0, sx: 9, sk: -1, b: null };                // the liquid's surface: slope, its speed, and what is drawn now
+    function pour(level, slope) {
+      if (built === sl.b && Math.abs(slope - sl.sx) < 1e-4 && Math.abs(level - sl.sk) < 1e-4) return;
+      sl.b = built; sl.sx = slope; sl.sk = level;
+      built.liquids.forEach((q) => q.meshes.forEach((me) => {
+        const pos = me.g.attributes.position, a = pos.array, b = me.base, H = q.yt - q.yb;
+        for (let i = 0; i < b.length; i += 3) { const u = clamp((b[i + 1] - q.yb) / H, 0, 1); a[i + 1] = q.yb + (b[i + 1] - q.yb) * Math.max(0.02, level) + slope * (b[i] - q.x0) * u * Math.min(1, level * 3); }
+        pos.needsUpdate = true;
+      }));
+    }
     function burstAt(x, y, z, n, power, cols) {
       if (!FO.sparks) return;
       cols = cols || pal;
@@ -448,6 +473,7 @@
     function start(name) {
       if (calm) { burst(name === 'hit' ? 8 : 14, 1.6, 0, name === 'hit' ? hitPal : pal); shock(); return; }
       trick = { name, t0: clock.last, dur: name === 'hop' ? 1.15 : name === 'intro' ? 1.5 : name === 'hit' ? 0.62 : 1.05, landed: false };
+      if (name === 'spin' || name === 'hop' || name === 'intro') sl.v += 2.4;
       if (name === 'hit') burst(14, 2.3, 0.3, hitPal); else burst(name === 'intro' ? 46 : 26, name === 'intro' ? 3.4 : 2.6, 0.2);
       shock();
     }
@@ -506,6 +532,7 @@
       if (popT >= 0) { popT += dt; const u = popT / 0.5; if (u >= 1) popT = -1; else s *= 1 + 0.07 * Math.sin(Math.PI * u) * (1 - u * 0.5); }
       const sx = (1 + (1 - sy) * 0.5) * s; sy *= s;
       rig.rotation.set(rx, ry, rz); rig.scale.set(sx, sy, sx); rig.position.y = y - (1 - sy) * built.halfH;
+      sl.v += ((clamp(-Math.tan(rz), -0.5, 0.5) - sl.x) * 130 - sl.v * 7) * dt; sl.x += sl.v * dt; pour(FO.level, sl.x);
       const fade = shattered ? 0.2 : 0.5 * (1 - clamp((y + 0.05) / 0.7, 0, 0.6)) * (trick && trick.name === 'intro' ? clamp((now - trick.t0) / 600, 0, 1) : 1);
       shadow.material.uniforms.uOp.value = fade;
       shadow.scale.x = Math.max(built.width, 1.1) * 1.25 * (1 - clamp(y, 0, 0.6) * 0.3);
@@ -551,7 +578,7 @@
       let nb; try { nb = build(T, m2, tf, tb); } catch (e) { if (window.console) console.error('[vape3d]', e && e.stack || e); tf.dispose(); tb.dispose(); return; }
       clearDebris(); holder.remove(built.model); const old = built, oldTex = [texF, texB]; built = nb; texF = tf; texB = tb; m = m2; curOpts = newOpts; holder.add(built.model);
       try { old.dispose(); oldTex.forEach((x) => x.dispose()); } catch (e) { /* already gone */ }
-      pal[3] = new T.Color(B.vapeArt.mix(m.liquid, '#ffffff', 0.35)); place(); popT = 0;
+      pal[3] = new T.Color(B.vapeArt.mix(m.liquid, '#ffffff', 0.35)); place(); popT = FO.pop ? 0 : -1;
       if (fr.group) fr.rig.position.set(fr.x, fr.rig.position.y, fr.z);
     }
 

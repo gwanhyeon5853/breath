@@ -24,9 +24,12 @@
   <script src="scenes/00-grain.js"></script>
   <script src="scenes/10-open.js"></script>
   <script src="scenes/20-myvape.js"></script>
+  <!-- the My Vape part (S04–S08) is four seconds longer than when the scenes after it were written: they keep their own numbers and start four seconds later -->
+  <script>FILM.shift = 4;</script>
   <script src="scenes/30-sos-checkin.js"></script>
   <script src="scenes/40-coach-more.js"></script>
   <script src="scenes/50-finale.js"></script>
+  <script>FILM.shift = 0;</script>
   <!-- the music and the sound effects: every cue of the film, in one place -->
   <script src="score.js"></script>
   <script src="sound.js"></script>

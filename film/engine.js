@@ -16,6 +16,10 @@
  *     cues: [[lt, name, opts]]   its sounds, at local times (film/sound.js makes them)
  *   })
  *
+ * Two languages: index.html?lang=en is the English film (the default is Korean). F.tr(ko, en) picks a text, F.shot(name) a real app screen in
+ * that language (film/shots/<name>.jpg or <name>_en.jpg). Timing, sound and pictures are the same in both.
+ * F.shift: seconds added to every scene registered after it is set; such a scene keeps its own numbers (frame(lt, t) gets t without the shift).
+ *
  * In a browser:  film/index.html?t=12.5 shows one moment, ?play=1 plays it (roughly, as fast as the computer can), ?safe=1 shows the Reels safe area.
  */
 (function () {
@@ -23,11 +27,14 @@
   const C = window.FILMCLOCK, L = window.FL;
   const Q = new URLSearchParams(location.search);
   const F = (window.FILM = {
-    W: 1080, H: 1920, FPS: 30, DUR: 34,
+    W: 1080, H: 1920, FPS: 30, DUR: 38, shift: 0,
     scenes: [], cues: [], t: -1, i: -1,
     mode: Q.has('render') ? 'render' : Q.has('play') ? 'play' : 'preview',
-    q: Q,
+    q: Q, lang: Q.get('lang') === 'en' ? 'en' : 'ko',
   });
+  document.documentElement.lang = F.lang;
+  F.tr = (ko, en) => (F.lang === 'en' ? en : ko);
+  F.shot = (name) => `shots/${name}${F.lang === 'en' ? '_en' : ''}.jpg`;
   const stage = document.getElementById('film');
 
   /* ---------- scenes ---------- */
@@ -35,6 +42,7 @@
   F.scene = (def) => {
     if (ONLY && !ONLY.includes(def.id) && !def.always) return null;   // always: true keeps a scene in every ?only= build (the grain)
     const s = Object.assign({ pre: 0, post: 0, z: 10, stateful: false, cues: [] }, def);
+    s.off = F.shift; s.start += s.off; s.end += s.off;                // (s.off is taken off again from the time the scene sees)
     s.el = L.el('div', 'sc sc-' + s.id, stage); s.el.style.zIndex = String(s.z); s.el.style.display = 'none'; s.on = false;
     F.scenes.push(s);
     return s;
@@ -94,7 +102,7 @@
       if (on && !s.on) { s.on = true; s.el.style.display = ''; if (s.enter) await s.enter(); }
       else if (!on && s.on) { s.on = false; s.el.style.display = 'none'; if (s.exit) s.exit(); }
     }
-    for (const s of F.scenes) if (s.on && s.frame) { try { s.frame(t - s.start, t); } catch (e) { console.error('[film ' + s.id + ']', e); } }
+    for (const s of F.scenes) if (s.on && s.frame) { try { s.frame(t - s.start, t - s.off); } catch (e) { console.error('[film ' + s.id + ']', e); } }
     for (let k = 0; k < 8 && waits.length; k++) { const w = waits; waits = []; await Promise.all(w); }
     C.flush();
     await C.paint();
