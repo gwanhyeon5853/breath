@@ -36,7 +36,7 @@
     const goalOptions = next ? [30, 60, 90, 180, 365].filter((g) => g > (oldStatus ? oldStatus.target : 0)) : [];
     let nextGoal = goalOptions[0] || ((oldStatus ? oldStatus.target : 30) * 2);
     let preview = 0, timers = [], stop = null;
-    const seg = B.ui.seg(root, 'vape', [['type', 'Name & type'], ['color', 'Colours'], ['flavor', 'Flavour'], ['fight', 'Fight']]);     // phones: four short screens, the preview stays on top
+    const seg = B.ui.seg(root, 'vape', [['type', 'Name & type'], ['flavor', 'Flavour'], ['color', 'Colours'], ['fight', 'Fight']]);     // phones: four short screens, the preview stays on top
     const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
     const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 
@@ -97,7 +97,15 @@
             <div id="vs-designs" role="radiogroup" aria-label="Type of vape"><div class="vs-designs">${[false, true].map((r) => { const list = A.DESIGNS.filter((x) => !!x.refill === r); return html`<div class="vs-dg" role="group" aria-label="${r ? 'Refillable with e-liquid' : 'Pre-filled — no refills'}" style="--n:${list.length}">${list.map(tile)}</div>`; })}</div></div>
           </section>
 
-          <section class="card vs-sec rise" data-seg="color" style="--d:3"><h2>3 · Colours</h2>
+          <section class="card vs-sec rise" data-seg="flavor" style="--d:3"><h2>3 · Flavour</h2>
+            <p class="muted small">Just for looks — it sets the colour of the liquid and, on the refillable types, the e-liquid bottle next to your vape. It also gives your character a personality.</p>
+            <div class="vs-tabs" role="tablist" aria-label="Flavour type" id="vs-ftabs">${A.FLAVOR_GROUPS.map((g) => html`<button type="button" class="vs-tab" role="tab" aria-selected="${u.tf(fgroup === g.id)}" data-fg="${g.id}">${g.label}</button>`)}</div>
+            <div class="ob-fl vs-flavors" role="radiogroup" aria-label="Flavour" id="vs-fl">${raw(flavorTiles())}</div>
+            <label class="vs-ice"><input type="checkbox" id="vs-ice" ${d.ice ? 'checked' : ''}><span class="vs-ice-i">${raw(A.fruit('menthol', 26))}</span><span class="vs-ice-t"><b>Ice</b><small>A cool, icy finish — like Guava Ice or Blue Razz Ice.</small></span></label>
+            <div class="vs-pick"><span class="vs-flname" id="vs-flname"></span><span class="vs-trait small" id="vs-trait"></span></div>
+          </section>
+
+          <section class="card vs-sec rise" data-seg="color" style="--d:4"><h2>4 · Colours</h2>
             <div class="label">Body</div>
             <div id="vs-body">${swatches(A.PALETTE, 'color', 'Body colour', true)}</div>
             <div class="label" style="margin-top:16px">Two-tone</div>
@@ -108,14 +116,6 @@
             <label class="vs-custom"><input type="color" id="vc-acc" value="${d.accent}" aria-label="Custom detail colour"><span>Mix your own</span></label>
             <div class="label" style="margin-top:18px">Pattern & finish</div>
             <div class="chips" role="radiogroup" aria-label="Pattern" id="vs-pat">${A.PATTERNS.map((x) => html`<button type="button" class="chip" role="radio" aria-pressed="${u.tf(d.pattern === x.id)}" data-pattern="${x.id}">${x.label}</button>`)}</div>
-          </section>
-
-          <section class="card vs-sec rise" data-seg="flavor" style="--d:4"><h2>4 · Flavour</h2>
-            <p class="muted small">Just for looks — it sets the colour of the liquid and, on the refillable types, the e-liquid bottle next to your vape. It also gives your character a personality.</p>
-            <div class="vs-tabs" role="tablist" aria-label="Flavour type" id="vs-ftabs">${A.FLAVOR_GROUPS.map((g) => html`<button type="button" class="vs-tab" role="tab" aria-selected="${u.tf(fgroup === g.id)}" data-fg="${g.id}">${g.label}</button>`)}</div>
-            <div class="ob-fl vs-flavors" role="radiogroup" aria-label="Flavour" id="vs-fl">${raw(flavorTiles())}</div>
-            <label class="vs-ice"><input type="checkbox" id="vs-ice" ${d.ice ? 'checked' : ''}><span class="vs-ice-i">${raw(A.fruit('menthol', 26))}</span><span class="vs-ice-t"><b>Ice</b><small>A cool, icy finish — like Guava Ice or Blue Razz Ice.</small></span></label>
-            <div class="vs-pick"><span class="vs-flname" id="vs-flname"></span><span class="vs-trait small" id="vs-trait"></span></div>
           </section>
 
           <section class="card vs-sec rise" data-seg="fight" style="--d:5"><h2>5 · How you’ll fight it</h2>
