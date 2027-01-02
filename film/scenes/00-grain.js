@@ -1,18 +1,11 @@
-/* BREATH film — the grain over every frame: the app's own texture (img/grain.png), soft-light, moved to a new place every frame.
- * How strong it is follows the world on screen (the storyboard: 6–12 %). It stays still within one frame (the motion blur never smears it). */
+/* BREATH film — the grain over every frame: the app's own texture (img/grain.png), soft-light, moved to a new place every frame. It also keeps the dark colours from showing steps. */
 (function () {
   'use strict';
   const F = window.FILM, L = window.FL;
-  /* [from second, opacity]: each world's grain, changing on its cut */
-  const LEVEL = [[0, 0.07], [1.0, 0.08], [3.5, 0.08], [4.0, 0.12], [6.5, 0.08], [16.0, 0.10], [20.0, 0.10], [22.9, 0.08], [24.85, 0.10], [27.5, 0.08], [29.5, 0.08], [30.6, 0.10], [32.5, 0.10], [34.5, 0.07]];
   let grain = null;
   F.scene({
     id: 'grain', start: 0, end: 999, z: 1000, always: true,
     build(el) { grain = L.grain(el, { opacity: 0.08 }); grain.el.style.mixBlendMode = 'soft-light'; },
-    frame(lt, t) {
-      let op = LEVEL[0][1]; for (const [s, v] of LEVEL) if (t >= s) op = v;
-      L.css(grain.el, { opacity: op.toFixed(3) });
-      grain.set(F.i >= 0 ? F.i : Math.round(t * F.FPS));
-    },
+    frame(lt, t) { L.css(grain.el, { opacity: t < TL.at('heal') ? '0.100' : '0.070' }); grain.set(F.i >= 0 ? F.i : Math.round(t * F.FPS)); },
   });
 })();

@@ -8,13 +8,13 @@
   python3 film/tools/render.py check
   python3 film/tools/render.py peek 0.4 2.5 7 ... [--sheet film/out/peek.png]     single moments, for a look
 
---lang en: the English film (texts and app screens in English; the same pictures otherwise, the same sound). Its pictures go to film/out/frames-en/.
+--lang en: the English film (texts and app screens in English; otherwise the same). Its pictures go to film/out/frames-en/; its sound is its own (the
+opponent speaks the vowels of its lines).
 --jobs 4: the pictures in four parts at the same time, each in its own Chrome (ports --port, +1, +2, +3).
 
 Options: --dur S (render only the first S seconds), --q 95 (JPEG quality of the pictures), --bitrate 12000000, --port 9341 (Chrome's debugging port),
 --only a,b (build only those scenes: quicker, for working on them).
---mix <name> (with sound): one part of the sound alone, to listen to or to measure: an instrument of film/sound.js (piano, cello, ...) or "real"
-  (the everyday sounds); --raw: as loud as it is in the whole.
+--mix sfx (with sound, mp4): the sound effects without the music; --mix music: the music alone; --mix <voice>: one voice of film/sound.js alone.
 
 Nothing here needs installing: Python's standard library, the Chrome that is on the Mac, and tools/chrome_cdp.py. The film page is served by a small
 local web server that this script starts (the repository root, no caching). Chrome is started headless and draws the 3D
@@ -34,7 +34,7 @@ LANG = sys.argv[sys.argv.index('--lang') + 1] if '--lang' in sys.argv else 'ko'
 LTAIL = '' if LANG == 'ko' else '-' + LANG
 FRAMES = os.path.join(OUT, 'frames' + LTAIL)
 FRAMES_URL = '/film/out/frames' + LTAIL
-PARTS = [15.0, 30.4, 44.6]                              # seconds where --jobs cuts the film (every picture is a function of its time alone, so any moment would do)
+PARTS = [15.0, 30.0, 45.0]                              # seconds where --jobs cuts the film (every picture is a function of its time alone, so any moment would do)
 
 
 def arg(name, default=None, cast=str):
@@ -196,21 +196,21 @@ def write_subs():
 
 # ---------- the sound ----------
 def mix_name():
-    """--mix full (the default), --mix real (the everyday sounds only) or one instrument by name (film/sound.js, INST), to listen to or measure alone"""
+    """--mix full (the default), sfx, music or one voice by name (film/sound.js), to listen to or to measure alone"""
     m = arg('--mix', 'full')
     return m
 
 
 def sound_paths(m):
-    suffix = '' if m == 'full' else '-' + m                # (the sound is the same in every language)
-    return os.path.join(OUT, f'sound{suffix}.wav'), os.path.join(OUT, f'sound{suffix}.json'), os.path.join(OUT, f'BREATH-film{LTAIL}{suffix}.mp4')
+    suffix = LTAIL + ('' if m == 'full' else '-' + m)
+    return os.path.join(OUT, f'sound{suffix}.wav'), os.path.join(OUT, f'sound{suffix}.json'), os.path.join(OUT, f'BREATH-film{suffix}.mp4')
 
 
 def sound(c, base):
     m = mix_name()
     wav_path, json_path, _ = sound_paths(m)
     info = open_film(c, base, film_query())
-    r = evaluate(c, 'FILMSOUND.render(%s).then(r => r)' % json.dumps({'mix': m, 'raw': '--raw' in sys.argv}), timeout=900)
+    r = evaluate(c, 'FILMSOUND.render(%s).then(r => r)' % json.dumps({'mix': m}), timeout=900)
     if not r:
         raise RuntimeError('no sound')
     parts = []
@@ -219,8 +219,6 @@ def sound(c, base):
     os.makedirs(OUT, exist_ok=True)
     open(wav_path, 'wb').write(b''.join(parts))
     json.dump(r, open(json_path, 'w'), ensure_ascii=False, indent=1)
-    if m == 'full':
-        json.dump(r['used'], open(os.path.join(OUT, 'used.json'), 'w'), indent=0)         # for film/tools/samples.py
     voices = ', '.join(f'{k} {v}' for k, v in sorted(r.get('voices', {}).items()))
     print(f"  sound ({m}): {os.path.relpath(wav_path, ROOT)}  {r['secs']:.2f}s, {r['lufs']} LUFS, peak {r['peakDb']} dBFS, true peak {r['truePeakDb']} dBTP, "
           f"{r['cues']} cues")
