@@ -1,0 +1,8 @@
+{
+ "pencil":  { "from": "foley/pencil_tick_1.wav", "at": 0.02, "seconds": 0.5, "hit": 0.0 },
+ "pencil2": { "from": "foley/pencil_tick_2.wav", "at": 0.07, "seconds": 0.45, "hit": 0.0 },
+ "page":    { "from": "foley/page_turn_2.wav", "at": 0.24, "seconds": 0.9, "hit": 0.17, "fade": 0.15 },
+ "crack":   { "from": "foley/crack_1.wav", "at": 0.05, "seconds": 0.74, "hit": 0.004, "fade": 0.2 },
+ "lid":     { "from": "foley/piece_down_4.wav", "at": 0.02, "seconds": 0.3, "hit": 0.0 },
+ "tap":     { "from": "foley/phone_tap_1.wav", "at": 0.018, "seconds": 0.18, "hit": 0.0 }
+}

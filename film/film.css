@@ -102,3 +102,8 @@ body.safe #film::after { content: ''; position: absolute; z-index: 999; left: 90
 .hpc-max { white-space: pre; }
 .hpc-bar { position: absolute; left: 40px; top: 110px; width: 760px; height: 24px; border-radius: 12px; background: #16344A; overflow: hidden; }
 .hpc-bar i { display: block; height: 100%; border-radius: 12px; background: linear-gradient(90deg, #E98A73, #F2B49B); }
+
+/* ---------- a page of the film (film/pages.js): heading and one line, centred, like the introduction page on a phone ---------- */
+.pg { position: absolute; left: 60px; right: 60px; text-align: center; }
+.pg-h { font-weight: 760; letter-spacing: -0.04em; line-height: 1.17; white-space: nowrap; }
+.pg-l { font-size: 50px; font-weight: 500; letter-spacing: -0.022em; line-height: 1.42; white-space: nowrap; }

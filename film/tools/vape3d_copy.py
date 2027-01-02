@@ -31,8 +31,142 @@ HEAD = '''/* BREATH film — a copy of the app's js/vape3d.js for the film only 
  *   - o.film.pop: false = a new look swaps in without the little pop (for quick runs of looks)
  *   - o.film.tex: how finely the face is drawn (the app: 4 × the flat drawing; the film: 6 ×)
  *   - the tube mod's side button sits on its body (in the flat drawing it stands a little away from it)
+ *   - o.film.pose / api.fx({ pose }): the picture is set for one moment instead of living on its own (film/scenes/30-opponent.js), so any second can be
+ *     drawn without the seconds before it: { px, floor, yaw, pitch, roll, level, shade, brk }. Every shape stands on the same floor at the same size.
+ *   - the body can come apart into pieces of its own (pose.brk: seconds since the break), with pale, dry insides; they fall, and lie still
+ *   - o.film.plain: a duller surface, for an opponent and not for a shop window
+ *   - looks may carry liquid (its colour), stage (which of the app's faces), faceK (how large the face is), cracks (lines across the body, 0‥1), face: false, drops: false, bandage: false
+ *   - mask: 'boxmod': the face is a layer of its own on the front, always the one of this shape, put where pose.face says ({ y, w, o }: the line of its
+ *     eyes and half the distance between them, in the flat drawing, and how solid it is). Two looks that dissolve into each other then share one face, and only the body round it changes
  * Everything runs on the film's clock (film/clock.js), so every render is the same.
  */
+'''
+
+# the body cut into pieces along straight cuts (the cells around SEEDS), each with the wall the cut leaves
+FRACTURE = '''    /* ---------- the body in pieces ---------- *
+     * Each piece is the real surface inside one cell around a seed point, so before it moves the whole looks exactly like the unbroken body.
+     * A cut leaves a wall with the body's own cross-section; the inside is pale and dry, like clay. Other parts stay whole. */
+    function pieces() {
+      const out = [], D2 = bodyD / 2, bs = Math.min(5, bp.w / 4, bp.h / 4), bt = Math.min(bs * 1.5, D2 * 0.92), cyb = bp.y + bp.h / 2;
+      const SEEDS = [[0.13, 0.15], [0.47, 0.1], [0.85, 0.2], [0.3, 0.42], [0.68, 0.5], [0.1, 0.72], [0.43, 0.76], [0.74, 0.83], [0.95, 0.62]].map((q) => [bp.x + q[0] * bp.w, bp.y + q[1] * bp.h]);
+      const inset = (x, y) => { const r = y < cyb ? bp.rt : bp.rb, dx = Math.min(x - bp.x, bp.x + bp.w - x), dy = Math.min(y - bp.y, bp.y + bp.h - y); return dx < r && dy < r ? r - Math.hypot(r - dx, r - dy) : Math.min(dx, dy); };
+      const deep = (d) => (d >= bs ? D2 : D2 - bt + bt * Math.sqrt(Math.max(0, 1 - (1 - Math.max(0, d) / bs) ** 2)));
+      const planesOf = (i) => SEEDS.map((q, j) => (j === i ? null : { j, nx: q[0] - SEEDS[i][0], ny: q[1] - SEEDS[i][1], c: (q[0] * q[0] + q[1] * q[1] - SEEDS[i][0] ** 2 - SEEDS[i][1] ** 2) / 2 })).filter(Boolean);
+      const solid = []; model.children.filter((g) => g.userData.part === bp).forEach((g) => g.traverse((q) => { if (q.isMesh && !q.userData.face) solid.push(q); }));
+      const wallMat = phys({ color: C('#ffffff'), roughness: 0.9, metalness: 0, vertexColors: true, side: T.DoubleSide, envMapIntensity: 0.55 });
+      const cut = (g, P) => {                                                // the triangles of g inside the cell, clipped at its edges
+        const src = g.index ? g.toNonIndexed() : g, names = ['position', 'normal', 'uv', 'color'].filter((n) => src.attributes[n]), At = names.map((n) => src.attributes[n]), acc = names.map(() => []);
+        for (let i = 0; i < src.attributes.position.count; i += 3) {
+          let poly = [0, 1, 2].map((k) => At.map((a) => Array.from({ length: a.itemSize }, (_, c) => a.array[(i + k) * a.itemSize + c])));
+          for (const h of P) {
+            const side = (v) => h.nx * (v[0][0] / S + px) + h.ny * (-v[0][1] / S + py) - h.c, nx = [];
+            for (let k = 0; k < poly.length; k++) { const a = poly[k], b = poly[(k + 1) % poly.length], da = side(a), db = side(b); if (da <= 0) nx.push(a); if ((da < 0 && db > 0) || (da > 0 && db < 0)) { const t = da / (da - db); nx.push(a.map((u, z) => u.map((w, c) => w + (b[z][c] - w) * t))); } }
+            poly = nx; if (poly.length < 3) break;
+          }
+          for (let k = 1; k + 1 < poly.length; k++) [0, k, k + 1].forEach((z) => poly[z].forEach((u, n) => acc[n].push(...u)));
+        }
+        if (!acc[0].length) return null;
+        const r = own(new T.BufferGeometry()); names.forEach((n, k) => r.setAttribute(n, new T.BufferAttribute(new Float32Array(acc[k]), At[k].itemSize))); return r;
+      };
+      SEEDS.forEach((s0, i) => {
+        const P = planesOf(i), grp = new T.Group(), pos = [], nor = [], col = [], hull = [], a = C(m.color), b = C(m.color2 || m.color), pale = C('#F1E9EC'), t = new T.Color();
+        solid.forEach((me) => { const g = cut(me.geometry, P); if (g) grp.add(new T.Mesh(g, me.material)); });
+        P.forEach((h) => {
+          const L = Math.hypot(h.nx, h.ny), ux = -h.ny / L, uy = h.nx / L, x0 = h.nx * h.c / (L * L), y0 = h.ny * h.c / (L * L); let lo = -900, hi = 900;
+          P.forEach((k) => { if (k === h) return; const d = k.nx * ux + k.ny * uy, e = k.c - k.nx * x0 - k.ny * y0; if (Math.abs(d) < 1e-9) { if (e < 0) hi = lo; } else if (d > 0) hi = Math.min(hi, e / d); else lo = Math.max(lo, e / d); });
+          const at = (v) => [x0 + ux * v, y0 + uy * v], ins = (v) => inset(...at(v)) > 0.02; if (hi <= lo) return;
+          let v0 = null, v1 = null; for (let k = 0; k <= 300; k++) { const v = lo + (hi - lo) * k / 300; if (ins(v)) { if (v0 === null) v0 = k ? lo + (hi - lo) * (k - 1) / 300 : lo; v1 = k < 300 ? lo + (hi - lo) * (k + 1) / 300 : hi; } }
+          if (v0 === null) return;
+          const edge = (x, y) => { if (ins(x)) return x; for (let k = 0; k < 24; k++) { const mid = (x + y) / 2; if (ins(mid)) y = mid; else x = mid; } return y; }, c = (v0 + v1) / 2; v0 = edge(v0, c); v1 = edge(v1, c); if (v1 - v0 < 0.4) return;
+          const N = 36, pts = []; for (let k = 0; k <= N; k++) { const q = at(v0 + (v1 - v0) * (0.5 - 0.5 * Math.cos(Math.PI * k / N))); pts.push([X(q[0]), Y(q[1]), deep(inset(q[0], q[1])) * S, q[1]]); }
+          const put = (q, z) => { pos.push(q[0], q[1], z); nor.push(h.nx / L, -h.ny / L, 0); t.copy(a).lerp(b, clamp((q[3] - bp.y) / bp.h, 0, 1)).lerp(pale, 0.62); col.push(t.r, t.g, t.b); };
+          for (let k = 0; k < N; k++) { const p0 = pts[k], p1 = pts[k + 1]; put(p0, -p0[2]); put(p1, -p1[2]); put(p1, p1[2]); put(p0, -p0[2]); put(p1, p1[2]); put(p0, p0[2]); }
+        });
+        if (pos.length) { const g = own(new T.BufferGeometry()); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(nor), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(col), 3)); grp.add(new T.Mesh(g, wallMat)); }
+        /* its corners, for standing on the floor: the outermost points in sixteen directions, front and back */
+        const all = []; grp.children.forEach((me) => { const q = me.geometry.attributes.position; for (let k = 0; k < q.count; k++) all.push([q.getX(k), q.getY(k)]); });
+        for (let k = 0; k < 16; k++) { const w = k / 16 * TAU, dx = Math.cos(w), dy = Math.sin(w); let best = all[0], bd = -1e9; all.forEach((q) => { const d = q[0] * dx + q[1] * dy; if (d > bd) { bd = d; best = q; } }); if (!hull.some((q) => Math.hypot(q[0] - best[0], q[1] - best[1]) < 0.02)) hull.push(best); }
+        out.push({ obj: grp, pts: hull.flatMap((q) => [[q[0], q[1], D2 * S * 0.97], [q[0], q[1], -D2 * S * 0.97]]), body: true });
+      });
+      parts.forEach((p) => {
+        if (p === bp) return; const mine = model.children.filter((g) => g.userData.part === p && !liquids.some((q) => q.meshes.some((z) => g.children.some((me) => me.geometry === z.g)))); if (!mine.length) return;
+        const grp = new T.Group(); mine.forEach((g) => grp.add(g.clone())); const x = X(p.x + p.w / 2), r = p.w / 2 * S, pts = [], n = 14;
+        if (p.k === 'btn') [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach((q) => [-1, 1].forEach((z) => pts.push([x + q[0] * r, (Y(p.y) + Y(p.y + p.h)) / 2 + q[1] * p.h / 2 * S, z * 0.07])));
+        else for (let k = 0; k < n; k++) { const w = k / n * TAU, top = p.k === 'tip' ? 0.72 : 1; pts.push([x + Math.cos(w) * r, Y(p.y + p.h), Math.sin(w) * r], [x + Math.cos(w) * r * top, Y(p.y), Math.sin(w) * r * top]); }
+        out.push({ obj: grp, pts, body: false, kind: p.k });
+      });
+      return out;
+    }
+'''
+
+# one moment of the picture, from nothing but its numbers
+POSED = '''    /* ---------- one moment (o.film.pose) ---------- *
+     * px: film pixels to one unit of the model, floor: where the floor lies (pixels from the top of the picture); yaw, pitch, roll: how it stands,
+     * tipping over its own bottom edge; level: how full the tank is (0‥1 of the whole glass); shade: the shadow; brk: seconds since it broke (below 0: whole) */
+    let brk = null;
+    function clearBreak() { if (!brk) return; brk.forEach((b) => { scene.remove(b.g); scene.remove(b.sh); b.sh.material.dispose(); }); brk = null; }
+    const qa = new T.Quaternion(), qb = new T.Quaternion(), va = new T.Vector3(), vb = new T.Vector3();
+    function posed(q) {
+      const fy = built.floorY, d = Hh / 2 / q.px / tanH, bx = built.bodyX; camera.position.set(bx, fy + (q.floor - Hh / 2) / q.px, d);
+      const roll = q.roll || 0, pitch = q.pitch || 0; qa.setFromEuler(new T.Euler(pitch, 0, roll)); qb.setFromAxisAngle(va.set(0, 1, 0), q.yaw || 0);
+      /* it tips over the edge it leans to, and never sinks into the floor */
+      const px = bx + (roll > 0 ? -1 : 1) * built.bodyW * 0.36, pz = (pitch < 0 ? -1 : 1) * built.bodyD * 0.36; va.set(px, fy, pz);
+      rig.quaternion.copy(qa).multiply(qb); rig.scale.setScalar(1); vb.set(bx, 0, 0).applyQuaternion(qb).negate().add(new T.Vector3(bx, 0, 0)).sub(va).applyQuaternion(qa).add(va); rig.position.copy(vb);
+      const hp = 0.34 + 0.62 * m.hp, lv = clamp((q.level == null ? 1 : q.level) * 0.94 / hp, 0, 1.06); pour(lv, clamp(-Math.tan(roll) * 0.8 + (q.slosh || 0), -0.4, 0.4)); built.liquids.forEach((l) => l.meshes.forEach((x) => { x.me.visible = lv >= 0.03; }));
+      built.putFace(q.face || { y: m.face[1] - 6 * m.face[3], w: m.face[2], o: 1 });
+      key.intensity = 1.05; ring.visible = false; fr.rig.visible = false; fl = fy - 0.005; shadow.scale.set(Math.max(built.bodyW, 0.9) * 1.5, 1, Math.max(built.bodyW, 0.9) * 0.95); shadow.position.set(bx, fl, 0);
+      const broken = q.brk != null && q.brk >= 0; rig.visible = !broken; shadow.visible = !broken; shadow.material.uniforms.uOp.value = 0.34 * (q.shade == null ? 1 : q.shade);
+      if (!broken) { if (brk) brk.forEach((b) => { b.g.visible = b.sh.visible = false; }); return; }
+      if (!brk) { rig.updateMatrixWorld(true); brk = collapse(built.pieces(), rig); }
+      const f = Math.min(q.brk * 60, brk[0].P.length - 1.001), i = Math.floor(f), u = f - i;
+      brk.forEach((b) => {
+        b.g.visible = b.sh.visible = true; b.g.position.fromArray(b.P[i]).lerp(va.fromArray(b.P[i + 1]), u); b.g.quaternion.fromArray(b.Q[i]).slerp(qa.fromArray(b.Q[i + 1]), u);
+        const h = Math.max(0, b.g.position.y - fl - b.r * 0.6); b.sh.position.set(b.g.position.x, fl, b.g.position.z); b.sh.scale.set(b.r * 3.1 * (1 + h * 0.5), 1, b.r * 2.3 * (1 + h * 0.5)); b.sh.material.uniforms.uOp.value = 0.3 / (1 + h * 3.2) ** 2 * Math.min(1, b.r / 0.2);
+      });
+    }
+    /* how it falls: every piece is a solid with its own weight, worked out once in small steps from the moment of the break (the same numbers every time),
+       then read at any second. No push upwards: the pieces let go of each other, drop, tip over and lie still. */
+    function collapse(list, from) {
+      const G = 7.2, DT = 1 / 480, EVERY = 8, LEN = 2.6, rnd = (() => { let a = 20270102; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();
+      const q0 = from.quaternion.clone(), ground = built.floorY;
+      const B3 = list.map((c) => {
+        const lo = [9, 9, 9], hi = [-9, -9, -9]; c.pts.forEach((p) => p.forEach((x, k) => { lo[k] = Math.min(lo[k], x); hi[k] = Math.max(hi[k], x); }));
+        const mid = lo.map((x, k) => (x + hi[k]) / 2), e = lo.map((x, k) => (hi[k] - x) / 2), g = new T.Group(); c.obj.position.set(-mid[0], -mid[1], -mid[2]); g.add(c.obj); scene.add(g);
+        const mass = Math.max(0.02, e[0] * e[1] * e[2] * 8) * (c.kind === 'tank' ? 0.5 : 1), I = [e[1] ** 2 + e[2] ** 2, e[0] ** 2 + e[2] ** 2, e[0] ** 2 + e[1] ** 2].map((x) => 1 / (mass * x / 3)), sh = new T.Mesh(shadow.geometry, shadow.material.clone()); sh.renderOrder = 0; scene.add(sh);
+        const p = new T.Vector3(...mid).applyMatrix4(from.matrixWorld), side = clamp((mid[0] - built.bodyX) / (built.bodyW / 2), -1, 1), up = clamp((mid[1] - ground) / 2.6, 0, 1);
+        const lean = c.kind === 'tip' ? -0.5 : c.kind === 'cap' ? 0.55 : c.kind === 'tank' ? 0.8 : 0;
+        return { c, g, sh, r: Math.min(0.5, (e[0] + e[1] + e[2]) / 3), rs: Math.min(e[0], e[1], e[2]) * 0.92, m: mass, I, pts: c.pts.map((q) => new T.Vector3(q[0] - mid[0], q[1] - mid[1], q[2] - mid[2])), p, q: q0.clone(), still: 0,
+          v: new T.Vector3(side * (c.body ? 0.55 + 0.4 * up : 0.3) + lean + (rnd() - 0.5) * 0.16, 0, (rnd() - 0.7) * 0.34), w: new T.Vector3((rnd() - 0.5) * 1.6, (rnd() - 0.5) * 1.2, -side * (0.5 + rnd() * 0.9) - lean * 1.9), P: [], Q: [] };
+      });
+      const r = new T.Vector3(), vel = new T.Vector3(), tmp = new T.Vector3(), iq = new T.Quaternion(), dq = new T.Quaternion();
+      const turn = (b, x, out) => { out.copy(x).applyQuaternion(iq.copy(b.q).invert()); out.set(out.x * b.I[0], out.y * b.I[1], out.z * b.I[2]).applyQuaternion(b.q); return out; };
+      const push = (b, jx, jy, jz) => { b.v.x += jx / b.m; b.v.y += jy / b.m; b.v.z += jz / b.m; tmp.set(r.y * jz - r.z * jy, r.z * jx - r.x * jz, r.x * jy - r.y * jx); turn(b, tmp, tmp); b.w.add(tmp); };
+      const ease = (b, nx, ny, nz) => { tmp.set(r.y * nz - r.z * ny, r.z * nx - r.x * nz, r.x * ny - r.y * nx); const c = tmp.clone(); turn(b, tmp, tmp); return 1 / b.m + tmp.dot(c); };
+      for (let n = 0; n <= LEN / DT; n++) {
+        if (n % EVERY === 0) B3.forEach((b) => { b.P.push(b.p.toArray()); b.Q.push(b.q.toArray()); });
+        const t = n * DT, calmer = t > 0.95 ? 1 + (t - 0.95) * 26 : 0;
+        B3.forEach((b) => { if (b.still < 60) b.v.y -= G * DT; });
+        for (let a = 0; a < B3.length; a++) for (let c = a + 1; c < B3.length; c++) {        // pieces keep out of each other (as balls, which is enough here)
+          const A1 = B3[a], B1 = B3[c]; if (A1.still >= 60 && B1.still >= 60) continue; tmp.copy(B1.p).sub(A1.p); const d = tmp.length(), pen = A1.rs + B1.rs - d; if (pen <= 0 || d < 1e-5) continue; tmp.divideScalar(d);
+          const rel = (B1.v.x - A1.v.x) * tmp.x + (B1.v.y - A1.v.y) * tmp.y + (B1.v.z - A1.v.z) * tmp.z, want = Math.min(0.7, pen * 9); if (rel >= want) continue;
+          const j = (want - rel) * 0.5 / (1 / A1.m + 1 / B1.m); A1.v.addScaledVector(tmp, -j / A1.m); B1.v.addScaledVector(tmp, j / B1.m);
+        }
+        B3.forEach((b) => {
+          if (b.still >= 60) return; let touch = false;
+          for (let k = 0; k < 5; k++) for (const pt of b.pts) {
+            r.copy(pt).applyQuaternion(b.q); const pen = ground - (b.p.y + r.y); if (pen < 0) continue; touch = true;
+            vel.copy(b.w).cross(r).add(b.v); const up = vel.y < -0.7 && k === 0 ? -vel.y * 0.16 : 0, want = Math.max(up, Math.min(0.5, Math.max(0, pen - 0.002) * 14)); if (vel.y >= want) continue;
+            const jn = (want - vel.y) / ease(b, 0, 1, 0); push(b, 0, jn, 0); vel.copy(b.w).cross(r).add(b.v); const s = Math.hypot(vel.x, vel.z);
+            if (s > 1e-5) { const jt = Math.min(0.55 * jn, s / ease(b, vel.x / s, 0, vel.z / s)); push(b, -vel.x / s * jt, 0, -vel.z / s * jt); }
+          }
+          const air = 1 - (touch ? 2.2 + calmer : 0.25) * DT; b.v.x *= air; b.v.z *= air; b.w.multiplyScalar(1 - (touch ? 3.2 + calmer : 0.3) * DT);
+          b.p.addScaledVector(b.v, DT); const wl = b.w.length(); if (wl > 1e-6) b.q.premultiply(dq.setFromAxisAngle(tmp.copy(b.w).divideScalar(wl), wl * DT)).normalize();
+          b.still = touch && b.v.length() < 0.05 && wl < 0.12 ? b.still + 1 : 0;
+        });
+      }
+      return B3;
+    }
+
 '''
 
 def rep(old, new, count=1):
@@ -83,7 +217,7 @@ rep("          const lh = Math.max(8, w[3] * (0.34 + 0.62 * m.hp)), lp = { x: w[
     "          const lh = Math.max(8, room * (0.34 + 0.62 * m.hp)), lp = { x: p.x + inX, y: bot - lh, w: p.w - 2 * inX, h: lh, rt: isPod ? clamp(p.rt - 6 - (room - lh), 2.5, 14) : 2.5, rb: isPod ? Math.max(3, p.rb) : Math.max(3, p.rb - 2) };\n"
     "          const liq = isPod ? slab(lp, dep - 12, mat.liquid, { bs: 2, bt: 3 }) : lathe(lp, mat.liquid, 0.92);\n"
     "          liq.traverse((o) => { if (o.isMesh) o.renderOrder = 4; }); model.add(liq);\n"
-    "          liquids.push({ meshes: liq.children.map((me) => ({ g: me.geometry, base: me.geometry.attributes.position.array.slice() })), x0: X(p.x + p.w / 2), yb: Y(bot), yt: Y(bot - lh) });\n"
+    "          liquids.push({ meshes: liq.children.map((me) => ({ me, g: me.geometry, base: me.geometry.attributes.position.array.slice() })), x0: X(p.x + p.w / 2), yb: Y(bot), yt: Y(bot - lh) });\n"
     "          if (!isPod) model.add(lathe({ x: p.x + p.w / 2 - 3.2, y: p.y + 4, w: 6.4, h: w[1] + w[3] - 4 - p.y - w[3] * 0.62 * (m.coil || 1), rt: 1, rb: 1 }, mat.cap, 1));\n")
 rep("    return { model, floorY, halfH,", "    return { model, liquids, floorY, halfH,")
 rep("    const wp = new T.Vector3();\n",
@@ -116,6 +250,75 @@ rep("      hit() { if (!shattered) start('hit'); },\n",
     "      lockFit(on) { fitLocked = !!on; },\n"
     "      fx(p) { Object.assign(FO, p || {}); },\n"
     "      state() { return { dist, cx, distT, cxT, yaw, trick: trick && trick.name, fruit: fr.id, shattered }; },\n")
+
+
+# ---------- version 3 of the film: one moment at a time (no history), and a body that breaks into pieces ----------
+rep("  function build(T, m, texF, texB) {\n    const parts = m.parts;\n", "  function build(T, m, texF, texB, FO) {\n    const parts = m.parts, PLAIN = !!(FO && FO.plain);\n")
+rep("try { built = build(T, m, texF, texB); }", "try { built = build(T, m, texF, texB, FO); }")
+rep("try { nb = build(T, m2, tf, tb); }", "try { nb = build(T, m2, tf, tb, FO); }")
+rep("ring: 0.35, flash: 0.3, fruitPop: 0.2, dpr: 0, tex: 6, level: 1, pop: true }", "ring: 0.35, flash: 0.3, fruitPop: 0.2, dpr: 0, tex: 6, level: 1, pop: true, pose: null, plain: false }")
+# a duller surface
+rep("    const frontMat = decal(texF), backMat = decal(texB);\n",
+    "    const frontMat = decal(texF), backMat = decal(texB);\n"
+    "    if (PLAIN) {\n"
+    "      Object.assign(mat.body, { roughness: 0.62, metalness: 0, clearcoat: 0.18, clearcoatRoughness: 0.5, envMapIntensity: 0.6 }); mat.body.color.copy(m.color2 ? C('#ffffff') : C(m.color)).multiplyScalar(0.84);   /* a two-tone was coloured twice, so its edges shone */ Object.assign(mat.tip, { roughness: 0.6, metalness: 0, clearcoat: 0.15 });\n"
+    "      Object.assign(mat.accent, { roughness: 0.6, metalness: 0, clearcoat: 0.15 }); Object.assign(mat.cap, { roughness: 0.46, metalness: 0.85, clearcoat: 0, envMapIntensity: 0.95 });\n"
+    "      Object.assign(mat.glass, { envMapIntensity: 1.0, clearcoat: 0.4, opacity: 0.42, color: C('#B9C8C6') }); Object.assign(mat.pod, { envMapIntensity: 0.9, clearcoat: 0.4, opacity: 0.5, color: C('#AEBDBB') });\n"
+    "      [frontMat, backMat].forEach((x) => Object.assign(x, { roughness: 0.7, clearcoat: 0.1, envMapIntensity: 0.25 }));\n"
+    "    }\n"
+    "    const FT = texF.face, faceMat = FT ? decal(FT.tex, { polygonOffsetFactor: -4, polygonOffsetUnits: -4, roughness: 0.7, clearcoat: 0.1, envMapIntensity: 0.25 }) : null;\n"
+    "    const putFace = (q) => { if (!faceMat) return; const k = q.w / FT.w, x = m.face[0]; FT.tex.repeat.set(1 / k, 1 / k); FT.tex.offset.set((m.vx / k + FT.x - x / k - FT.vx) / m.W, 1 - 1 / k - (FT.y - q.y / k) / m.H); faceMat.opacity = q.o; faceMat.visible = q.o > 0.02; };\n")
+# the look's own liquid colour and face
+rep("    let m = A.model(o.opts), curOpts = o.opts;\n",
+    "    const modelOf = (q) => { const r = A.model(q); if (q.liquid) r.liquid = q.liquid; return r; };\n"
+    "    /* parts of the flat face a look leaves out (face: the whole face, drops: sweat and tears, bandage: the plaster) */\n"
+    "    const trim = (svg, q) => {\n"
+    "      if (q.face !== false && q.drops !== false && q.bandage !== false && !q.cracks && !q.faceK) return svg;\n"
+    "      const d = document.createElement('div'); d.innerHTML = svg;\n"
+    "      if (q.drops === false) d.querySelectorAll('.vc-sweat, .vc-tear').forEach((x) => x.parentNode.remove());\n"
+    "      const f = d.querySelector('.vc-face'), b = f && f.nextElementSibling;\n"
+    "      if (b && q.bandage === false) b.remove();\n"
+    "      if (q.cracks) {                                                      // the film's cracks run round the face, not through it: the same pen as the app's\n"
+    "        d.querySelectorAll('.vc-crack').forEach((x) => x.remove()); const bd = A.model(q).body;\n"
+    "        const line = (pl, st, wd, sh) => '<polyline points=\"' + pl.map((c) => (bd.x + c[0] * bd.w).toFixed(1) + ',' + (bd.y + c[1] * bd.h).toFixed(1)).join(' ') + '\" fill=\"none\" stroke=\"' + st + '\" stroke-width=\"' + wd + '\" stroke-linecap=\"round\" stroke-linejoin=\"round\"' + (sh ? ' transform=\"translate(1.2 1.2)\"' : '') + '/>';\n"
+    "        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = q.cracks.map((pl) => line(pl, 'rgba(255,255,255,.6)', 1.5, 1) + line(pl, 'rgba(38,28,48,.82)', 2.5)).join(''); if (f) f.parentNode.insertBefore(g, f);\n"
+    "      }\n"
+    "      if (f && q.faceK) { const c = A.model(q).face; f.setAttribute('transform', 'translate(' + c[0] + ' ' + c[1] + ') scale(' + q.faceK + ') translate(' + -c[0] + ' ' + -c[1] + ')'); }\n"
+    "      if (f && (q.face === false || q.mask)) f.remove();\n"
+    "      return d.innerHTML;\n"
+    "    };\n"
+    "    /* the face alone, for a layer of its own (mask) */\n"
+    "    const faceOnly = (q) => {\n"
+    "      const d = document.createElement('div'); d.innerHTML = A.svg(Object.assign({}, q, { design: q.mask, anim: false, flat3d: true, shadow: false, hit: false }));\n"
+    "      d.querySelectorAll('.vc-sweat, .vc-tear').forEach((x) => x.parentNode.remove()); const s = d.querySelector('svg'), f = d.querySelector('.vc-face');\n"
+    "      s.textContent = ''; s.appendChild(f); return d.innerHTML;\n"
+    "    };\n"
+    "    let m = modelOf(o.opts), curOpts = o.opts;\n")
+rep("        rasterize(A.svg(Object.assign({}, opts, { anim: false, flat3d: true, shadow: false, hit: false })), mm.W, mm.H, scale),\n",
+    "        rasterize(trim(A.svg(Object.assign({}, opts, { anim: false, flat3d: true, shadow: false, hit: false })), opts), mm.W, mm.H, scale),\n")
+rep("      return [new T.CanvasTexture(cf), new T.CanvasTexture(cb)];\n",
+    "      const front = new T.CanvasTexture(cf); if (opts.mask) { const fm = A.model(Object.assign({}, opts, { design: opts.mask })), ft = cfgTex(new T.CanvasTexture(await rasterize(faceOnly(opts), fm.W, fm.H, scale))); front.face = { tex: ft, x: fm.face[0], y: fm.face[1] - 6 * fm.face[3], w: fm.face[2], vx: fm.vx }; front.addEventListener('dispose', () => ft.dispose()); }\n"
+    "      return [front, new T.CanvasTexture(cb)];\n")
+# (its settings are needed a little earlier than in the app's file)
+rep("    const mkTex = async (opts, mm) => {\n", "    let aniso = 1; const cfgTex = (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(8, aniso); t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; return t; };\n    const mkTex = async (opts, mm) => {\n")
+rep("    const aniso = renderer.capabilities.getMaxAnisotropy();\n    const cfgTex = (t) => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(8, aniso); t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; return t; };\n",
+    "    aniso = renderer.capabilities.getMaxAnisotropy(); if (texF.face) cfgTex(texF.face.tex);\n")
+# the face layer: the front's own surface once more, with the face's picture moved to where the pose wants it
+rep("setUV(f, planar); f.translate(0, 0, D * S / 2 + 0.0008); own(f); grp.add(new T.Mesh(f, o.front));\n",
+    "setUV(f, planar); f.translate(0, 0, D * S / 2 + 0.0008); own(f); grp.add(new T.Mesh(f, o.front)); if (faceMat) { const q = new T.Mesh(f, faceMat); q.renderOrder = 1; q.userData.face = true; grp.add(q); }\n")
+rep("if (o.front) { half(-Math.PI / 2, o.front, 1); half(Math.PI / 2, o.back, 1); }",
+    "if (o.front) { half(-Math.PI / 2, o.front, 1); half(Math.PI / 2, o.back, 1); if (faceMat) { const q = half(-Math.PI / 2, faceMat, 1); q.renderOrder = 1; q.userData.face = true; } }")
+rep("const tok = ++updTok, m2 = A.model(newOpts);", "const tok = ++updTok, m2 = modelOf(newOpts);")
+# every solid remembers which part of the vape it is
+rep("    parts.forEach((p) => {\n      if (p.k === 'body') {\n",
+    "    let now = null; model.add = (x) => { x.userData.part = now; return T.Group.prototype.add.call(model, x); };      // every solid remembers which part it belongs to\n"
+    "    parts.forEach((p) => {\n      now = p;\n      if (p.k === 'body') {\n")
+rep("    return { model, liquids, floorY, halfH,", "    const bodyX = X(bp.x + bp.w / 2);\n" + FRACTURE + "    return { model, putFace, liquids, bodyX, bodyW: bp.w * S, bodyD: bodyD * S, pieces, floorY, halfH,")
+rep("    function frame(now) {\n      if (!alive || paused) return;\n      raf = requestAnimationFrame(frame);\n",
+    POSED + "    function frame(now) {\n      if (!alive || paused) return;\n      raf = requestAnimationFrame(frame);\n"
+    "      if (FO.pose) { if (FO.pose.hide) return; resize(); posed(FO.pose); renderer.render(scene, camera); return; }\n")
+rep("clearDebris(); holder.remove(built.model); const old = built,", "clearDebris(); clearBreak(); holder.remove(built.model); const old = built,")
+rep("          clearDebris(); if (fr.group", "          clearDebris(); clearBreak(); if (fr.group")
 
 open(ROOT + '/film/vape3d-film.js', 'w', encoding='utf-8').write(HEAD + src)
 print('ok', len(src))

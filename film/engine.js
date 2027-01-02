@@ -27,7 +27,7 @@
   const C = window.FILMCLOCK, L = window.FL;
   const Q = new URLSearchParams(location.search);
   const F = (window.FILM = {
-    W: 1080, H: 1920, FPS: 30, DUR: 38, shift: 0,
+    W: 1080, H: 1920, FPS: 30, DUR: TL.dur, shift: 0,
     scenes: [], cues: [], t: -1, i: -1,
     mode: Q.has('render') ? 'render' : Q.has('play') ? 'play' : 'preview',
     q: Q, lang: Q.get('lang') === 'en' ? 'en' : 'ko',

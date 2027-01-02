@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
+  <link rel="icon" href="data:,">
   <title>BREATH — film</title>
   <meta name="robots" content="noindex">
   <meta name="viewport" content="width=1080">
@@ -17,20 +18,20 @@
   <script src="vape3d-film.js"></script>
   <script src="../js/fruit3d.js"></script>
   <script src="lib.js"></script>
-  <script src="fx.js"></script>
+  <script src="timeline.js"></script>
   <script src="engine.js"></script>
   <script src="parts.js"></script>
-  <!-- the scenes, in film order (each file registers one or more scenes with FILM.scene) -->
+  <!-- the introduction page's 3D pictures (a copy made by tools/page3d_copy.py), the world they stand in, and the film's pages -->
+  <script src="page3d.js"></script>
+  <script src="objects.js"></script>
+  <script src="world.js"></script>
+  <script src="pages.js"></script>
   <script src="scenes/00-grain.js"></script>
-  <script src="scenes/10-open.js"></script>
-  <script src="scenes/20-myvape.js"></script>
-  <!-- the My Vape part (S04–S08) is four seconds longer than when the scenes after it were written: they keep their own numbers and start four seconds later -->
-  <script>FILM.shift = 4;</script>
-  <script src="scenes/30-sos-checkin.js"></script>
-  <script src="scenes/40-coach-more.js"></script>
-  <script src="scenes/50-finale.js"></script>
-  <script>FILM.shift = 0;</script>
-  <!-- the music and the sound effects: every cue of the film, in one place -->
+  <script src="scenes/10-pages.js"></script>
+  <script src="scenes/12-mark.js"></script>
+  <script src="scenes/20-phone.js"></script>
+  <script src="scenes/30-opponent.js"></script>
+  <!-- the music and the everyday sounds (film/samples/: real recordings) -->
   <script src="score.js"></script>
   <script src="sound.js"></script>
   <script>FILM.boot();</script>

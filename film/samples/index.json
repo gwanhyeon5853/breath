@@ -1,0 +1,524 @@
+{
+"instruments": {
+"piano": [
+{
+"file": "piano1-45.m4a",
+"midi": 45,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 4.94
+},
+{
+"file": "piano1-57.m4a",
+"midi": 57,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.54
+},
+{
+"file": "piano1-69.m4a",
+"midi": 69,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 2.21
+},
+{
+"file": "piano1-47.m4a",
+"midi": 47,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.94
+},
+{
+"file": "piano1-59.m4a",
+"midi": 59,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.41
+},
+{
+"file": "piano1-71.m4a",
+"midi": 71,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 2.21
+},
+{
+"file": "piano1-37.m4a",
+"midi": 37,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 5.29
+},
+{
+"file": "piano1-49.m4a",
+"midi": 49,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.88
+},
+{
+"file": "piano1-61.m4a",
+"midi": 61,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 4.3
+},
+{
+"file": "piano1-73.m4a",
+"midi": 73,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.17
+},
+{
+"file": "piano1-39.m4a",
+"midi": 39,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.59
+},
+{
+"file": "piano1-51.m4a",
+"midi": 51,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 2.32
+},
+{
+"file": "piano1-63.m4a",
+"midi": 63,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 2.32
+},
+{
+"file": "piano1-75.m4a",
+"midi": 75,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 2.61
+},
+{
+"file": "piano1-41.m4a",
+"midi": 41,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.74
+},
+{
+"file": "piano1-53.m4a",
+"midi": 53,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 4.72
+},
+{
+"file": "piano1-65.m4a",
+"midi": 65,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.74
+},
+{
+"file": "piano1-77.m4a",
+"midi": 77,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.17
+},
+{
+"file": "piano1-43.m4a",
+"midi": 43,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 4.08
+},
+{
+"file": "piano1-67.m4a",
+"midi": 67,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 2.48
+},
+{
+"file": "piano2-45.m4a",
+"midi": 45,
+"layer": 2,
+"cents": 0,
+"trim": 0.0,
+"seconds": 2.34
+},
+{
+"file": "piano2-69.m4a",
+"midi": 69,
+"layer": 2,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.14
+},
+{
+"file": "piano2-71.m4a",
+"midi": 71,
+"layer": 2,
+"cents": 0,
+"trim": 0.0,
+"seconds": 2.88
+},
+{
+"file": "piano2-37.m4a",
+"midi": 37,
+"layer": 2,
+"cents": 0,
+"trim": 0.0,
+"seconds": 5.01
+},
+{
+"file": "piano2-61.m4a",
+"midi": 61,
+"layer": 2,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.03
+},
+{
+"file": "piano2-73.m4a",
+"midi": 73,
+"layer": 2,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.88
+},
+{
+"file": "piano2-63.m4a",
+"midi": 63,
+"layer": 2,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.17
+},
+{
+"file": "piano2-75.m4a",
+"midi": 75,
+"layer": 2,
+"cents": 0,
+"trim": 0.0,
+"seconds": 2.89
+},
+{
+"file": "piano2-65.m4a",
+"midi": 65,
+"layer": 2,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.03
+},
+{
+"file": "piano2-77.m4a",
+"midi": 77,
+"layer": 2,
+"cents": 0,
+"trim": 0.0,
+"seconds": 2.61
+}
+],
+"cello": [
+{
+"file": "cello-47.m4a",
+"midi": 47,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.72
+},
+{
+"file": "cello-36.m4a",
+"midi": 36,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 6.51
+},
+{
+"file": "cello-50.m4a",
+"midi": 50,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.92
+},
+{
+"file": "cello-53.m4a",
+"midi": 53,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.59
+},
+{
+"file": "cello-43.m4a",
+"midi": 43,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 6.51
+}
+],
+"viola": [
+{
+"file": "viola-59.m4a",
+"midi": 59,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.85
+},
+{
+"file": "viola-62.m4a",
+"midi": 62,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 5.92
+},
+{
+"file": "viola-65.m4a",
+"midi": 65,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 4.06
+},
+{
+"file": "viola-55.m4a",
+"midi": 55,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 5.6
+}
+],
+"violin": [
+{
+"file": "violin-69.m4a",
+"midi": 69,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 6.07
+},
+{
+"file": "violin-72.m4a",
+"midi": 72,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.32
+},
+{
+"file": "violin-62.m4a",
+"midi": 62,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.89
+},
+{
+"file": "violin-66.m4a",
+"midi": 66,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 3.5
+}
+],
+"pizz": [
+{
+"file": "pizz-47.m4a",
+"midi": 47,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 1.88
+},
+{
+"file": "pizz-50.m4a",
+"midi": 50,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 1.55
+},
+{
+"file": "pizz-53.m4a",
+"midi": 53,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 1.7
+},
+{
+"file": "pizz-43.m4a",
+"midi": 43,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 1.85
+}
+],
+"bass": [
+{
+"file": "bass-34.m4a",
+"midi": 34,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 1.85
+},
+{
+"file": "bass-30.m4a",
+"midi": 30,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 1.68
+},
+{
+"file": "bass-31.m4a",
+"midi": 31,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 1.36
+}
+],
+"harp": [
+{
+"file": "harp-72.m4a",
+"midi": 72,
+"layer": 1,
+"cents": -11,
+"trim": 0.0,
+"seconds": 3.31
+},
+{
+"file": "harp-79.m4a",
+"midi": 79,
+"layer": 1,
+"cents": -11,
+"trim": 0.0,
+"seconds": 3.61
+}
+],
+"marimba": [
+{
+"file": "marimba-59.m4a",
+"midi": 59,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 2.47
+},
+{
+"file": "marimba-48.m4a",
+"midi": 48,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 2.79
+},
+{
+"file": "marimba-72.m4a",
+"midi": 72,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 2.15
+},
+{
+"file": "marimba-65.m4a",
+"midi": 65,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 2.23
+}
+],
+"vibes": [
+{
+"file": "vibes-81.m4a",
+"midi": 81,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 4.29
+},
+{
+"file": "vibes-77.m4a",
+"midi": 77,
+"layer": 1,
+"cents": 0,
+"trim": 0.0,
+"seconds": 4.24
+}
+]
+},
+"real": {
+"pencil": {
+"file": "real-pencil.m4a",
+"trim": 0,
+"seconds": 0.51,
+"hit": 0.0
+},
+"pencil2": {
+"file": "real-pencil2.m4a",
+"trim": 0,
+"seconds": 0.46,
+"hit": 0.0
+},
+"page": {
+"file": "real-page.m4a",
+"trim": 0,
+"seconds": 0.91,
+"hit": 0.17
+},
+"crack": {
+"file": "real-crack.m4a",
+"trim": 0,
+"seconds": 0.75,
+"hit": 0.004
+},
+"lid": {
+"file": "real-lid.m4a",
+"trim": 0,
+"seconds": 0.31,
+"hit": 0.0
+},
+"tap": {
+"file": "real-tap.m4a",
+"trim": 0,
+"seconds": 0.19,
+"hit": 0.0
+}
+}
+}

@@ -9,17 +9,16 @@
   python3 film/tools/render.py peek 0.4 2.5 7 ... [--sheet film/out/peek.png]     single moments, for a look
 
 --lang en: the English film (texts and app screens in English; the same pictures otherwise, the same sound). Its pictures go to film/out/frames-en/.
---jobs 3: the pictures in three parts at the same time, each in its own Chrome (ports --port, +1, +2), cut where nothing with a history of its own
-  (the 3D vape) is on screen.
+--jobs 4: the pictures in four parts at the same time, each in its own Chrome (ports --port, +1, +2, +3).
 
-Options: --dur S (render only the first S seconds), --q 95 (JPEG quality of the pictures), --bitrate 16000000, --port 9341 (Chrome's debugging port),
+Options: --dur S (render only the first S seconds), --q 95 (JPEG quality of the pictures), --bitrate 12000000, --port 9341 (Chrome's debugging port),
 --only a,b (build only those scenes: quicker, for working on them).
---mix sfx (with sound and mp4): the sound effects only, no bed and no pulse, for when Instagram music goes under the film:
-  render.py sound --mix sfx writes film/out/sound-sfx.wav, render.py mp4 --mix sfx makes film/out/BREATH-film-sfx.mp4 from the same pictures.
+--mix <name> (with sound): one part of the sound alone, to listen to or to measure: an instrument of film/sound.js (piano, cello, ...) or "real"
+  (the everyday sounds); --raw: as loud as it is in the whole.
 
 Nothing here needs installing: Python's standard library, the Chrome that is on the Mac, and tools/chrome_cdp.py. The film page is served by a small
-local web server that this script starts (the repository root, no caching). Chrome is started headless with a software WebGL (SwiftShader), so the
-3D looks the same on every run.
+local web server that this script starts (the repository root, no caching). Chrome is started headless and draws the 3D
+with the Mac's own graphics (Metal).
 """
 import base64, functools, http.server, json, os, re, shutil, socket, socketserver, subprocess, sys, threading, time, urllib.request
 
@@ -35,7 +34,7 @@ LANG = sys.argv[sys.argv.index('--lang') + 1] if '--lang' in sys.argv else 'ko'
 LTAIL = '' if LANG == 'ko' else '-' + LANG
 FRAMES = os.path.join(OUT, 'frames' + LTAIL)
 FRAMES_URL = '/film/out/frames' + LTAIL
-PARTS = [6.4, 20.0]                                     # seconds where --jobs cuts the film: the 3D vape is on screen only between them (and, later, from its own start)
+PARTS = [15.0, 30.4, 44.6]                              # seconds where --jobs cuts the film (every picture is a function of its time alone, so any moment would do)
 
 
 def arg(name, default=None, cast=str):
@@ -74,7 +73,7 @@ def chrome(port):
     except Exception:
         prof = os.path.join(OUT, f'chrome-prof-{port}'); os.makedirs(prof, exist_ok=True)
         subprocess.Popen([CHROME, '--headless=new', f'--remote-debugging-port={port}', f'--user-data-dir={prof}', '--remote-allow-origins=*',
-                          '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--hide-scrollbars',
+                          '--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--hide-scrollbars',
                           '--no-first-run', '--no-default-browser-check', '--autoplay-policy=no-user-gesture-required', 'about:blank'],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(100):
@@ -197,10 +196,8 @@ def write_subs():
 
 # ---------- the sound ----------
 def mix_name():
-    """--mix full (the default: the bed, the pulse and every sound effect) or --mix sfx (the sound effects only, for Instagram music)"""
+    """--mix full (the default), --mix real (the everyday sounds only) or one instrument by name (film/sound.js, INST), to listen to or measure alone"""
     m = arg('--mix', 'full')
-    if m not in ('full', 'sfx'):
-        raise SystemExit('--mix is full or sfx')
     return m
 
 
@@ -213,7 +210,7 @@ def sound(c, base):
     m = mix_name()
     wav_path, json_path, _ = sound_paths(m)
     info = open_film(c, base, film_query())
-    r = evaluate(c, 'FILMSOUND.render(%s).then(r => r)' % json.dumps({'mix': m}), timeout=900)
+    r = evaluate(c, 'FILMSOUND.render(%s).then(r => r)' % json.dumps({'mix': m, 'raw': '--raw' in sys.argv}), timeout=900)
     if not r:
         raise RuntimeError('no sound')
     parts = []
@@ -222,11 +219,13 @@ def sound(c, base):
     os.makedirs(OUT, exist_ok=True)
     open(wav_path, 'wb').write(b''.join(parts))
     json.dump(r, open(json_path, 'w'), ensure_ascii=False, indent=1)
+    if m == 'full':
+        json.dump(r['used'], open(os.path.join(OUT, 'used.json'), 'w'), indent=0)         # for film/tools/samples.py
     voices = ', '.join(f'{k} {v}' for k, v in sorted(r.get('voices', {}).items()))
     print(f"  sound ({m}): {os.path.relpath(wav_path, ROOT)}  {r['secs']:.2f}s, {r['lufs']} LUFS, peak {r['peakDb']} dBFS, true peak {r['truePeakDb']} dBTP, "
           f"{r['cues']} cues")
     print(f"    voices: {voices}")
-    print(f"    first pass {r['firstPass']} LUFS, gain {r['gainDb']:+} dB, glue up to {r['glueGR']} dB, limiter up to {r['limiterGR']} dB ({r.get('limiterOver1dB', 0)} s over 1 dB, {r.get('limiterOver3dB', 0)} s over 3 dB), safety on the sum up to {r.get('masterGR', 0)} dB")
+    print(f"    first pass {r['firstPass']} LUFS, gain {r['gainDb']:+} dB, limiter up to {r['limiterGR']} dB ({r.get('limiterOver1dB', 0)} s over 1 dB, {r.get('limiterOver3dB', 0)} s over 3 dB)")
     print('    loudest (momentary):', ', '.join(f"{x['t']}s {x['l']}" for x in r.get('loudest', [])[:5]))
     e = errors(c)
     if e:
@@ -252,7 +251,7 @@ def mp4(c, base):
         'width': info['w'], 'height': info['h'], 'fps': info['fps'], 'frames': info['frames'], 'timescale': info['fps'] * 1000,
         'frameUrl': FRAMES_URL + '/f%05d%d.jpg', 'subsAt': {str(k): v for k, v in subs.items()},
         'soundUrl': '/film/out/' + os.path.basename(wav_path) if have_sound else None, 'audioDelay': delay,
-        'bitrate': arg('--bitrate', 16000000, int), 'codec': arg('--codec', 'avc1.640028'), 'keyEvery': 60,
+        'bitrate': arg('--bitrate', 12000000, int), 'codec': arg('--codec', 'avc1.640028'), 'keyEvery': 60,
     }
     c.eval('window.__r = null; window.__e = null; ENC.run(%s).then(r => { window.__r = r; }, e => { window.__e = String(e && e.stack || e); }); 1' % json.dumps(job))
     t0 = time.time(); last = ''
