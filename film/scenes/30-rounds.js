@@ -53,17 +53,15 @@
   {
     const t = at('make'), G = V.lookOf, step = 0.25; V.face(t - 0.02, 'annoyed', 0.1); V.cam(t - 0.06, 0.24, { floor: 1420, px: 300 }, 'inOut3'); R.wall(t, 0.3, { s: 1.15, x: 60, y: -30, o: 0.34 }); V.look2(t, 0, 0.3);
     const looks = [['dpen', '#8FD3C4'], ['pen', '#7FA9E8'], ['pod', '#F2A07B'], ['tube', '#9C8CF0'], ['podmod', '#F4C95D'], ['dbox', '#7ED4B6']].map(([d, c]) => G({ design: d, color: c, flavor: 'mint' }));
-    const juice = (f) => G({ design: 'boxmod', color: '#DADFE2', flavor: f }), then = [juice('mint'),
+    const then = [G({ design: 'boxmod', color: '#DADFE2', flavor: 'mint' }), G({ design: 'boxmod', color: '#DADFE2', flavor: 'mango' }), G({ design: 'boxmod', color: '#DADFE2', flavor: 'strawberry' }), G({ design: 'boxmod', color: '#DADFE2', flavor: 'grape' }),
       G({ design: 'boxmod', color: '#FFD166', flavor: 'grape' }), G({ design: 'boxmod', color: '#36D9C6', color2: '#2D5BFF', flavor: 'grape' }), Object.assign({}, V.PUFF), Object.assign({}, V.PUFF, { pattern: 'stripes' }), Object.assign({}, V.PUFF, { pattern: 'dots' }), Object.assign({}, V.PUFF, { pattern: 'stars' }), V.PUFF];
-    const when = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 3, 3.125, 3.375, 3.75, 3.875, 4, 4.25]; looks.concat(then).forEach((k, i) => { const a = t + when[i]; V.look(a, k); V.thud(a, i % 2 ? 0.16 : 0.2); MARK('swap', a, { i }); });
-    /* the 54 flavours rush past (film/scenes/25-flavors.js): its tank takes on one after the other, and it does not know where to look */
-    ['mango', 'strawberry', 'blueberry', 'lemon', 'cola', 'kiwi', 'peach', 'grape'].forEach((f, i) => { const a = t + 1 + i * step; V.look(a, juice(f)); V.thud(a, 0.1); MARK('taste', a, { i }); });
-    [[0.95, 1, 0], [1.3, -1, 0.3], [1.62, 0.9, -0.3], [1.95, -1, 0.4], [2.3, 0.9, 0.2], [2.62, -1, 0]].forEach(([a, x, y]) => V.look2(t + a, x, y, 0.22)); V.look2(t + 3, 0, 0, 0.14);
-    V.face(t + 0.5, 'worried', 0.1); V.face(t + 3, 'annoyed', 0.1); V.face(t + 4.28, 'smug', 0.12);
-    R.caption(t + 0.02, t + 4.4, tr('내 전담이 적으로 변신!', 'Your vape turns villain'), ''); [[0.1, 0.88, tr('모양 7가지', '7 shapes')], [1, 2.88, tr('맛 54가지', '54 flavors')], [3, 3.63, tr('색 56가지, 투톤 24가지', '56 colors, 24 two-tones')], [3.75, 4.4, tr('무늬 17가지', '17 patterns')]].forEach(([a, b, s]) => R.caption(t + a, t + b, s, '', { y: 548, size: 84, mint: true }));
+    const when = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 1, 1.125, 1.25, 1.5, 1.625, 1.875, 2.25, 2.375, 2.5, 2.75]; looks.concat(then).forEach((k, i) => { const a = t + when[i]; V.look(a, k); V.thud(a, i % 2 ? 0.16 : 0.2); MARK('swap', a, { i }); });
+    V.face(t + 0.5, 'worried', 0.1); V.face(t + 1.5, 'annoyed', 0.1); V.face(t + 2.78, 'smug', 0.12);
+    FLAVORS.pass(t + 0.84, t + 1.56);                                         // the app's flavours rush past in 3D (film/flavors.js)
+    R.caption(t + 0.02, t + 2.9, tr('내 전담이 적으로 변신!', 'Your vape turns villain'), ''); [[0.1, 0.88, tr('모양 7가지', '7 shapes')], [1, 1.38, tr('맛 54가지', '54 flavors')], [1.5, 2.13, tr('색 56가지, 투톤 24가지', '56 colors, 24 two-tones')], [2.25, 2.9, tr('무늬 17가지', '17 patterns')]].forEach(([a, b, s]) => R.caption(t + a, t + b, s, '', { y: 548, size: 84, mint: true }));
     /* the rule */
-    H.from = t + 4.45; H.set(t, 0, 30, 300); MARK('hud', t + 4.45); R.caption(t + 4.55, at('sos') - 0.1, tr('하루 참으면 한 방!', 'One day, one punch!'), tr('전담 없는 하루마다 HP가 줄어요', 'Every vape-free day drains its HP'));
-    H.set(t + 5.5, 0.3, 29, 290); V.hit(t + 5.5, { hop: 0.34, dir: -1, ouch: 0.5 }); MARK('hit', t + 5.5, { k: 1 }); R.quake(t + 5.5, 0.5); R.label(t + 5.55, DAYS(1), { side: -1, edge: 372, max: 296, y: 900, d: 0.8 });
+    H.from = t + 2.95; H.set(t, 0, 30, 300); MARK('hud', t + 2.95); R.caption(t + 3.05, at('sos') - 0.1, tr('하루 참으면 한 방!', 'One day, one punch!'), tr('전담 없는 하루마다 HP가 줄어요', 'Every vape-free day drains its HP'));
+    H.set(t + 4, 0.3, 29, 290); V.hit(t + 4, { hop: 0.34, dir: -1, ouch: 0.5 }); MARK('hit', t + 4, { k: 1 }); R.quake(t + 4, 0.5); R.label(t + 4.05, DAYS(1), { side: -1, edge: 372, max: 296, y: 900, d: 0.8 });
   }
 
   /* ---------- 1. an urge: the SOS button ---------- */

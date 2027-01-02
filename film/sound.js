@@ -641,12 +641,13 @@
     const cues = F.cues.filter(([t, name]) => t <= dur && V[name] && (which === 'full' || (which === 'sfx' ? !music.has(name) : which === 'music' ? music.has(name) : name === which)));
     F.cues.forEach(([t, name]) => { if (!V[name]) console.error('[sound] no voice ' + name + ' at ' + t); });
     if (which === 'full' || which === 'music') bed(ctx, { dry: muOut, wet: muWet }, F.bed, dur, cues.filter((c) => c[1] === 'pulse').map((c) => c[0]));
-    const count = {}; let k = 0;
+    /* (a cue with a seed of its own is left out of the numbering, so one that is added later leaves every other sound exactly as it was) */
+    const count = {}; let k = 0, own = 0;
     for (const [t, name, o] of cues) {
-      try { V[name](ctx, music.has(name) ? busMusic : busFx, t, Object.assign({ seed: 1000 + k * 17 }, o || {})); count[name] = (count[name] || 0) + 1; k++; } catch (e) { console.error('[sound] ' + name + ' at ' + t, e); }
+      try { V[name](ctx, music.has(name) ? busMusic : busFx, t, Object.assign({ seed: 1000 + k * 17 }, o || {})); count[name] = (count[name] || 0) + 1; if (o && o.seed) own++; else k++; } catch (e) { console.error('[sound] ' + name + ' at ' + t, e); }
     }
     const buf = await ctx.startRendering();
-    return { fx: [buf.getChannelData(0).slice(), buf.getChannelData(1).slice()], mu: [buf.getChannelData(2).slice(), buf.getChannelData(3).slice()], n: k, count, list: cues.map(([t, name, o]) => [+t.toFixed(4), name, o && o.note ? o.note : '']) };
+    return { fx: [buf.getChannelData(0).slice(), buf.getChannelData(1).slice()], mu: [buf.getChannelData(2).slice(), buf.getChannelData(3).slice()], n: k + own, count, list: cues.map(([t, name, o]) => [+t.toFixed(4), name, o && o.note ? o.note : '']) };
   }
 
   S.graph = graph;                                                         // the two stems before mastering (for measuring)

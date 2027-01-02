@@ -64,7 +64,7 @@
     for (const s of F.scenes) {
       if (s.build) await s.build(s.el);
       for (const [lt, name, o] of s.cues) F.cues.push([s.start + lt, name, o]);
-      for (const [a, b, n] of s.blur || []) F.blurAt.push([s.start + a, s.start + b, n]);
+      for (const [a, b, n] of s.blur || []) F.blurAt.push([s.start + a, s.start + b, n, !!s.blurOwn]);
     }
     F.cues.sort((a, b) => a[0] - b[0]);
     await F.loadFonts();
@@ -111,10 +111,14 @@
   F.frame = async (i) => { F.i = i; await show(i / F.FPS); return { i, t: F.t }; };
 
   /* motion blur where a scene asks for it (blur: [[from, to, pictures]] in its own time): several pictures a frame, spread over half a frame
-     (a 180° shutter), averaged by the encoder */
-  F.blurAt = [];
+     (a 180° shutter), averaged by the encoder. A scene with blurOwn: true blurs only its own things: it adds F.shutter (seconds) to the time it places
+     them at, and everything else stands still, sharp, at the frame's own time */
+  F.blurAt = []; F.shutter = 0;
   F.subsAt = (i) => { const t = i / F.FPS; let k = 1; for (const [a, b, n] of F.blurAt) if (t >= a && t < b) k = Math.max(k, n); return k; };
-  F.sub = async (i, j, k) => { F.i = i; await show(Math.max(0, i / F.FPS + (-0.25 + (0.5 * (j + 0.5)) / k) / F.FPS)); return { i, j, t: F.t }; };
+  F.sub = async (i, j, k) => {
+    const t = i / F.FPS, d = (-0.25 + (0.5 * (j + 0.5)) / k) / F.FPS, own = F.blurAt.every(([a, b, n, o]) => o || t < a || t >= b);
+    F.i = i; F.shutter = own ? d : 0; await show(Math.max(0, t + (own ? 0 : d))); F.shutter = 0; return { i, j, t: F.t };
+  };
 
   /* jump to a moment for a look (preview): scenes with state of their own are stepped from their start, everything else simply drawn */
   F.seek = async (T) => {
