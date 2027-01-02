@@ -86,10 +86,14 @@
     [1.0, 1.18].forEach((d) => cue(one('light').t + d, 'pop', { f: 300, gain: -19 }));
 
     /* ============ made from your own vape: the first films' glass notes, one for every shape, flavour, colour and pattern ============ */
-    { const t = T('make'), N = ['D5', 'E5', 'G5', 'A5', 'B5', 'D6', 'E6', 'D5', 'G5', 'B5', 'A5', 'B5', 'E6', 'G5', 'B5', 'D6'];
-      M.swap.forEach((x) => { if (x.i < 16) ping(x.t, N[x.i], { gain: x.i === 6 ? -13 : -15, ring: x.i < 7 ? 0.15 : 0.18, pan: x.i % 2 ? 0.25 : -0.25, spark: 0.8 }); if (x.i > 6 && x.i < 10) cue(x.t, 'pop', { f: 250 + 45 * (x.i - 7), gain: -14 }); if (x.i >= 10 && x.i < 13) whoosh(x.t - 0.05, x.t, { tail: 0.12, lo: 600, hi: 3200, from: -0.3, to: 0.3, gain: -12, body: 0.2 }); if (x.i > 12 && x.i < 16) cue(x.t, 'ticks', { n: 5, span: 0.07, gain: -21 }); });
-      cue(t + 0.02, 'hit', { gain: -14 }); [1, 1.5, 2.25].forEach((d) => cue(t + d, 'hit', { gain: -16 }));
-      const z = M.swap[16].t; whoosh(z - 0.2, z, { tail: 0.2, lo: 380, hi: 4200, dir: 'up', from: 0, to: 0, spread: 0.6, gain: -7.5 });
+    { const t = T('make'), N = ['D5', 'E5', 'G5', 'A5', 'B5', 'D6', 'E6', 'A5', 'B5', 'E6', 'G5', 'B5', 'D6'];
+      M.swap.forEach((x) => { if (x.i < 13) ping(x.t, N[x.i], { gain: x.i === 6 ? -13 : -15, ring: x.i < 7 ? 0.15 : 0.18, pan: x.i % 2 ? 0.25 : -0.25, spark: 0.8 }); if (x.i > 6 && x.i < 10) whoosh(x.t - 0.05, x.t, { tail: 0.12, lo: 600, hi: 3200, from: -0.3, to: 0.3, gain: -12, body: 0.2 }); if (x.i > 9 && x.i < 13) cue(x.t, 'ticks', { n: 5, span: 0.07, gain: -21 }); });
+      /* the 54 flavours: they rush in from the right and out to the left; each one that passes is a small glass clink (those in front are notes that climb), and the tank takes a gulp of every new one */
+      whoosh(FLY.from - 0.04, FLY.from + 0.26, { tail: 0.7, lo: 260, hi: 4000, from: 0.85, to: -0.6, gain: -7.5 }); whoosh(FLY.to - 0.62, FLY.to - 0.2, { tail: 0.3, lo: 400, hi: 4800, dir: 'up', from: 0.5, to: -0.9, gain: -8 });
+      const G = ['D5', 'E5', 'F#5', 'A5', 'B5', 'D6', 'E6', 'F#6', 'A6']; let n = 0; M.bottle.forEach((x) => { const pan = ((x.k * 5) % 9) / 10 - 0.4; if (x.near) { free(x.t, 'click', { note: G[(n % 9 + Math.floor(n / 9) * 2) % 9], ring: 0.13, gain: -17.5, pan }); n++; } else free(x.t, 'tick', { f: 2300 + (x.k * 733) % 1500, gain: -19, pan }); });
+      M.taste.forEach((x) => { ping(x.t, ['D5', 'G5', 'B5', 'D6', 'G5', 'B5', 'D6', 'G6'][x.i], { gain: -15, ring: 0.18, pan: x.i % 2 ? 0.25 : -0.25, spark: 0.8 }); cue(x.t, 'pop', { f: 240 + 34 * x.i, gain: -13 }); });
+      cue(t + 0.02, 'hit', { gain: -14 }); [1, 3, 3.75].forEach((d) => cue(t + d, 'hit', { gain: -16 }));
+      const z = M.swap[13].t; whoosh(z - 0.2, z, { tail: 0.2, lo: 380, hi: 4200, dir: 'up', from: 0, to: 0, spread: 0.6, gain: -7.5 });
       cue(z, 'hit', { sub: 0.8, crack: 0.35, weight: 1.15, gain: -10 }); cue(z, 'impact', { tail: 1.4, bell: 'D6', bellAmt: 0.6, gain: -13, air: 0.8 }); ping(z, 'G6', { gain: -12.5, ring: 0.4 }); free(z + 0.06, 'laugh', { n: 2, step: 0.1, f: 126, v: 'eu', size: 0.84, gain: -12 }); }
     /* the rule: the bell of the ring, and the first hit */
     { const h = one('hud').t; cue(h, 'bell', { gain: -16, ring: 0.5 }); cue(h + 0.2, 'bell', { gain: -14.5, ring: 0.75 }); burst(h + 0.04, [0, 1, 2, 4, 6, 9], { gain: -23 }); cue(h + 0.1, 'hit', { gain: -15 }); }
@@ -133,7 +137,7 @@
       cue(c[1], 'hit', { gain: -17, weight: 0.7, pitch: 3 }); ping(c[2], 'A5', { gain: -13, ring: 0.34 }); ping(c[3], 'D6', { gain: -13.5, ring: 0.34 }); ping(c[4], 'F#6', { gain: -12.5, ring: 0.44, spark: 0.9 }); }
 
     /* ============ the beat: only in my turns, and under the last run ============ */
-    groove(T('make'), T('make') + 2.75, { g: -15 }); groove(T('make') + 3, T('sos'));
+    groove(T('make'), T('make') + 4.25, { g: -15 }); groove(T('make') + 4.5, T('sos'));
     M.rise.forEach((x, i) => { const first = Math.ceil(x.t * 2 - 0.01) / 2, end = [T('sos') + 3, END('list'), END('coach'), END('bored'), END('journey'), END('slip'), END('help')][i]; groove(first, end, i === 5 ? { g: -16, hat: -12 } : {}); });
     groove(T('sos') + 6, T('list'), {}); groove(T('ko') + 0.5, T('ko') + 1.5, { g: -14, every: 0.25, hat: -99 }); groove(T('ko') + 1.5, T('ko') + 2, { g: -13, every: 0.125, hat: -99 });
 
@@ -146,7 +150,7 @@
     { const d = one('drag'), b = one('blackout'); note(major, d.t, 0, 0.9); note(minor, d.t + 0.3, 1, 1); note(trit, d.t + 0.8, 0.8, 0.8); go('cutoff', d.t, 480, 'smooth', d.len); go('level', d.t, -23, 'smooth', d.len); go('cutoff', d.t + d.len + 0.1, 1500, 'in', b.t + b.len - d.t - d.len - 0.1);
       const z = T('culprit'); go('level', z, -60, 'lin', 0.012); go('wet', z, -30, 'lin', 0.01); go('wet', z + 0.08, 2, 'smooth', 0.3); go('cutoff', z, 260, 'lin', 0.02); go('level', z + 0.05, -29, 'smooth', 1.1); go('air', z, -20, 'lin', 0.05);
       const l = one('light').t; go('level', l - 0.02, -50, 'lin', 0.01); go('wet', l, 0, 'lin', 0.05); go('air', l, -14, 'lin', 0.05); bright(l + 0.03, { level: -26, cut: 1100 }); }
-    bright(T('make'), { level: -25, cut: 1500 }); go('cutoff', T('make') + 2.3, 3200, 'in', 0.45); go('cutoff', T('make') + 2.76, 1300, 'tgt', 0.3);
+    bright(T('make'), { level: -25, cut: 1500 }); go('cutoff', T('make') + 3.8, 3200, 'in', 0.45); go('cutoff', T('make') + 4.26, 1300, 'tgt', 0.3);
     turns.forEach((x, i) => { dark(x.t - 0.24, i === 5 ? { level: -21.5, cut: 760, g2: 1 } : i === 6 ? { level: -31, cut: 300, f3: 0.3, g2: 0.2 } : {}); if (i === 6) { go('air', x.t - 0.2, 2, 'smooth', 0.4); go('air', M.rise[6].t, -14, 'smooth', 0.3); } bright(M.rise[i].t + 0.04, i >= 5 ? { level: -23.5, cut: 1900 } : {}); });
     { const i = one('breathin'), o = one('breathout'), z = one('calm').t; go('level', i.t - 0.1, -20, 'smooth', 1.2); go('air', i.t, -7, 'smooth', 1.2); go('cutoff', i.t, 2600, 'smooth', i.len); go('cutoff', o.t, 1100, 'smooth', o.len); go('air', z, -14, 'smooth', 0.4); go('level', z, -25, 'smooth', 0.5); }
     { const t = T('ko'), h = one('hold').t, k = one('ko').t; bright(t, { level: -24, cut: 1100 }); go('cutoff', t + 0.5, 3600, 'in', 1.4);

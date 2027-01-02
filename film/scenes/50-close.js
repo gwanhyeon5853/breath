@@ -6,11 +6,11 @@
   style.textContent = `.cl { position: absolute; left: 50px; right: 50px; text-align: center; white-space: nowrap; line-height: 1; color: #101614; } .cl-m { font: 700 178px/1 'Space Grotesk', sans-serif; letter-spacing: -0.035em; } .cl-m span { color: #19B374; } .cl-l { font-weight: 720; letter-spacing: -0.035em; } .cl-s { font-weight: 560; letter-spacing: -0.025em; color: #56625C; } .cl-u { color: #0B7A4B; font: 700 66px/1 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }`;
   document.head.appendChild(style);
   const ROWS = [
-    { at: 0.5, y: 1010, c: 'cl-m', html: 'BREATH<span>.</span>' },
-    { at: 0.85, y: 1116, c: 'cl-l', size: 60, s: tr('전자담배 끊기를 돕는 무료 웹사이트', 'A free website to help you quit vaping') },
-    { at: 1.5, y: 1290, c: 'cl-u', url: 'gwanhyeon.kr/breath/about/' },
-    { at: 2.0, y: 1408, c: 'cl-l', size: 54, s: tr('가입 없이 먼저 써 보세요', 'Try it first, no sign-up') },
-    { at: 2.5, y: 1492, c: 'cl-s', size: 42, s: tr('기록은 내 기기에만 저장돼요. 만 14세 이상', 'Your records stay on your device. Ages 14+') },
+    { at: 0.4, y: 1010, c: 'cl-m', html: 'BREATH<span>.</span>' },
+    { at: 0.7, y: 1116, c: 'cl-l', size: 60, s: tr('전자담배 끊기를 돕는 무료 웹사이트', 'A free website to help you quit vaping') },
+    { at: 1.1, y: 1290, c: 'cl-u', url: 'gwanhyeon.kr/breath/about/' },
+    { at: 1.5, y: 1408, c: 'cl-l', size: 54, s: tr('가입 없이 먼저 써 보세요', 'Try it first, no sign-up') },
+    { at: 1.9, y: 1492, c: 'cl-s', size: 42, s: tr('기록은 내 기기에만 저장돼요. 만 14세 이상', 'Your records stay on your device. Ages 14+') },
   ];
   ROWS.forEach((r) => MARK('close', C + r.at, { i: ROWS.indexOf(r) }));
   F.scene({

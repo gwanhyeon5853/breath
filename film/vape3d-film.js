@@ -28,6 +28,7 @@
  *     eyes and half the distance between them, in the flat drawing, and how solid it is). Two looks that dissolve into each other then share one face, and only the body round it changes
  *   - o.film.face: a canvas the film draws its own face on (film/villain.js), 150 x 150 units of the flat drawing with pose.face = { x, y, s, o } as its middle and size;
  *     looks still say mask, so that the flat drawing leaves its own face out. api.faceDrawn() after every change to the canvas
+ *   - o.film.also({ T, scene, x, floor }): called before every picture, so other things can stand in the same room (film/flavors.js); x, floor: where the vape's middle and the floor are
  * Everything runs on the film's clock (film/clock.js), so every render is the same.
  */
 /* BREATH — "My vape" in real 3D.
@@ -678,7 +679,7 @@
     function frame(now) {
       if (!alive || paused) return;
       raf = requestAnimationFrame(frame);
-      if (FO.pose) { if (FO.pose.hide) return; resize(); posed(FO.pose); renderer.render(scene, camera); return; }
+      if (FO.pose) { if (FO.pose.hide) return; resize(); posed(FO.pose); if (FO.also) FO.also({ T, scene, x: built.bodyX, floor: built.floorY }); renderer.render(scene, camera); return; }
       /* dt is never negative: the first frame's timestamp can precede the moment mount() took its clock (a negative step made the flash grow instead of fade) */
       const dt = clamp((now - clock.last) / 1000, 0, 0.05); clock.last = now; const t = (now - clock.t0) / 1000;
       resize();

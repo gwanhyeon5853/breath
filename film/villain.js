@@ -13,6 +13,7 @@
  *   VILLAIN.thud(t, a)                it lands heavily: squashed for a moment
  *   VILLAIN.shake(t, dur, amount)     trembling
  *   VILLAIN.breakAt(t, power)         it comes apart
+ *   VILLAIN.others.push(fn)           fn({ T, scene, x, floor }, t) before every picture: something else in the same room (film/flavors.js)
  * Everything is a pure function of the film's time; frame(t) draws one moment.
  */
 (function () {
@@ -109,7 +110,7 @@
 
   let v = null, cv = null, cg = null, shown = null, now = null;
   const V = (window.VILLAIN = {
-    A, PUFF, lookOf: look, FACES, drawFace, face2d: face,
+    A, PUFF, lookOf: look, FACES, drawFace, face2d: face, others: [],
     look(t, o) { A.looks.push({ t, v: o }); order(A.looks); },
     cam(t, d, o, e) { A.cams.push({ t, d, v: o, e }); order(A.cams); },
     light(t, d, o, e) { A.lights.push({ t, d, v: o, e }); order(A.lights); },
@@ -127,7 +128,7 @@
       cv = document.createElement('canvas'); cv.width = cv.height = N; cg = cv.getContext('2d');
       await BREATH.vape3d.load(); window.PARTS && PARTS.noVapour && PARTS.noVapour();
       now = (A.looks[0] || { v: PUFF }).v;
-      v = await BREATH.vape3d.mount({ host, opts: now, studio: true, className: 'v3d', tint: '#9FF0E4', calm: true, isAlive: () => true, film: { pose: { hide: true }, plain: true, dpr: 1.5, face: cv } });
+      v = await BREATH.vape3d.mount({ host, opts: now, studio: true, className: 'v3d', tint: '#9FF0E4', calm: true, isAlive: () => true, film: { pose: { hide: true }, plain: true, dpr: 1.5, face: cv, also: (s) => V.others.forEach((f) => f(s, F.t)) } });
       return v;
     },
     destroy() { if (v) v.destroy(); v = null; shown = null; },

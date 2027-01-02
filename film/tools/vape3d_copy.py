@@ -39,6 +39,7 @@ HEAD = '''/* BREATH film — a copy of the app's js/vape3d.js for the film only 
  *     eyes and half the distance between them, in the flat drawing, and how solid it is). Two looks that dissolve into each other then share one face, and only the body round it changes
  *   - o.film.face: a canvas the film draws its own face on (film/villain.js), 150 x 150 units of the flat drawing with pose.face = { x, y, s, o } as its middle and size;
  *     looks still say mask, so that the flat drawing leaves its own face out. api.faceDrawn() after every change to the canvas
+ *   - o.film.also({ T, scene, x, floor }): called before every picture, so other things can stand in the same room (film/flavors.js); x, floor: where the vape's middle and the floor are
  * Everything runs on the film's clock (film/clock.js), so every render is the same.
  */
 '''
@@ -329,7 +330,7 @@ rep("    parts.forEach((p) => {\n      if (p.k === 'body') {\n",
 rep("    return { model, liquids, floorY, halfH,", "    const bodyX = X(bp.x + bp.w / 2);\n" + FRACTURE + "    return { model, putFace, skin: [frontMat, backMat], liquids, bodyX, bodyW: bp.w * S, bodyD: bodyD * S, pieces, floorY, halfH,")
 rep("    function frame(now) {\n      if (!alive || paused) return;\n      raf = requestAnimationFrame(frame);\n",
     POSED + "    function frame(now) {\n      if (!alive || paused) return;\n      raf = requestAnimationFrame(frame);\n"
-    "      if (FO.pose) { if (FO.pose.hide) return; resize(); posed(FO.pose); renderer.render(scene, camera); return; }\n")
+    "      if (FO.pose) { if (FO.pose.hide) return; resize(); posed(FO.pose); if (FO.also) FO.also({ T, scene, x: built.bodyX, floor: built.floorY }); renderer.render(scene, camera); return; }\n")
 rep("clearDebris(); holder.remove(built.model); const old = built,", "clearDebris(); clearBreak(); holder.remove(built.model); const old = built,")
 rep("          clearDebris(); if (fr.group", "          clearDebris(); clearBreak(); if (fr.group")
 
