@@ -21,7 +21,7 @@
     { way: [[0, -260, 790, 180], [0.5, 540, 740, 205], [1, 1340, 800, 240]], gap: 0.165, turn: [32, -32], row: ['*lemon', 'grape', '*cherry', 'peach', '*kiwi', 'shine-muscat', '*pineapple', 'berry', '*orange', 'strawberry-banana', '*apple', 'lime'] },
     { way: [[0, 1300, 1010, 120], [0.5, 540, 990, 132], [1, -220, 1010, 150]], gap: 0.13, turn: [30, -30], row: ['tropical', '*raspberry', 'green-apple', '*banana', 'blue-razz', '*green-grape', 'cola', '*lychee', 'yuzu', '*plum', 'mango-peach', '*fig', 'coffee'] },
     { way: [[0, -220, 1210, 140], [0.5, 540, 1190, 155], [1, 1300, 1230, 175]], gap: 0.14, turn: [30, -30], row: ['*cranberry', 'mandarin', '*pomegranate', 'grapefruit', '*pear', 'mint', '*persimmon', 'strawberry-kiwi', '*coconut', 'honeydew', '*guava', 'tobacco'] },
-    { way: [[0, 1320, 1400, 190], [0.5, 540, 1420, 215], [1, -240, 1400, 250]], gap: 0.175, turn: [30, -30], row: ['citrus', 'papaya', '*dragon-fruit', '*korean-melon', 'passion-fruit', '*apricot', 'cantaloupe', '*blackberry', 'menthol', '*fruit', 'pineapple-coconut', 'vanilla', 'other'] },
+    { way: [[0, 1320, 1400, 190], [0.5, 540, 1420, 215], [1, -240, 1400, 250]], gap: 0.175, turn: [30, -30], row: ['citrus', 'papaya', '*dragon-fruit', '*korean-melon', 'passion-fruit', '*apricot', 'cantaloupe', '*blackberry', 'menthol', '*fruit', 'pineapple-coconut', 'other', 'vanilla'] },
   ];
 
   /* ---------- the e-liquid bottle: the app's own (js/vape3d.js), at the size of its flat drawing ---------- */
@@ -52,7 +52,12 @@
     add(lab, phys({ map: tex, transparent: true, alphaTest: 0.02, roughness: 0.6, metalness: 0, clearcoat: 0.2, clearcoatRoughness: 0.4, envMapIntensity: 0.35, emissive: new T.Color(0xffffff), emissiveMap: tex, emissiveIntensity: 0.22, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 1);
     g.children.forEach((o) => o.geometry.translate(0, -56, 0)); const o = new T.Group(); g.scale.setScalar(U); o.add(g); o.userData.free = () => { tex.dispose(); g.children.forEach((q) => { q.geometry.dispose(); q.material.dispose(); }); }; return o;
   }
-  async function fruit(T, id) { const g = await BREATH.fruit3d.make(id), o = new T.Group(); g.scale.multiplyScalar(0.92); o.add(g); o.userData.free = () => BREATH.fruit3d.dispose(g); return o; }
+  async function fruit(T, id) {
+    const g = await BREATH.fruit3d.make(id), o = new T.Group(), crown = id === 'persimmon' || id === 'fruit' ? 4 : 0; let n = 0; g.scale.multiplyScalar(0.92);
+    /* the persimmon's four crown leaves lie half inside it, which shows from above: up a little (the app's own model stays as it is) */
+    if (crown) g.traverse((m) => { if (m.isMesh && m.geometry.attributes.position.count === 105 && Math.abs(m.position.x) < 1e-6 && Math.abs(m.position.y - 0.2904) < 0.002) { m.position.y += 0.04; n++; } }); if (n !== crown) console.error('[film flavours] ' + id + ': ' + n + ' crown leaves');
+    o.add(g); o.userData.free = () => BREATH.fruit3d.dispose(g); return o;
+  }
 
   const FLAT = new Set(['kiwi', 'orange', 'coconut', 'guava', 'dragon-fruit', 'persimmon', 'fruit', 'blueberry']);      // these turn only a little: the cut ones, and those whose leaves look torn from above
 
@@ -66,7 +71,7 @@
     pass(a, b) {
       const all54 = new Set(A().FLAVORS.map((f) => f.id)); LANES.forEach((l) => l.row.forEach((id) => all54.delete(id.replace('*', '')))); if (all54.size) console.error('[film flavours] missing: ' + [...all54]);
       win = [a, b]; MARK('flavors', a, { len: b - a }); F.extraText.push(LANES.flatMap((l) => l.row.map((id) => name(id))).join(''));
-      const w = (b - a) * 0.2; F.scene({ id: 'flavors', start: a, end: b, pre: 0, post: 0, z: 21, uses3d: true, enter, exit, blurOwn: true, blur: [[0, w, 96], [b - a - w, b - a, 96]] });      // (a blur only where they are fast: the slow middle stays sharp)
+      const d = b - a; F.scene({ id: 'flavors', start: a, end: b, pre: 0, post: 0, z: 21, uses3d: true, enter, exit, blurOwn: true, blur: [[0, d * 0.2, 96], [d * 0.83, d, 96]] });      // (a blur only where they are fast: the slow middle stays sharp)
     },
     /* when each of them comes through the middle of the picture (for the sound) */
     mids: () => LANES.flatMap((l, k) => { const total = 1 + (l.row.length - 1) * l.gap; return l.row.map((id, i) => { let a = 0, b = 1; for (let n = 0; n < 30; n++) { const m = (a + b) / 2; if (flow(m, FLAVORS.slow, FLAVORS.rush) * total < 0.5 + i * l.gap) a = m; else b = m; } return { k, id, fruit: id[0] === '*', t: win[0] + a * (win[1] - win[0]), way: Math.sign(l.way[2][1] - l.way[0][1]) }; }); }).sort((p, q) => p.t - q.t),
